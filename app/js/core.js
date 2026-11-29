@@ -153,18 +153,70 @@ export function computeTotals(lines, { vatRate = 16, pricesIncludeVat = true, in
   return { lines: out, subtotalC, discC, grossC, roundC, netC, vatC, totalC, qtyTotal, bonusTotal };
 }
 
-// ---------- average cost ----------
-// moves: [{ itemId, qty, valueC }] ; inbound moves carry value
-export function avgCostC(moves, itemId, fallbackC = 0) {
-  // weighted average over real receipts; a voided receipt removes its qty and value again,
-  // a voided issue (sale reversal) does not change the cost base
-  let q = 0, v = 0;
+// ---------- cost: perpetual moving average ----------
+// Every stock move changes the value of the item's stock by dvC (cents, signed): what comes in adds what the
+// inventory account received for it, what goes out takes its cost with it. So for every item
+//   value on hand = sum of dvC      and      average cost = value on hand / quantity on hand,
+// and the sum over all items is the balance of the inventory account, to the cent.
+// Moves are read in the order they were posted.
+// Moves posted before Nov 29 2026 carry no dvC: what came in is worth its valueC, what went out is costed here
+// at the average of that moment (which is what was posted for it).
+const unitOf = (s, fallbackC = 0) => (s.qty > 0 && s.valueC > 0 ? s.valueC / s.qty
+  : s.qty < 0 && s.valueC < 0 ? s.valueC / s.qty        // below zero: the provisional cost the missing units went out at
+    : s.lastC || fallbackC);
+// the cost of taking `units` out: the average, and the last units take whatever value is left (no cent stays behind)
+const issueCostC = (s, units, fallbackC = 0) => (s.qty > 0 && units === s.qty && s.valueC > 0 ? s.valueC : Math.round(unitOf(s, fallbackC) * units));
+const applyMove = (s, qty, dvC) => { s.qty += qty; s.valueC += dvC; if (s.qty > 0 && s.valueC > 0) s.lastC = s.valueC / s.qty; };
+export function costState(moves, onlyItem = null) {
+  const st = {};
   for (const m of moves) {
-    if (m.itemId !== itemId) continue;
-    if (!m.reversal && m.qty > 0) { q += m.qty; v += m.valueC; }
-    else if (m.reversal && m.qty < 0 && m.valueC < 0) { q += m.qty; v += m.valueC; }
+    if (onlyItem && m.itemId !== onlyItem) continue;
+    const s = (st[m.itemId] ||= { qty: 0, valueC: 0, lastC: 0 });
+    let dv = m.dvC;
+    if (dv === undefined) {
+      const inbound = m.reversal ? m.qty < 0 : m.qty > 0;          // a receipt, or the void of one
+      dv = inbound ? (m.valueC || 0) : (m.qty < 0 ? -issueCostC(s, -m.qty) : Math.round(unitOf(s) * m.qty));
+    }
+    if (m.qty > 0 && s.qty <= 0 && dv > 0) s.lastC = dv / m.qty;
+    applyMove(s, m.qty, dv);
   }
-  return q > 0 ? v / q : fallbackC;
+  return st;
+}
+// average cost per unit, in cents (not rounded)
+export function avgCostC(moves, itemId, fallbackC = 0) {
+  const s = costState(moves, itemId)[itemId];
+  return s ? unitOf(s, fallbackC) : fallbackC;
+}
+
+// ---------- stock cover (Rabee, Nov 29 2026) ----------
+// A sale or a purchase return is posted only when the posted stock covers it. Selling below zero is an exception
+// the admin approves for one document and its exact quantities; the approval is void the moment a quantity changes.
+export function unitsOut(doc) {
+  const u = {};
+  if (!((DOC_TYPES[doc?.type]?.stock || 0) < 0)) return u;
+  for (const l of doc.lines || []) if (l.itemId) u[l.itemId] = (u[l.itemId] || 0) + (Number(l.qty) || 0) + (Number(l.bonus) || 0);
+  for (const k of Object.keys(u)) if (!u[k]) delete u[k];
+  return u;
+}
+// onHand: stockOnHand(moves). heldByOthers: heldByDrafts(docs, doc.id), or nothing for the posting test.
+// Returns the items the document cannot be given in full: [{ itemId, want, have, short }]
+export function stockShortage(doc, onHand = {}, heldByOthers = {}) {
+  const out = [];
+  for (const [itemId, want] of Object.entries(unitsOut(doc))) {
+    const have = (onHand[itemId]?.qty || 0) - (heldByOthers[itemId] || 0);
+    if (want > have) out.push({ itemId, want, have, short: want - Math.max(have, 0) });
+  }
+  return out;
+}
+export function negApprovalCovers(doc, shortage) {
+  const ok = doc?.negOk?.units;
+  return !!ok && shortage.every((x) => ok[x.itemId] === x.want);
+}
+// an approval stays only while every quantity it was given for is unchanged
+export function negApprovalStale(doc) {
+  if (!doc?.negOk?.units) return false;
+  const u = unitsOut(doc);
+  return Object.entries(doc.negOk.units).some(([id, n]) => (u[id] || 0) !== n);
 }
 
 // ---------- posting ----------
@@ -184,6 +236,8 @@ export function buildPosting(doc, { moves = [], items = {}, settings = {} } = {}
     const tot = computeTotals(doc.lines, docTotalsOpts(doc, settings));
     const r = (settings.vatRate ?? 16) / 100;
     let costC = 0;
+    const cs = costState(moves);
+    const stOf = (id) => (cs[id] ||= { qty: 0, valueC: 0, lastC: 0 });
     for (const l of tot.lines) {
       if (!l.itemId) continue;
       const units = (Number(l.qty) || 0) + (Number(l.bonus) || 0);
@@ -193,13 +247,17 @@ export function buildPosting(doc, { moves = [], items = {}, settings = {} } = {}
       if (doc.type === 'PI' || doc.type === 'OS') {
         sm.push({ itemId: l.itemId, qty: units, valueC: l.netC, bonus: Number(l.bonus) || 0, batch: l.batch || '', expiry: l.expiry || '' });
       } else {
-        const unitC = avgCostC(moves, l.itemId, fallback);
-        const vC = Math.round(unitC * units);
+        const s = stOf(l.itemId), sign = t.stock;
+        // what goes out leaves at the average (the last units take all the value left); a return comes back at the average
+        const vC = sign < 0 ? issueCostC(s, units, fallback) : Math.round(unitOf(s, fallback) * units);
         costC += vC;
-        const sign = t.stock;
-        sm.push({ itemId: l.itemId, qty: sign * units, valueC: sign > 0 ? vC : 0, bonus: Number(l.bonus) || 0, batch: l.batch || '', expiry: l.expiry || '' });
+        const dvC = doc.type === 'PR' ? -l.netC : sign * vC;      // a purchase return leaves at the price on the return
+        sm.push({ itemId: l.itemId, qty: sign * units, valueC: sign > 0 ? vC : 0, dvC, bonus: Number(l.bonus) || 0, batch: l.batch || '', expiry: l.expiry || '' });
+        if (doc.type !== 'PR') applyMove(s, sign * units, dvC);
       }
     }
+    // cost corrections that go with this document: debit (+) or credit (-) to cost of goods sold, against inventory
+    let adjC = 0;
     // stock that comes in carries exactly what the inventory account receives: the invoice discount and
     // the rounding are spread over the lines by value (the last cent goes to the biggest line)
     if (doc.type === 'PI' || doc.type === 'OS') {
@@ -209,7 +267,38 @@ export function buildPosting(doc, { moves = [], items = {}, settings = {} } = {}
         sm.forEach((m) => { m.valueC = Math.round(m.valueC * want / inC); left -= m.valueC; });
         if (left) sm.reduce((big, m) => (m.valueC > big.valueC ? m : big), sm[0]).valueC += left;
       }
+      // Stock that was sold below zero went out at a provisional cost. The units of this receipt that cover it
+      // now have a real cost: the difference is posted to cost of goods sold, so the value left in stock is
+      // exactly the units left at what they cost.
+      for (const m of sm) {
+        const s = stOf(m.itemId);
+        let a = 0;
+        if (s.qty < 0 && m.qty > 0) {
+          const covered = Math.min(-s.qty, m.qty);
+          const prov = covered === -s.qty ? -s.valueC : Math.round(unitOf(s) * covered);     // what those units were costed at
+          a = Math.round(m.valueC * covered / m.qty) - prov;
+        }
+        if (a) m.adjC = a;
+        m.dvC = m.valueC - a; adjC += a;
+        if (m.qty > 0 && s.qty + m.qty <= 0) s.lastC = m.valueC / m.qty;
+        applyMove(s, m.qty, m.dvC);
+      }
     }
+    if (doc.type === 'PR') {
+      // spread the return's net over its lines the same way, then: a return that empties the item leaves no value behind
+      const outC = sm.reduce((x, m) => x - m.dvC, 0), want = tot.netC;
+      if (outC && outC !== want) {
+        let left = want;
+        sm.forEach((m) => { m.dvC = -Math.round(-m.dvC * want / outC); left += m.dvC; });
+        if (left) sm.reduce((big, m) => (m.dvC < big.dvC ? m : big), sm[0]).dvC -= left;
+      }
+      for (const m of sm) {
+        const s = stOf(m.itemId);
+        applyMove(s, m.qty, m.dvC);
+        if (s.qty === 0 && s.valueC !== 0) { const a = s.valueC; m.adjC = (m.adjC || 0) + a; m.dvC -= a; adjC += a; s.valueC = 0; }
+      }
+    }
+    const adjust = () => { if (adjC > 0) { E('5100', adjC, 0); E('1300', 0, adjC); } else if (adjC < 0) { E('1300', -adjC, 0); E('5100', 0, -adjC); } };
     if (doc.type === 'SI') {
       E('1200', tot.totalC, 0, p); E('4100', 0, tot.netC); E('2200', 0, tot.vatC);
       E('5100', costC, 0); E('1300', 0, costC);
@@ -217,14 +306,14 @@ export function buildPosting(doc, { moves = [], items = {}, settings = {} } = {}
       E('4110', tot.netC, 0); E('2200', tot.vatC, 0); E('1200', 0, tot.totalC, p);
       E('1300', costC, 0); E('5100', 0, costC);
     } else if (doc.type === 'PI') {
-      E('1300', tot.netC, 0); E('2200', tot.vatC, 0); E('2100', 0, tot.totalC, p);
+      E('1300', tot.netC, 0); E('2200', tot.vatC, 0); E('2100', 0, tot.totalC, p); adjust();
     } else if (doc.type === 'PR') {
       // purchase returns leave at the price on the return, VAT reclaimed back
       E('2100', tot.totalC, 0, p); E('1300', 0, tot.netC); E('2200', 0, tot.vatC);
-      // stock moves for PR carry no value; recompute so inventory value follows the credit
-      sm.forEach((m) => { m.valueC = 0; });
+      // the moves of a return carry no receipt value; what left the stock value is in dvC and follows the credit
+      sm.forEach((m) => { m.valueC = 0; }); adjust();
     } else if (doc.type === 'OS') {
-      E('1300', tot.netC, 0); E('3100', 0, tot.netC);
+      E('1300', tot.netC, 0); E('3100', 0, tot.netC); adjust();
     }
     return { entries, moves: sm, totals: tot };
   }
@@ -247,7 +336,7 @@ export function buildPosting(doc, { moves = [], items = {}, settings = {} } = {}
 export function reverse(posting) {
   return {
     entries: posting.entries.map((e) => ({ ...e, debitC: e.creditC, creditC: e.debitC, reversal: true })),
-    moves: posting.moves.map((m) => ({ ...m, qty: -m.qty, valueC: -m.valueC, reversal: true })),
+    moves: posting.moves.map((m) => ({ ...m, qty: -m.qty, valueC: -m.valueC, ...(m.dvC !== undefined ? { dvC: -m.dvC } : {}), ...(m.adjC ? { adjC: -m.adjC } : {}), reversal: true })),
   };
 }
 

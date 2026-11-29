@@ -1,6 +1,6 @@
 // Local database (IndexedDB). Phase 1 storage; Phase 3 mirrors the same records to the cloud.
 // There is intentionally NO delete function in this module. Posted records are append-only.
-import { buildPosting, reverse, seriesKey, formatNumber, isBalanced, SCHEMA_VERSION, computeTotals, isSpellingFix } from './core.js';
+import { buildPosting, reverse, seriesKey, formatNumber, isBalanced, SCHEMA_VERSION, computeTotals, isSpellingFix, stockOnHand, stockShortage, unitsOut, negApprovalCovers, negApprovalStale } from './core.js';
 
 const DB_NAME = 'ledger-app';
 export const STORES = {
@@ -102,8 +102,14 @@ async function saveDraft_(doc, user) {
   const before = doc.id ? await req(tx.objectStore('docs').get(doc.id)) : null;
   if (before && before.status !== 'draft') throw new Error('Posted documents cannot be edited');
   const rec = { ...doc, id: doc.id || uid(), status: 'draft', createdAt: before?.createdAt || now(), createdBy: before?.createdBy || user, updatedAt: now() };
+  // the admin's approval to sell below zero belongs to the saved document, never to what the editor sends,
+  // and it is void the moment one of the quantities it was given for changes
+  if (before?.negOk) rec.negOk = before.negOk; else delete rec.negOk;
+  const stale = negApprovalStale(rec);
+  if (stale) delete rec.negOk;
   tx.objectStore('docs').put(rec);
   tx.objectStore('audit').add({ at: now(), user, action: before ? 'edit draft' : 'create draft', ref: rec.type, detail: rec.id });
+  if (stale) tx.objectStore('audit').add({ at: now(), user, action: 'negative approval void', ref: rec.type, detail: rec.id });
   await done(tx);
   return rec;
 }
@@ -131,6 +137,13 @@ async function post_(docId, user, settings, { allowBackdate = false, backdateRea
   const seq = (await req(tx.objectStore('seqs').get(series))) || { series, next: 1, lastDate: '' };
   const backdated = seq.lastDate && doc.date < seq.lastDate;
   if (backdated && !allowBackdate) { tx.abort(); throw new Error(`Date is before the last posted ${doc.type} (${seq.lastDate}). Owner approval with a reason is required.`); }
+  // nothing goes out that the posted stock does not cover, unless the admin approved exactly these quantities
+  const short = stockShortage(doc, stockOnHand(moves));
+  if (short.length && !negApprovalCovers(doc, short)) {
+    tx.abort();
+    const e = new Error('Not enough stock: ' + short.map((x) => `${items[x.itemId]?.code || '?'} wants ${x.want}, has ${x.have}`).join(' · '));
+    e.short = short; throw e;
+  }
   const posting = buildPosting(doc, { moves, items, settings });
   if (!isBalanced(posting.entries)) { tx.abort(); throw new Error('Posting is not balanced'); }
   const number = formatNumber(series, seq.next);
@@ -146,9 +159,35 @@ async function post_(docId, user, settings, { allowBackdate = false, backdateRea
   tx.objectStore('seqs').put({ series, next: seq.next + 1, lastDate: doc.date > seq.lastDate ? doc.date : seq.lastDate });
   for (const e of posting.entries) tx.objectStore('ledger').add({ ...e, docId, date: doc.date, number, type: doc.type, at: now() });
   for (const m of posting.moves) tx.objectStore('stock').add({ ...m, docId, date: doc.date, number, type: doc.type, at: now() });
-  tx.objectStore('audit').add({ at: now(), user, action: 'post', ref: number, detail: backdated ? 'BACKDATED: ' + backdateReason : '' });
+  tx.objectStore('audit').add({ at: now(), user, action: 'post', ref: number, detail: [backdated ? 'BACKDATED: ' + backdateReason : '', short.length ? `BELOW ZERO approved by ${doc.negOk.by}: ${doc.negOk.reason}` : ''].filter(Boolean).join(' · ') });
   await done(tx);
   return rec;
+}
+
+// The admin approves one saved document to go below zero, for the quantities it has now. A reason is required.
+async function approveNegative_(docId, reason, user) {
+  if (!reason || reason.trim().length < 3) throw new Error('A reason is required');
+  const tx = db.transaction(['docs', 'stock', 'audit'], 'readwrite');
+  const doc = await req(tx.objectStore('docs').get(docId));
+  if (!doc || doc.status !== 'draft') { tx.abort(); throw new Error('Only a saved document can be approved'); }
+  const short = stockShortage(doc, stockOnHand(await req(tx.objectStore('stock').getAll())));
+  if (!short.length) { tx.abort(); throw new Error('The stock covers this document: no approval is needed'); }
+  const all = unitsOut(doc);
+  const negOk = { by: user, at: now(), reason: reason.trim(), units: Object.fromEntries(short.map((x) => [x.itemId, all[x.itemId]])), have: Object.fromEntries(short.map((x) => [x.itemId, x.have])) };
+  tx.objectStore('docs').put({ ...doc, negOk });
+  tx.objectStore('audit').add({ at: now(), user, action: 'approve below zero', ref: doc.type, detail: doc.id });
+  await done(tx);
+  return { ...doc, negOk };
+}
+async function revokeNegative_(docId, user) {
+  const tx = db.transaction(['docs', 'audit'], 'readwrite');
+  const doc = await req(tx.objectStore('docs').get(docId));
+  if (!doc || doc.status !== 'draft' || !doc.negOk) { tx.abort(); throw new Error('No approval to take back'); }
+  const { negOk, ...rest } = doc;
+  tx.objectStore('docs').put(rest);
+  tx.objectStore('audit').add({ at: now(), user, action: 'revoke below zero', ref: doc.type, detail: doc.id });
+  await done(tx);
+  return rest;
 }
 
 // A void is posted as its own numbered journal voucher (JV): the voucher carries the reversing entries and
@@ -229,6 +268,6 @@ export async function restoreAll(backup) {
 }
 
 export const setSetting = again(setSetting_), saveMaster = again(saveMaster_), saveDraft = again(saveDraft_), cancelDraft = again(cancelDraft_),
-  post = again(post_), voidDoc = again(voidDoc_), logPrint = again(logPrint_);
+  post = again(post_), voidDoc = again(voidDoc_), logPrint = again(logPrint_), approveNegative = again(approveNegative_), revokeNegative = again(revokeNegative_);
 
 export { computeTotals };

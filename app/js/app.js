@@ -1,7 +1,7 @@
 import * as db from './db.js';
 import {
   DOC_TYPES, REGIONS, CUSTOMER_TYPES, PAY_METHODS, ACCOUNTS, CASH_ACCOUNTS,
-  computeTotals, docTotalsOpts, round1, draftEntries, DEFAULT_ACCOUNT_CODES, checkAccountCodes, DEFAULT_REGIONS, checkRegions, fmt, fromCents, toCents, amountInWords, trialBalance, statement, stockOnHand, heldByDrafts, frozenKind,
+  computeTotals, docTotalsOpts, round1, draftEntries, DEFAULT_ACCOUNT_CODES, checkAccountCodes, DEFAULT_REGIONS, checkRegions, fmt, fromCents, toCents, amountInWords, trialBalance, statement, stockOnHand, heldByDrafts, frozenKind, costState, unitsOut, stockShortage, negApprovalCovers,
   sequenceGaps, similarNames, validateImport, nextNumericCode, avgCostC,
 } from './core.js';
 import { ic, TYPE_ICON } from './icons.js';
@@ -94,6 +94,45 @@ function freezeMenu(it) {
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); end(null); });
     $$('[data-v]', dlg).forEach((b) => (b.onclick = () => end(b.dataset.v === 'cancel' ? null : b.dataset.v)));
     setTimeout(() => $('[data-v=cancel]', dlg).focus(), 30);
+  });
+}
+
+// ---------- stock cover: nothing is posted below zero without the admin (Nov 29 2026) ----------
+const shortTable = (short) => `<div class="tablewrap"><table class="t shortt"><thead><tr><th>Item</th><th class="n">In stock</th><th class="n">On this document</th><th class="n">Short</th></tr></thead><tbody>${
+  short.map((x) => { const it = itemById(x.itemId) || {}; return `<tr><td><b dir="ltr">${esc(it.code || '')}</b> <span dir="auto">${esc(it.name || '')}</span></td><td class="n"><b dir="ltr">${fmt(x.have, 0)}</b></td><td class="n" dir="ltr">${fmt(x.want, 0)}</td><td class="n bad"><b dir="ltr">${fmt(x.short, 0)}</b></td></tr>`; }).join('')}</tbody></table></div>`;
+// at posting: the screen that stops it. The admin may approve with a reason (returned); anyone else goes back.
+function stockStop(short) {
+  return new Promise((resolve) => {
+    const dlg = document.createElement('dialog'); dlg.className = 'ask stockdlg';
+    dlg.innerHTML = `<h3 class="stockh">${ic('x')}<span>Not posted: the stock does not cover this document</span></h3>${shortTable(short)}
+      ${isAdmin() ? `<p class="q" style="margin-top:14px">Approve selling below zero for this document only? Write the reason:</p><input class="ans" dir="auto" style="width:100%;margin:0 0 14px" placeholder="Reason">`
+        : '<p class="muted" style="margin:14px 2px">Change the quantities, or ask the admin: only the admin approves selling below zero. The document stays saved.</p>'}
+      <div class="actions"><button class="btn" data-v="no">Back to the document</button>${isAdmin() ? '<button class="btn danger" data-v="yes">Approve and post</button>' : ''}</div>`;
+    document.body.appendChild(dlg); translate(dlg); dlg.showModal();
+    const inp = $('.ans', dlg); const end = (v) => { dlg.remove(); resolve(v); };
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); end(null); });
+    $('[data-v=no]', dlg).onclick = () => end(null);
+    if (inp) { const yes = () => { const v = inp.value.trim(); if (v.length < 3) { toast('A reason is required', true); inp.focus(); return; } end(v); };
+      $('[data-v=yes]', dlg).onclick = yes; inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); yes(); } }; setTimeout(() => inp.focus(), 30); }
+    else setTimeout(() => $('[data-v=no]', dlg).focus(), 30);
+  });
+}
+// while typing a quantity: the screen that says what is there. Returns 'fit' | 'edit' | 'keep'.
+function shortAsk(it, { have, held, want, fit }) {
+  return new Promise((resolve) => {
+    const avail = have - held;
+    const dlg = document.createElement('dialog'); dlg.className = 'ask stockdlg';
+    dlg.innerHTML = `<h3 class="stockh">${ic('x')}<span>Not enough stock</span></h3>
+      <p class="stocki"><b dir="ltr">${esc(it.code)}</b> <span dir="auto">${esc(it.name)}</span></p>
+      <div class="stocknums"><div><span>In stock</span><b dir="ltr">${fmt(have, 0)}</b></div>${held ? `<div><span>Held by saved invoices</span><b dir="ltr">${fmt(held, 0)}</b></div><div><span>Available</span><b dir="ltr">${fmt(avail, 0)}</b></div>` : ''}
+        <div><span>On this document</span><b dir="ltr">${fmt(want, 0)}</b></div><div class="bad"><span>Short</span><b dir="ltr">${fmt(want - Math.max(avail, 0), 0)}</b></div></div>
+      <p class="muted" style="margin:12px 2px 0">It can be saved, but it is not posted or printed as final until the stock covers it or the admin approves.</p>
+      <div class="actions stockact">${fit > 0 ? `<button class="btn ink" data-v="fit"><span>Make it</span> <b dir="ltr" data-notr>${fmt(fit, 0)}</b></button>` : ''}<button class="btn" data-v="edit">Edit quantity</button><button class="btn" data-v="keep">Keep it: needs the admin</button></div>`;
+    document.body.appendChild(dlg); translate(dlg); dlg.showModal();
+    const end = (v) => { dlg.remove(); resolve(v); };
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); end('edit'); });
+    $$('[data-v]', dlg).forEach((b) => (b.onclick = () => end(b.dataset.v)));
+    setTimeout(() => ($('[data-v=fit]', dlg) || $('[data-v=edit]', dlg)).focus(), 30);
   });
 }
 
@@ -361,7 +400,7 @@ const MAP = [
   { k: 'sys', title: 'System', icon: 'gear', groups: [
     [['#/settings?f=pin', 'lock', 'Password'], ['#/settings?f=lang', 'grid', 'Language'], ['#/settings?f=cur', 'wallet', 'Currency']],
     [['#/settings', 'gear', 'Settings'], ['#/import', 'spark', 'Import · Excel · AI'], ['#/backup', 'saved', 'Backup']],
-    [['#/integrity', 'check', 'Integrity check'], ['#/audit', 'list', 'Audit log']]] },
+    [['#/integrity', 'check', 'Integrity check'], ['#/audit', 'list', 'Audit log'], ['#/manager', 'lock', 'Manager permissions']]] },
 ];
 const mapEntry = ([href, icon, label, nt]) => (href
   ? `<div class="hrow"><a class="hgo" href="${href}"><span class="tico">${ic(icon)}</span><span class="grow">${label}</span></a>${nt ? `<a class="hnew" href="#/new/${nt}" title="New" aria-label="New">${ic('plus')}</a>` : ic('chev')}</div>`
@@ -609,7 +648,15 @@ function editor(doc) {
   const save = async (forPost) => { const d = readDoc(); validate(d, forPost); const r = await db.saveDraft(d, S.user); doc.id = r.id; return r; };
   const saveDraftNow = () => { if (!busy) guard(async () => { const r = await save(false); toast('Draft saved'); go('#/doc/' + r.id); }); };
   const doPost = async (andPrint) => {
-    const r = await save(true);
+    let r = await save(true);
+    if (t.lines) {
+      const short = stockShortage(r, stockOnHand(await db.all('stock')));
+      if (short.length && !negApprovalCovers(r, short)) {
+        const reason = await stockStop(short);
+        if (!reason) { toast('Saved, not posted'); go('#/doc/' + r.id); return; }
+        r = await db.approveNegative(r.id, reason, S.user); doc.negOk = r.negOk;
+      }
+    }
     const p = partyById(r.partyId);
     if (r.type === 'SI' && p?.creditLimit) {
       const after = (await partyBalanceC(p.id)) + draftTotalC(r);
@@ -1123,14 +1170,33 @@ function wireLines(doc, arm, getPid = () => null, setTotal = () => {}) {
     $$('tr', tbody).forEach((tr) => {
       const el = $('.oh', tr); const it = tr.dataset.item;
       if (!it) { el.innerHTML = ''; el.classList.remove('short'); return; }
-      const have = oh[it]?.qty || 0; const after = have + outSign * need[it];
+      const have = oh[it]?.qty || 0; const held = outSign < 0 ? heldX[it] || 0 : 0; const after = have - held + outSign * need[it];
       const short = outSign < 0 && after < 0;
-      el.classList.toggle('short', short || have < 0);
-      el.innerHTML = `<span>Stock</span>: <b dir="ltr">${fmt(have, 0)}</b>${short ? ` · <span>after this document</span>: <b dir="ltr">${fmt(after, 0)}</b>` : ''}`;
+      el.classList.toggle('short', short || have < 0); tr.classList.toggle('shortrow', short);
+      el.innerHTML = `<span>Stock</span>: <b dir="ltr">${fmt(have, 0)}</b>${held ? ` · <span>Held by saved invoices</span>: <b dir="ltr">${fmt(held, 0)}</b>` : ''}${short ? ` · <span>after this document</span>: <b dir="ltr">${fmt(after, 0)}</b>` : ''}`;
       translate(el);
     });
   };
   db.all('stock').then((m) => { oh = stockOnHand(m); showOh(); });
+  // a quantity the stock does not cover: say so on the spot, once for each quantity typed
+  const heldX = outSign < 0 ? heldByDrafts(S.docs, doc.id) : {};
+  let asking = false;
+  const checkCover = async (tr) => {
+    const id = tr.dataset.item; if (outSign >= 0 || !id || !oh || asking) return;
+    const unitsOf = (r) => (num($('[data-k=qty]', r).value) || 0) + (num($('[data-k=bonus]', r).value) || 0);
+    const want = $$('tr', tbody).filter((r) => r.dataset.item === id).reduce((s, r) => s + unitsOf(r), 0);
+    const have = oh[id]?.qty || 0, held = heldX[id] || 0;
+    if (!want || want <= have - held || tr.dataset.ack === String(want)) return;
+    asking = true;
+    try {
+      const fit = Math.max(0, have - held - (want - (num($('[data-k=qty]', tr).value) || 0)));
+      const v = await shortAsk(itemById(id), { have, held, want, fit });
+      const q = $('[data-k=qty]', tr);
+      if (v === 'fit') { q.value = fit; delete tr.dataset.ack; recalc(); $('[data-k=price]', tr)?.focus(); }
+      else if (v === 'keep') { tr.dataset.ack = String(want); }
+      else { q.focus(); q.select?.(); }
+    } finally { asking = false; }
+  };
   const setItem = (tr, it) => {
     if (blocked(it)) { toast(frozenMsg(it), true); it = null; $('[data-k=code]', tr).value = ''; $('[data-k=name]', tr).value = ''; $('.lcode', tr).textContent = ''; }
     tr.dataset.item = it ? it.id : '';
@@ -1161,6 +1227,7 @@ function wireLines(doc, arm, getPid = () => null, setTotal = () => {}) {
     if (k === 'name') { const it = S.items.find((i) => i.name === e.target.value && i.active !== false); if (it) setItem(tr, it); }
     recalc();
   });
+  tbody.addEventListener('change', (e) => { if (['qty', 'bonus'].includes(e.target.dataset.k)) checkCover(e.target.closest('tr')); });
   tbody.addEventListener('change', (e) => { if (e.target.dataset.k === 'price' && docTotalsOpts(doc, S.settings).roundTotals && e.target.value.trim() !== '') { e.target.value = round1(num(e.target.value)); recalc(); } });
   // the item card from a line: its price edit is saved on the item (approved, in the audit log);
   // a line still on the old price follows the new one
@@ -1758,13 +1825,39 @@ routes.tb = async () => {
   $('#pr').onclick = () => printHtml(`<h2>${esc(T('Trial balance'))}</h2><p>${today()}</p>` + $('.tablewrap').outerHTML);
 };
 
+// Manager permissions (under the audit log). First of them: selling below zero, one saved document at a time.
+routes.manager = async () => {
+  if (!isAdmin()) { $('#main').innerHTML = '<h1>Manager permissions</h1><p class="sub">Only the admin opens this page.</p>'; return; }
+  const moves = await db.all('stock'); const oh = stockOnHand(moves), cost = costState(moves);
+  const waiting = S.docs.filter((d) => d.status === 'draft').map((d) => ({ d, short: stockShortage(d, oh) })).filter((x) => x.short.length)
+    .sort((a, b) => (a.d.date < b.d.date ? 1 : -1));
+  const below = S.items.filter((i) => (oh[i.id]?.qty || 0) < 0);
+  const who = (d) => { const p = partyById(d.partyId); return p ? `${esc(p.code)} — ${esc(p.name)}` : ''; };
+  $('#main').innerHTML = `<h1>Manager permissions</h1><p class="sub">Nothing is posted below zero unless you approve that one document here or at posting. An approval is void when a quantity changes.</p>
+    <h2 class="mh">Selling below zero: saved documents the stock does not cover <b class="pill ${waiting.length ? 'frz' : ''}" dir="ltr" data-notr>${waiting.length}</b></h2>
+    ${waiting.length ? waiting.map(({ d, short }) => { const okd = negApprovalCovers(d, short); return `<div class="mcard" data-doc="${d.id}">
+      <div class="mtop"><b>${esc(T(DOC_TYPES[d.type].name))}</b> · <span dir="auto">${who(d)}</span> · <span dir="ltr">${esc(d.date)}</span>
+        ${okd ? `<span class="pill ok">Approved</span>` : `<span class="pill frz">Waiting for approval</span>`}</div>
+      ${okd ? `<p class="muted" style="margin:6px 0"><span>Approved by</span> <b dir="auto" data-notr>${esc(d.negOk.by)}</b> · <span dir="ltr" data-notr>${esc(d.negOk.at.slice(0, 16).replace('T', ' '))}</span> · <span dir="auto" data-notr>${esc(d.negOk.reason)}</span></p>` : ''}
+      ${shortTable(short)}
+      <div class="actions"><button class="btn" data-open="${d.id}">Open</button>${okd ? `<button class="btn" data-revoke="${d.id}">Take back the approval</button>` : `<button class="btn danger" data-approve="${d.id}">Approve selling below zero</button>`}</div></div>`; }).join('')
+      : '<p class="muted">None. Every saved document is covered by the stock.</p>'}
+    <h2 class="mh">Items below zero <b class="pill ${below.length ? 'frz' : ''}" dir="ltr" data-notr>${below.length}</b></h2>
+    ${below.length ? `<div class="tablewrap"><table class="t"><thead><tr><th>Code</th><th>Item</th><th class="n">On hand</th><th class="n">Provisional cost</th></tr></thead><tbody>${below.map((i) => `<tr class="frz"><td><b dir="ltr">${esc(i.code)}</b></td><td dir="auto">${esc(i.name)}</td><td class="n"><b dir="ltr">${fmt(oh[i.id].qty, 0)}</b></td><td class="n" dir="ltr">${money(-(cost[i.id]?.valueC || 0))}</td></tr>`).join('')}</tbody></table></div>
+      <p class="muted" style="margin-top:8px">These units went out at a provisional cost. The purchase that covers them posts the difference to cost of goods sold by itself.</p>`
+      : '<p class="muted">None.</p>'}`;
+  $$('[data-open]').forEach((b) => (b.onclick = () => go('#/doc/' + b.dataset.open)));
+  $$('[data-approve]').forEach((b) => (b.onclick = () => guard(async () => { const reason = await textBox(T('Reason for selling below zero:')); if (!reason) return; await db.approveNegative(b.dataset.approve, reason, S.user); toast('Approved'); render(); })));
+  $$('[data-revoke]').forEach((b) => (b.onclick = () => guard(async () => { await db.revokeNegative(b.dataset.revoke, S.user); toast('Approval taken back'); render(); })));
+};
+
 routes.stock = async () => {
   const moves = await db.all('stock');
-  const oh = stockOnHand(moves);
+  const oh = stockOnHand(moves), cost = costState(moves);
   const rows = S.items.map((i) => {
     const s = oh[i.id] || { qty: 0, in: 0, out: 0, bonusIn: 0, bonusOut: 0 };
-    const avg = avgCostC(moves, i.id, 0);
-    return { i, s, avg, value: Math.round(avg * s.qty) };
+    const c = cost[i.id];
+    return { i, s, avg: avgCostC(moves, i.id, 0), value: c ? c.valueC : 0 };
   });
   $('#main').innerHTML = `<h1>Inventory</h1><p class="sub">Quantities come only from posted documents.</p>
     <div class="tablewrap"><table class="t"><thead><tr><th>Code</th><th>Item</th><th class="n">In</th><th class="n">Bonus in</th><th class="n">Out</th><th class="n">Bonus out</th><th class="n">On hand</th><th class="n">Avg cost</th><th class="n">Value</th></tr></thead><tbody>

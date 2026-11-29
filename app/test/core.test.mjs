@@ -262,3 +262,74 @@ test('frozen items: manual, automatic at zero available, held by saved outgoing 
   assert.equal(frozenKind({ id: 'x', frozen: false }, 1000, 0), '');
   assert.equal(frozenKind(null, 5, 0), '');
 });
+
+test('moving average: the stock value is always the inventory account, and selling below zero is corrected by the purchase that covers it', async () => {
+  const { buildPosting, reverse, costState, avgCostC, stockOnHand, isBalanced } = await import('../js/core.js');
+  const settings = { vatRate: 0, pricesIncludeVat: true, roundTotals: false };
+  const items = { a: { id: 'a', buyPrice: 8 } };
+  const led = []; let moves = [];
+  const post = (doc) => { const p = buildPosting(doc, { moves, items, settings }); assert.ok(isBalanced(p.entries)); led.push(...p.entries); moves = [...moves, ...p.moves]; return p; };
+  const acct = (a) => led.filter((e) => e.account === a).reduce((s, e) => s + e.debitC - e.creditC, 0);
+  post({ type: 'PI', partyId: 's', lines: [{ itemId: 'a', qty: 100, price: 8 }] });
+  post({ type: 'SI', partyId: 'c', lines: [{ itemId: 'a', qty: 150, price: 12 }] });
+  assert.equal(acct('5100'), 120000);                       // all 150 at 8.00, 50 of them provisional
+  assert.deepEqual([stockOnHand(moves).a.qty, costState(moves).a.valueC, acct('1300')], [-50, -40000, -40000]);
+  const buy = post({ type: 'PI', partyId: 's', lines: [{ itemId: 'a', qty: 200, price: 9 }] });
+  assert.equal(buy.moves[0].adjC, 5000);                    // 50 units really cost 9.00, not 8.00
+  assert.equal(acct('5100'), 125000);                       // 100 x 8 + 50 x 9
+  assert.deepEqual([stockOnHand(moves).a.qty, costState(moves).a.valueC, acct('1300')], [150, 135000, 135000]);   // 150 x 9.00
+  assert.equal(avgCostC(moves, 'a'), 900);
+  // voiding that purchase puts everything back, the correction included
+  const rev = reverse(buy); led.push(...rev.entries); moves = [...moves, ...rev.moves];
+  assert.deepEqual([stockOnHand(moves).a.qty, costState(moves).a.valueC, acct('1300'), acct('5100')], [-50, -40000, -40000, 120000]);
+  // a purchase that covers only part corrects only that part
+  const part = post({ type: 'PI', partyId: 's', lines: [{ itemId: 'a', qty: 20, price: 9 }] });
+  assert.equal(part.moves[0].adjC, 2000);
+  assert.deepEqual([stockOnHand(moves).a.qty, costState(moves).a.valueC, acct('1300')], [-30, -24000, -24000]);   // still 30 short at 8.00
+  post({ type: 'PI', partyId: 's', lines: [{ itemId: 'a', qty: 30, price: 10 }] });
+  assert.deepEqual([stockOnHand(moves).a.qty, costState(moves).a.valueC, acct('1300')], [0, 0, 0]);
+  assert.equal(acct('5100'), 100 * 800 + 20 * 900 + 30 * 1000);   // every unit sold at what it really cost
+});
+
+test('moving average: random books stay exact to the cent', async () => {
+  const { buildPosting, reverse, costState, stockOnHand, isBalanced } = await import('../js/core.js');
+  let seed = 20261129; const rnd = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+  for (let round = 0; round < 40; round++) {
+    const settings = { vatRate: [0, 16][rnd(2)], pricesIncludeVat: !!rnd(2), roundTotals: !!rnd(2) };
+    const ids = ['a', 'b', 'c']; const items = Object.fromEntries(ids.map((id) => [id, { id, buyPrice: 5 + rnd(20) }]));
+    const led = []; let moves = []; const posted = [];
+    for (let n = 0; n < 60; n++) {
+      const k = rnd(10);
+      if (k === 9 && posted.length) { const p = posted.splice(rnd(posted.length), 1)[0]; const r = reverse(p); led.push(...r.entries); moves = [...moves, ...r.moves]; continue; }
+      const type = k < 3 ? 'PI' : k < 7 ? 'SI' : k === 7 ? 'SR' : 'PR';
+      const lines = Array.from({ length: 1 + rnd(3) }, () => ({ itemId: ids[rnd(3)], qty: 1 + rnd(120), bonus: rnd(4) ? 0 : rnd(10), price: (300 + rnd(2500)) / 100, disc: rnd(3) ? 0 : rnd(15) }));
+      const p = buildPosting({ type, partyId: 'p', lines, invoiceDiscount: rnd(4) ? 0 : rnd(10) }, { moves, items, settings });
+      assert.ok(isBalanced(p.entries), 'balanced');
+      led.push(...p.entries); moves = [...moves, ...p.moves]; posted.push(p);
+      const inv = led.filter((e) => e.account === '1300').reduce((s, e) => s + e.debitC - e.creditC, 0);
+      const st = costState(moves);
+      assert.equal(Object.values(st).reduce((s, x) => s + x.valueC, 0), inv, `stock value is the inventory account (round ${round}, step ${n}, ${type})`);
+      const oh = stockOnHand(moves);
+      for (const id of ids) if (st[id]) assert.equal(st[id].qty, oh[id].qty);
+    }
+  }
+});
+
+test('stock cover: what a document needs against the posted stock, and the admin approval for selling below zero', async () => {
+  const { unitsOut, stockShortage, negApprovalCovers, negApprovalStale } = await import('../js/core.js');
+  const doc = { id: 'd', type: 'SI', status: 'draft', lines: [{ itemId: 'x', qty: 100, bonus: 20 }, { itemId: 'x', qty: 30 }, { itemId: 'y', qty: 5 }, { itemId: 'z', qty: 0 }] };
+  assert.deepEqual(unitsOut(doc), { x: 150, y: 5 });
+  assert.deepEqual(unitsOut({ ...doc, type: 'PI' }), {});                    // what comes in needs no cover
+  const oh = { x: { qty: 100 }, y: { qty: 5 } };
+  assert.deepEqual(stockShortage(doc, oh), [{ itemId: 'x', want: 150, have: 100, short: 50 }]);
+  assert.deepEqual(stockShortage(doc, oh, { y: 2 }).map((s) => s.itemId), ['x', 'y']);   // other saved invoices hold 2 of y
+  assert.deepEqual(stockShortage(doc, { x: { qty: -10 } })[0], { itemId: 'x', want: 150, have: -10, short: 150 });
+  assert.equal(negApprovalCovers(doc, stockShortage(doc, oh)), false);
+  const ok = { ...doc, negOk: { units: { x: 150 }, by: 'admin', reason: 'purchase on the way' } };
+  assert.equal(negApprovalCovers(ok, stockShortage(ok, oh)), true);
+  assert.equal(negApprovalStale(ok), false);
+  const changed = { ...ok, lines: [{ itemId: 'x', qty: 151 }] };
+  assert.equal(negApprovalStale(changed), true);
+  assert.equal(negApprovalCovers(changed, stockShortage(changed, oh)), false);
+  assert.equal(negApprovalCovers(ok, stockShortage(ok, { x: { qty: 100 } }).concat({ itemId: 'y', want: 5, have: 0, short: 5 })), false);   // a new shortage is not covered
+});

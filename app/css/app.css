@@ -1315,3 +1315,23 @@ tr.frz td, tr.frz td b, tr.frz td span[dir] { color: var(--frz); }
 .frzline { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px; font-size: .95em; }
 .frzline.on, .lmh .frzline .frzdot.on + span { color: var(--frz); }
 #fzOnly.on { background: var(--frz-soft); color: var(--frz); }
+
+/* stock cover (Nov 29 2026) */
+tr.shortrow td { background: var(--frz-soft); }
+tr.shortrow [data-k=qty] { color: var(--frz); font-weight: 700; }
+.stockdlg { max-width: min(560px, 94vw); }
+.stockh { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--frz); font-size: 1.15rem; }
+.stockh svg { width: 22px; height: 22px; flex: none; }
+.stocki { margin: 0 0 10px; font-size: 1.05rem; }
+.stocknums { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.stocknums > div { border: 1px solid var(--line, #e3e0d8); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.stocknums span { font-size: .8rem; color: var(--muted); }
+.stocknums b { font-size: 1.5rem; }
+.stocknums .bad { border-color: var(--frz); background: var(--frz-soft); }
+.stocknums .bad b, .stocknums .bad span, td.bad, td.bad b { color: var(--frz); }
+.stockact { flex-wrap: wrap; }
+.mh { font-size: 1.05rem; margin: 22px 0 10px; display: flex; align-items: center; gap: 8px; }
+.mcard { border: 1px solid var(--line, #e3e0d8); border-radius: 16px; padding: 14px; margin: 0 0 12px; background: var(--card, #fff); }
+.mtop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.pill.ok { background: #e3efd8; color: #2f5d1c; }
+@media (max-width: 560px) { .shortt th, .shortt td { padding: 8px 5px; font-size: .86rem; white-space: normal; } .shortt { min-width: 0; width: 100%; } }

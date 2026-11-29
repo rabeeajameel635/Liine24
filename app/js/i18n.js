@@ -136,11 +136,28 @@ const AR = {
   'Frozen': 'مجمد', 'Freeze': 'تجميد', 'Unfreeze': 'فك التجميد', 'Unfrozen': 'تم فك التجميد', 'Not frozen': 'غير مجمد', 'Available': 'المتاح',
   'Frozen by the admin': 'مجمد من المدير', 'Frozen automatically: nothing left to sell': 'مجمد تلقائياً: لا يوجد رصيد للبيع',
   'It unfreezes by itself when a purchase or a return is posted.': 'يُفك تلقائياً عند ترحيل فاتورة شراء أو مرتجع.',
-  'Held by saved invoices': 'محجوز بفواتير محفوظة', 'Only the admin freezes or unfreezes an item': 'التجميد وفك التجميد للمدير فقط',
+  'Held by saved invoices': 'محجوز بفواتير محفوظة',
+  // stock cover and the manager's permissions
+  'Manager permissions': 'صلاحيات المدير', 'Not enough stock': 'الرصيد لا يكفي', 'In stock': 'الموجود بالمخزن', 'On this document': 'المطلوب بالمستند', 'Short': 'الناقص',
+  'Not posted: the stock does not cover this document': 'لم يُرحّل: رصيد المخزن لا يغطي هذا المستند',
+  'Approve selling below zero for this document only? Write the reason:': 'الموافقة على البيع بالسالب لهذا المستند فقط؟ اكتب السبب:', 'Reason': 'السبب',
+  'Change the quantities, or ask the admin: only the admin approves selling below zero. The document stays saved.': 'عدّل الكميات أو اطلب من المدير: الموافقة على البيع بالسالب للمدير فقط. المستند يبقى محفوظاً.',
+  'Back to the document': 'رجوع للمستند', 'Approve and post': 'موافقة وترحيل', 'A reason is required': 'السبب مطلوب', 'Saved, not posted': 'تم الحفظ، لم يُرحّل',
+  'It can be saved, but it is not posted or printed as final until the stock covers it or the admin approves.': 'يمكن حفظه، لكنه لا يُرحّل ولا يُطبع نهائياً إلا إذا غطّاه الرصيد أو وافق المدير.',
+  'Make it': 'اجعلها', 'Edit quantity': 'تعديل الكمية', 'Keep it: needs the admin': 'إبقاء: يحتاج موافقة المدير',
+  'Only the admin opens this page.': 'هذه الصفحة للمدير فقط.',
+  'Nothing is posted below zero unless you approve that one document here or at posting. An approval is void when a quantity changes.': 'لا شيء يُرحّل بالسالب إلا إذا وافقت على المستند نفسه هنا أو عند الترحيل. الموافقة تسقط إذا تغيّرت أي كمية.',
+  'Selling below zero: saved documents the stock does not cover': 'البيع بالسالب: مستندات محفوظة لا يغطيها الرصيد',
+  'Approved': 'تمت الموافقة', 'Waiting for approval': 'بانتظار الموافقة', 'Approved by': 'وافق', 'Open': 'فتح', 'Take back the approval': 'سحب الموافقة', 'Approval taken back': 'تم سحب الموافقة',
+  'Approve selling below zero': 'موافقة على البيع بالسالب', 'None. Every saved document is covered by the stock.': 'لا يوجد. كل المستندات المحفوظة مغطاة بالرصيد.',
+  'Items below zero': 'أصناف رصيدها بالسالب', 'Provisional cost': 'تكلفة مؤقتة', 'None.': 'لا يوجد.',
+  'These units went out at a provisional cost. The purchase that covers them posts the difference to cost of goods sold by itself.': 'هذه الكميات خرجت بتكلفة مؤقتة. فاتورة الشراء التي تغطيها ترحّل الفرق على تكلفة المبيعات تلقائياً.',
+  'Reason for selling below zero:': 'سبب البيع بالسالب:', 'The stock covers this document: no approval is needed': 'الرصيد يغطي هذا المستند: لا حاجة لموافقة', 'Only the admin freezes or unfreezes an item': 'التجميد وفك التجميد للمدير فقط',
 };
 
 // sentences built from data: [regex, replacement]
 const PATTERNS = [
+  [/^Not enough stock: (.+)$/, 'الرصيد لا يكفي: $1'],
   [/^(.+) is frozen$/, 'الصنف $1 مجمد'],
   [/^Posted (.+)$/, 'تم ترحيل $1'],
   [/^New (.+)$/, (m, x) => 'جديد: ' + (AR[x.charAt(0).toUpperCase() + x.slice(1)] || x)],

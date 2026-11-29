@@ -95,6 +95,17 @@ const open = async (ctx, seed) => { const p = await ctx.newPage(); p.errors = []
   const r2 = await dbx(q, async (db, a) => { const d = await db.post(a.draftId, 'T', await db.getSettings(), { allowBackdate: true, backdateReason: 'test' }); return d.number; }, made);
   ok('and it posts afterwards with the next number', r2.endsWith('000004'), r2);
 
+  console.log('▶ below zero online: refused, approved for that document, posted');
+  const nz = await dbx(q, async (db, a) => { const it = (await db.all('items')).find((x) => x.code === '1002');
+    const d = await db.saveDraft({ type: 'SI', date: '2026-01-08', partyId: a.cusId, reference: '', notes: '', lines: [{ itemId: it.id, itemText: it.code, qty: 999, bonus: '', price: 7, disc: '', batch: '', expiry: '' }], invoiceDiscount: 0 }, 'T');
+    let err = ''; try { await db.post(d.id, 'T', await db.getSettings(), { allowBackdate: true, backdateReason: 'test' }); } catch (e) { err = e.message; }
+    await db.approveNegative(d.id, 'approved for the test', 'T');
+    const posted = await db.post(d.id, 'T', await db.getSettings(), { allowBackdate: true, backdateReason: 'test' });
+    return { err, id: d.id, status: posted.status }; }, made);
+  st = await store(q); const nd = st['docs/' + nz.id];
+  ok('refused without the approval', /Not enough stock/.test(nz.err), nz.err);
+  ok('the approval and its audit line live in the document itself', nz.status === 'posted' && nd.r.negOk?.reason === 'approved for the test' && nd.audit.some((x) => x.action === 'approve below zero') && nd.stock.length === 1);
+
   const regroup = (m) => { const c = { settings: [], items: [], parties: [], docs: [] }; for (const [k, v] of Object.entries(m)) { const col = k.split('/')[0]; if (col === 'meta') { if (k === 'meta/auditlog') c.auditlog = v; } else c[col].push(v); } return c; };
   st = await store(q);
   ok('books sound after all of it', checkBooks(fromCloud(regroup(st)).data).length === 0, checkBooks(fromCloud(regroup(st)).data).join('; '));
