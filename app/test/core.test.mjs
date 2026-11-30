@@ -333,3 +333,20 @@ test('stock cover: what a document needs against the posted stock, and the admin
   assert.equal(negApprovalCovers(changed, stockShortage(changed, oh)), false);
   assert.equal(negApprovalCovers(ok, stockShortage(ok, { x: { qty: 100 } }).concat({ itemId: 'y', want: 5, have: 0, short: 5 })), false);   // a new shortage is not covered
 });
+
+test('item search as you type: code first, Arabic folded, any word order', async () => {
+  const { searchItems, foldText } = await import('../js/core.js');
+  const I = [{ code: '1026', name: 'Coldatrexy Cold & Flu — 30 Tablets' }, { code: '1032', name: 'Disprelone-D 20 mg' }, { code: '1103', name: 'Telfast 30 mg/5 mL' },
+    { code: '2001', name: 'أموكسيل 500' }, { code: '2002', name: 'شراب الكحة للأطفال' }, { code: '10', name: 'Tiny code' }];
+  const s = (q) => searchItems(I, q).map((i) => i.code);
+  assert.deepEqual(s('1032'), ['1032']);
+  assert.equal(s('10')[0], '10', 'the exact code comes first');
+  assert.deepEqual(s('10').slice(1, 3), ['1026', '1032'], 'then the codes that start with it');
+  assert.deepEqual(s('30 cold'), ['1026'], 'words in any order');
+  assert.deepEqual(s('اموكسيل'), ['2001'], 'hamza folded');
+  assert.deepEqual(s('الاطفال'), ['2002']);
+  assert.deepEqual(s('٢٠٠١'), ['2001'], 'Arabic digits');
+  assert.deepEqual(s('nothing here'), []);
+  assert.equal(searchItems(I, ''). length, 0);
+  assert.equal(foldText('صيدليّة إبرة'), 'صيدليه ابره');
+});

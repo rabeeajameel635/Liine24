@@ -99,16 +99,15 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await p.screenshot({ path: `${OUT}/${lang}-8-last-price.png` });
     await p.tap('dialog.pricedlg .actions [data-p]'); await p.waitForTimeout(300);
     console.log(lang, 'approved price:', await fr.locator('[data-k=price]').inputValue());
-    await hold(fr.locator('[data-k=name]'));
-    console.log(lang, 'hold code → list rows:', await p.locator('dialog.lookup tbody tr').count());
-    await hold(p.locator('dialog.lookup tbody tr').nth(1)); await p.waitForTimeout(300);
-    console.log(lang, 'hold row → card over the list:', await p.locator('dialog[open]').count(), '|', (await p.textContent('dialog.card-dlg h2')).trim());
+    // Nov 30 2026: holding the name of a filled line opens its card at once (the list is for an empty line)
+    await hold(fr.locator('[data-k=name]')); await p.waitForTimeout(300);
+    console.log(lang, 'hold name → item card:', await p.locator('dialog.card-dlg[open]').count(), '|', (await p.textContent('dialog.card-dlg h2')).trim());
     await p.screenshot({ path: `${OUT}/${lang}-9-item-card.png` });
     await p.tap('dialog.card-dlg [data-v=edit]'); await p.waitForTimeout(200);
     await p.fill('dialog.card-dlg [data-ek=name]', 'OMEPRAZOLE 20 MG 28CAP'); await p.fill('dialog.card-dlg [data-ek=brand]', 'Test Pharma');
     await p.tap('dialog.card-dlg [data-v=save]'); await p.waitForTimeout(500);
-    console.log(lang, 'spelling fix saved, list still open:', await p.locator('dialog.lookup[open]').count(), '| line shows:', await fr.locator('[data-k=name]').inputValue());
-    await p.tap('dialog.lookup [data-x]'); await p.waitForTimeout(300);
+    console.log(lang, 'spelling fix saved from the card | line shows:', await fr.locator('[data-k=name]').inputValue(), '| name locked on the line:', await fr.locator('[data-k=name]').evaluate((e) => e.readOnly));
+    if (await p.locator('dialog.card-dlg[open]').count()) { await p.tap('dialog.card-dlg [data-x]'); await p.waitForTimeout(300); }
     await hold(fr.locator('[data-k=qty]'));
     await p.tap('dialog.card-dlg [data-v=edit]'); await p.waitForTimeout(200);
     await p.fill('dialog.card-dlg [data-ek=name]', 'IBUPROFEN 400MG'); await p.tap('dialog.card-dlg [data-v=save]'); await p.waitForTimeout(500);

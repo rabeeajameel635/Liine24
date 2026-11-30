@@ -133,7 +133,7 @@ const AR = {
   'Draft saved': 'تم حفظ المسودة', 'Saved': 'تم الحفظ', 'Prompt copied': 'تم نسخ البرومبت', 'Restored': 'تم الاسترجاع', 'PIN set': 'تم حفظ الرقم السري', 'Wrong PIN': 'رقم سري خطأ',
   'Voided with reversing entry': 'أُلغي بقيد عكسي',
   // frozen items
-  'Frozen': 'مجمد', 'Freeze': 'تجميد', 'Unfreeze': 'فك التجميد', 'Unfrozen': 'تم فك التجميد', 'Not frozen': 'غير مجمد', 'Available': 'المتاح',
+  'Frozen': 'مجمد', 'Freeze': 'تجميد', 'Unfreeze': 'فك التجميد', 'Unfrozen': 'تم فك التجميد', 'Not frozen': 'غير مجمد', 'Available': 'المتاح', 'Changes undone': 'تم التراجع عن التعديلات', 'Close (back to where you were)': 'إغلاق (رجوع للشاشة اللي قبلها)', 'On hand': 'الرصيد', 'Held': 'محجوز',
   'Frozen by the admin': 'مجمد من المدير', 'Frozen automatically: nothing left to sell': 'مجمد تلقائياً: لا يوجد رصيد للبيع',
   'It unfreezes by itself when a purchase or a return is posted.': 'يُفك تلقائياً عند ترحيل فاتورة شراء أو مرتجع.',
   'Held by saved invoices': 'محجوز بفواتير محفوظة',

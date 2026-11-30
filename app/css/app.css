@@ -1335,3 +1335,29 @@ tr.shortrow [data-k=qty] { color: var(--frz); font-weight: 700; }
 .mtop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
 .pill.ok { background: #e3efd8; color: #2f5d1c; }
 @media (max-width: 560px) { .shortt th, .shortt td { padding: 8px 5px; font-size: .86rem; white-space: normal; } .shortt { min-width: 0; width: 100%; } }
+
+/* search as you type under an invoice line (Nov 30 2026) */
+.ac { position: fixed; z-index: 60; background: var(--card, #fff); border: 1px solid var(--line, #e3e0d8); border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.14); overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
+.ac-h, .ac-row { display: grid; grid-template-columns: 56px 1fr 64px 64px; gap: 8px; align-items: center; padding: 8px 10px; }
+.ac-h { font-size: 11px; color: var(--muted); padding-top: 4px; padding-bottom: 4px; }
+.ac-row { border-radius: 10px; cursor: pointer; font-size: 14px; }
+.ac-row.sel { background: var(--accent-soft, #f3e9e3); }
+.ac-row b { font-variant-numeric: tabular-nums; }
+.ac-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-n { text-align: end; font-variant-numeric: tabular-nums; }
+.ac-n.none { color: var(--frz); font-weight: 700; }
+.ac-row.frz { color: var(--frz); cursor: not-allowed; }
+.ac-row.frz .pill { margin-inline-start: 6px; }
+.ac-none { padding: 12px; color: var(--muted); }
+#lines input[data-k=name][readonly] { cursor: default; caret-color: transparent; }
+#lines .subline { flex-wrap: wrap; row-gap: 2px; }
+#lines .subline .oh, .wbody #lines .subline .oh { white-space: normal; min-width: 0; }
+@media (max-width: 560px) { .ac-h, .ac-row { grid-template-columns: 46px 1fr 52px 52px; gap: 6px; padding: 9px 8px; font-size: 13.5px; } }
+
+/* ✕ closes; cancelling the document is a small separate button (Nov 30 2026) */
+.cancelrow { display: flex; justify-content: center; margin: 2px 0 10px; }
+.cancellink { display: inline-flex; align-items: center; gap: 6px; border: none; background: none; color: #B3261E; font: inherit; font-size: 12.5px; padding: 6px 10px; border-radius: 999px; cursor: pointer; opacity: .8; }
+.cancellink:hover { background: #fbeaea; opacity: 1; }
+.cancellink .ic { width: 15px; height: 15px; }
+.wbody #lines .subline .oh { opacity: .72; }

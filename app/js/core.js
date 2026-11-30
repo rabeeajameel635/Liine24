@@ -472,6 +472,37 @@ export function sequenceGaps(docs) {
   return gaps;
 }
 
+// ---------- item search as you type (Nov 30 2026) ----------
+// Arabic letters folded (أ إ آ ٱ → ا, ة → ه, ى ئ → ي, ؤ → و, no harakat or tatweel), Arabic digits read as digits,
+// any punctuation is a space. Every word typed must be found, in any order, in the code or the name.
+// Rank: the code exactly, the code's start, the name's start, a word's start, inside a word.
+export const foldText = (s) => String(s ?? '').toLowerCase()
+  .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6F0))
+  .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىئ]/g, 'ي').replace(/ؤ/g, 'و').replace(/[\u064B-\u065F\u0670ـ]/g, '')
+  .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export function searchItems(items, query, limit = 8) {
+  const q = foldText(query); if (!q) return [];
+  const toks = q.split(' ');
+  const hits = [];
+  for (const it of items) {
+    const code = foldText(it.code), name = foldText(it.name), words = name.split(' ');
+    let score = code === q ? 1000 : code.startsWith(q) ? 800 : name.startsWith(q) ? 400 : 0;
+    let ok = true;
+    for (const t of toks) {
+      if (code.startsWith(t)) score += 50;
+      else if (words[0].startsWith(t)) score += 40;
+      else if (words.some((w) => w.startsWith(t))) score += 30;
+      else if (name.includes(t)) score += 10;
+      // «الأطفال» still finds «للأطفال» / «بالأطفال»: the article dropped
+      else if (t.length > 4 && t.startsWith('ال') && name.includes(t.slice(2))) score += 8;
+      else { ok = false; break; }
+    }
+    if (ok) hits.push({ it, score });
+  }
+  hits.sort((a, b) => b.score - a.score || String(a.it.code).localeCompare(String(b.it.code), undefined, { numeric: true }));
+  return hits.slice(0, limit).map((h) => h.it);
+}
+
 // ---------- similar names (for duplicate warnings) ----------
 const normAr = (s) => String(s || '').toLowerCase()
   .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ًٌٍَُِّْ]/g, '')

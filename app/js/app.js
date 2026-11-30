@@ -1,7 +1,7 @@
 import * as db from './db.js';
 import {
   DOC_TYPES, REGIONS, CUSTOMER_TYPES, PAY_METHODS, ACCOUNTS, CASH_ACCOUNTS,
-  computeTotals, docTotalsOpts, round1, draftEntries, DEFAULT_ACCOUNT_CODES, checkAccountCodes, DEFAULT_REGIONS, checkRegions, fmt, fromCents, toCents, amountInWords, trialBalance, statement, stockOnHand, heldByDrafts, frozenKind, costState, unitsOut, stockShortage, negApprovalCovers,
+  computeTotals, docTotalsOpts, round1, draftEntries, DEFAULT_ACCOUNT_CODES, checkAccountCodes, DEFAULT_REGIONS, checkRegions, fmt, fromCents, toCents, amountInWords, trialBalance, statement, stockOnHand, heldByDrafts, frozenKind, costState, unitsOut, stockShortage, negApprovalCovers, searchItems,
   sequenceGaps, similarNames, validateImport, nextNumericCode, avgCostC,
 } from './core.js';
 import { ic, TYPE_ICON } from './icons.js';
@@ -272,6 +272,10 @@ function holdable(root, selector, fn) {
 }
 // set by an open document so a card edit (spelling, prices) shows at once in its lines
 let onMasters = null;
+// the open item list under an invoice line follows the page when it scrolls or the keyboard moves it
+let acPlaceNow = null;
+['scroll', 'resize'].forEach((t) => window.addEventListener(t, () => acPlaceNow?.(), true));
+window.visualViewport?.addEventListener('resize', () => acPlaceNow?.());
 
 // a small yes / no question in the app's own style (not the browser's box)
 function ask(question, yes = 'Yes', no = 'Cancel') {
@@ -292,6 +296,19 @@ function askSave() {
     const dlg = document.createElement('dialog');
     dlg.className = 'ask';
     dlg.innerHTML = `<p class="q">Do you want to save the changes?</p><div class="actions"><button class="btn" data-v="discard">Cancel</button><button class="btn ink" data-v="save">Yes</button></div>`;
+    document.body.appendChild(dlg); translate(dlg); dlg.showModal();
+    const end = (v) => { dlg.remove(); resolve(v); };
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); end('stay'); });
+    $$('[data-v]', dlg).forEach((b) => (b.onclick = () => end(b.dataset.v)));
+    setTimeout(() => $('[data-v=save]', dlg).focus(), 30);
+  });
+}
+// ✕ on a changed document (Nov 30 2026): Yes → 'save', No → 'undo' (back to how it was opened), Back / Esc → 'stay'
+function askSaveDoc() {
+  return new Promise((resolve) => {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'ask';
+    dlg.innerHTML = `<p class="q">Do you want to save the changes?</p><div class="actions"><button class="btn" data-v="stay">Back</button><button class="btn" data-v="undo">No</button><button class="btn ink" data-v="save">Yes</button></div>`;
     document.body.appendChild(dlg); translate(dlg); dlg.showModal();
     const end = (v) => { dlg.remove(); resolve(v); };
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); end('stay'); });
@@ -604,8 +621,9 @@ function editor(doc) {
       <div class="g"><button class="rb" id="save" title="Save draft (F4)" aria-label="Save draft (F4)">${ic('disk')}</button><button class="rb" id="printdraft" title="Save & print draft" aria-label="Save & print draft">${ic('printer')}</button></div>
       <div class="g"><button class="rb" id="post" title="Post" aria-label="Post">${ic('lock')}</button><button class="rb main" id="postprint" title="Post & print (F9)" aria-label="Post & print (F9)">${ic('printer')}</button></div>
       <div class="g"><button class="rb" id="export" title="Export to Excel" aria-label="Export to Excel">${ic('in')}</button></div>
-      <div class="g"><button class="rb" id="cancelDoc" title="Cancel document" aria-label="Cancel document">${ic('x')}</button></div>
-    </div></div>`;
+      <div class="g"><button class="rb" id="closeDoc" title="Close (back to where you were)" aria-label="Close">${ic('x')}</button></div>
+    </div>
+    <div class="cancelrow"><button type="button" class="cancellink" id="cancelDoc" tabindex="-1">${ic('ban')}<span>Cancel document</span></button></div></div>`;
   document.body.classList.add('editing');
 
   // exact code or label wins; a name search picks only when exactly one record matches
@@ -687,8 +705,10 @@ function editor(doc) {
   // unsaved-changes guard: Esc, a menu click or closing the tab all ask first
   const alive = () => document.body.contains(finish);
   const snapshot = () => (alive() ? JSON.stringify(readDoc()) : null);
-  let clean = null;
-  setTimeout(() => { if (alive()) clean = snapshot(); }, 120);
+  let clean = null, opened = null;
+  // the document as it was opened: ✕ → No puts it back exactly so (autosave may already have kept a change)
+  const original = doc.id ? JSON.parse(JSON.stringify(doc)) : null;
+  setTimeout(() => { if (alive()) clean = opened = snapshot(); }, 120);
   const isDirty = () => alive() && clean !== null && snapshot() !== clean;
   // Autosave (Rabee, Nov 2026): once a document has a real line (or an amount), every change is kept
   // as a draft in the background. Leaving never asks; the draft waits in the Saved tab.
@@ -717,6 +737,28 @@ function editor(doc) {
   guardEditor = { isDirty, leave };
   const back = () => { if (isDirty()) leave().then(() => { guardEditor = null; backToPlace(); }); else backToPlace(); };
   $('#postprint').onclick = printAndPost;
+  // Nov 30 2026: ✕ closes the screen (the draft is kept, as when leaving any other way); cancelling a
+  // document is its own small button, away from the others, with its question
+  $('#closeDoc').onclick = () => guard(async () => {
+    const d = alive() ? readDoc() : null;
+    const changed = !!d && opened !== null && snapshot() !== opened;
+    // not changed, or a new one with nothing in it: close at once (an empty new document leaves no trace)
+    if (!changed || (!original && !meaningful(d))) { guardEditor = null; return backToPlace(); }
+    const v = await askSaveDoc();
+    if (v === 'stay') return;
+    clearTimeout(tmr); await saving;
+    if (v === 'save') {
+      if (meaningful(d)) await autosave();
+      else if (doc.id) { await db.saveDraft({ ...d, id: doc.id }, S.user); }
+      toast('Draft saved');
+    } else if (original) {
+      await db.saveDraft(original, S.user); toast('Changes undone');
+    } else if (doc.id) {
+      // a new document the autosave had already kept: nothing is erased, it is marked cancelled
+      await db.cancelDraft(doc.id, S.user); toast('Draft cancelled');
+    }
+    guardEditor = null; backToPlace();
+  });
   $('#printdraft').onclick = () => guard(async () => { const r = await save(false); await printDoc(r); go('#/doc/' + r.id); });
   // cancel: a saved draft becomes "cancelled" (kept in the records); a new one is simply dropped
   $('#cancelDoc').onclick = () => guard(async () => {
@@ -859,7 +901,7 @@ function editor(doc) {
     if (alive()) soon();
   };
   setTimeout(() => {
-    if (!phone) return ($('#party') || $('#date')).focus();
+    if (!phone) return ($('#party') || $('#date'))?.focus();   // (the screen may already be closed)
     if ($('#party') && !findParty($('#party').value)) $('#party').focus();
     else if (!doc.id) firstEntry()?.focus();
   }, 50);
@@ -1121,8 +1163,8 @@ function linesUI(doc) {
   const row = (l) => {
     const it = itemById(l.itemId);
     return `<tr data-item="${esc(it?.id || '')}" class="${it ? 'found' : ''}">
-      <td class="code"><input data-k="code" dir="ltr" inputmode="numeric" enterkeyhint="next" value="${esc(it ? it.code : '')}" placeholder="Code"></td>
-      <td class="item"><div class="namewrap"><input data-k="name" list="dlNames" dir="auto" value="${esc(it ? it.name : l.itemText || '')}" placeholder="Item name" enterkeyhint="next"><button type="button" class="lkbtn" data-lk="item" tabindex="-1" title="Lookup (F2)">${ic('search')}</button></div>
+      <td class="code"><input data-k="code" dir="ltr" inputmode="numeric" autocomplete="off" enterkeyhint="next" value="${esc(it ? it.code : '')}" placeholder="Code"></td>
+      <td class="item"><div class="namewrap"><input data-k="name" dir="auto" autocomplete="off" value="${esc(it ? it.name : l.itemText || '')}" placeholder="Item name" enterkeyhint="next"${it ? ' readonly' : ''}><button type="button" class="lkbtn" data-lk="item" tabindex="-1" title="Lookup (F2)">${ic('search')}</button></div>
         <div class="subline"><button type="button" class="lcap" dir="ltr" data-cap tabindex="-1" title="Change or remove this line"><span class="lno"></span><span class="lcode" dir="ltr">${esc(it ? it.code : '')}</span></button><label class="xl"><span dir="ltr" data-notr>Exp. Date</span><input data-k="expiry" dir="ltr" inputmode="numeric" value="${esc(expShow(l.expiry))}" placeholder="--/----" title="Expiry (MM/YYYY)" tabindex="-1"></label><input data-k="batch" dir="ltr" value="${esc(l.batch)}" placeholder="Batch" tabindex="-1"><span class="oh"></span></div></td>
       <td class="num" data-label="Price"><input data-k="price" inputmode="decimal" enterkeyhint="next" value="${esc(l.price)}" style="width:104px"></td>
       <td class="num" data-label="Qty"><input data-k="qty" inputmode="decimal" enterkeyhint="next" value="${esc(l.qty)}" style="width:92px"></td>
@@ -1168,12 +1210,15 @@ function wireLines(doc, arm, getPid = () => null, setTotal = () => {}) {
     const need = {};
     $$('tr', tbody).forEach((tr) => { const it = tr.dataset.item; if (it) need[it] = (need[it] || 0) + (num($('[data-k=qty]', tr).value) || 0) + (num($('[data-k=bonus]', tr).value) || 0); });
     $$('tr', tbody).forEach((tr) => {
-      const el = $('.oh', tr); const it = tr.dataset.item;
+      const el = $('.oh', tr); const it = tr.dataset.item; el.dir = document.documentElement.dir || 'ltr';
       if (!it) { el.innerHTML = ''; el.classList.remove('short'); return; }
       const have = oh[it]?.qty || 0; const held = outSign < 0 ? heldX[it] || 0 : 0; const after = have - held + outSign * need[it];
       const short = outSign < 0 && after < 0;
       el.classList.toggle('short', short || have < 0); tr.classList.toggle('shortrow', short);
-      el.innerHTML = `<span>Stock</span>: <b dir="ltr">${fmt(have, 0)}</b>${held ? ` · <span>Held by saved invoices</span>: <b dir="ltr">${fmt(held, 0)}</b>` : ''}${short ? ` · <span>after this document</span>: <b dir="ltr">${fmt(after, 0)}</b>` : ''}`;
+      // Nov 30 2026: on hand · held by saved invoices · available, whole on a phone too
+      el.innerHTML = outSign < 0
+        ? `<span>On hand</span> <b dir="ltr">${fmt(have, 0)}</b> · <span>Held</span> <b dir="ltr">${fmt(held, 0)}</b> · <span>Available</span> <b dir="ltr">${fmt(have - held, 0)}</b>${short ? ` · <span>after this document</span> <b dir="ltr">${fmt(after, 0)}</b>` : ''}`
+        : `<span>On hand</span> <b dir="ltr">${fmt(have, 0)}</b>`;
       translate(el);
     });
   };
@@ -1201,6 +1246,7 @@ function wireLines(doc, arm, getPid = () => null, setTotal = () => {}) {
     if (blocked(it)) { toast(frozenMsg(it), true); it = null; $('[data-k=code]', tr).value = ''; $('[data-k=name]', tr).value = ''; $('.lcode', tr).textContent = ''; }
     tr.dataset.item = it ? it.id : '';
     tr.classList.toggle('found', !!it);
+    $('[data-k=name]', tr).readOnly = !!it;   // the name is never typed over on an invoice: the card changes it
     if (!it) return;
     $('[data-k=code]', tr).value = it.code;
     $('[data-k=name]', tr).value = it.name;
@@ -1221,7 +1267,7 @@ function wireLines(doc, arm, getPid = () => null, setTotal = () => {}) {
       const v = e.target.value.trim().toLowerCase();
       const it = v ? S.items.find((i) => i.code.toLowerCase() === v && i.active !== false) : null;
       if (it) setItem(tr, it);
-      else { tr.dataset.item = ''; tr.classList.remove('found'); $('[data-k=name]', tr).value = ''; }
+      else { tr.dataset.item = ''; tr.classList.remove('found'); const nm = $('[data-k=name]', tr); nm.value = ''; nm.readOnly = false; }
       tr.classList.toggle('unknown', !!v && !it);
     }
     if (k === 'name') { const it = S.items.find((i) => i.name === e.target.value && i.active !== false); if (it) setItem(tr, it); }
@@ -1347,11 +1393,75 @@ function wireLines(doc, arm, getPid = () => null, setTotal = () => {}) {
   // price → last price with Approve, the other fields → the item card
   holdable(tbody, '[data-k]', async (el) => {
     const tr = el.closest('tr'); const k = el.dataset.k;
-    if (k === 'code' || k === 'name') return pick(tr, '');
+    if ((k === 'code' || k === 'name') && !tr.dataset.item) return pick(tr, '');
     if (!tr.dataset.item) return;
+    if (k === 'code' || k === 'name') return cardFor(tr);
     if (k === 'price') return lastPrice(tr);
     await cardFor(tr);
   });
+
+  // ---- search as you type (Nov 30 2026): one list right under the line, from the code or the name ----
+  // Every key narrows it; the first row is marked; Enter or a tap fixes the item and goes to the price.
+  // Each row: code · name · price · available. A frozen item shows in crimson and is not taken on a sale.
+  $$('body > .ac').forEach((x) => x.remove());
+  const ac = document.createElement('div'); ac.className = 'ac'; ac.hidden = true; document.body.appendChild(ac);
+  let acRes = [], acIdx = 0, acIn = null;
+  const acClose = () => { ac.hidden = true; acRes = []; acIn = null; acPlaceNow = null; };
+  const acPlace = () => {
+    if (ac.hidden) return; if (!acIn || !acIn.isConnected) return acClose();
+    // across: the item cell (the whole line card on a phone, where the cell has no box); down: the typing box itself
+    const td = acIn.closest('td').getBoundingClientRect(), box = td.width ? td : acIn.closest('tr').getBoundingClientRect(), ib = acIn.getBoundingClientRect();
+    const r = { left: box.left, right: box.right, width: box.width, top: ib.top, bottom: ib.bottom }, vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : innerHeight;
+    const w = Math.min(Math.max(r.width, 340), innerWidth - 16);
+    const left = Math.max(8, Math.min(document.dir === 'rtl' || getComputedStyle(acIn).direction === 'rtl' ? r.right - w : r.left, innerWidth - w - 8));
+    ac.style.width = w + 'px'; ac.style.left = left + 'px';
+    const below = vh - r.bottom - 8, above = r.top - 8;
+    if (below >= 220 || below >= above) { ac.style.top = r.bottom + 4 + 'px'; ac.style.bottom = ''; ac.style.maxHeight = Math.max(140, below - 4) + 'px'; }
+    else { ac.style.top = ''; ac.style.bottom = innerHeight - r.top + 4 + 'px'; ac.style.maxHeight = Math.max(140, above - 4) + 'px'; }
+  };
+  const acDraw = () => {
+    const R = docTotalsOpts(doc, S.settings).roundTotals;
+    ac.innerHTML = `<div class="ac-h"><span>Code</span><span>Item</span><span>Price</span><span>Available</span></div>` + (acRes.map((it, i) => {
+      const have = oh?.[it.id]?.qty || 0, av = outSign < 0 ? have - (heldX[it.id] || 0) : have, fz = !!blocked(it);
+      return `<div class="ac-row${i === acIdx ? ' sel' : ''}${fz ? ' frz' : ''}" data-i="${i}"><b dir="ltr">${esc(it.code)}</b><span class="ac-name" dir="auto">${esc(it.name)}${fz ? frzPill(it) : ''}</span><span class="ac-n" dir="ltr">${pricef(defaultPrice(it, doc.type), R)}</span><span class="ac-n${av <= 0 ? ' none' : ''}" dir="ltr">${fmt(av, 0)}</span></div>`;
+    }).join('') || '<div class="ac-none">Nothing matches</div>');
+    translate(ac); $('.ac-row.sel', ac)?.scrollIntoView({ block: 'nearest' });
+  };
+  const acOpen = (inp) => {
+    const q = inp.value.trim(); if (!q || inp.readOnly) return acClose();
+    acRes = searchItems(S.items.filter((i) => i.active !== false), q, 8); acIdx = 0; acIn = inp;
+    ac.hidden = false; acPlaceNow = acPlace; acDraw(); acPlace();
+  };
+  const acPick = (i) => {
+    const it = acRes[i], inp = acIn; if (!it || !inp) return;
+    if (blocked(it)) { toast(frozenMsg(it), true); return; }
+    const tr = inp.closest('tr'); acClose();
+    setItem(tr, it); tr.classList.remove('unknown'); recalc();
+    const el = $('[data-k=price]', tr); el.focus(); el.select();
+  };
+  tbody.addEventListener('input', (e) => { const k = e.target.dataset.k; if (k === 'code' || k === 'name') acOpen(e.target); });
+  tbody.addEventListener('keydown', (e) => {
+    if (ac.hidden || e.target !== acIn) return;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && acRes.length) { e.preventDefault(); e.stopPropagation(); acIdx = (acIdx + (e.key === 'ArrowDown' ? 1 : -1) + acRes.length) % acRes.length; acDraw(); }
+    else if (e.key === 'Enter' && acRes.length) { e.preventDefault(); e.stopPropagation(); acPick(acIdx); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); acClose(); }
+  }, true);
+  ac.addEventListener('pointerdown', (e) => e.preventDefault());   // the typing box keeps the focus
+  ac.addEventListener('click', (e) => { const r = e.target.closest('.ac-row'); if (r) acPick(Number(r.dataset.i)); });
+  tbody.addEventListener('focusout', (e) => { if (e.target === acIn) setTimeout(() => { if (document.activeElement !== acIn) acClose(); }, 120); });
+  // one tap on the code selects it all, so a new code replaces it
+  // (selected at once, and again after the tap settles only if nothing was typed meanwhile: a scanner or a fast
+  // hand never loses a digit to a late selection)
+  let codeTap = null;
+  tbody.addEventListener('focusin', (e) => {
+    const el = e.target; if (el.dataset.k !== 'code') return;
+    el.select(); codeTap = el; const was = el.value;
+    setTimeout(() => { if (document.activeElement === el && el.value === was) el.select(); }, 0);
+    setTimeout(() => { if (codeTap === el) codeTap = null; }, 400);
+  });
+  tbody.addEventListener('mouseup', (e) => { if (e.target === codeTap) { e.preventDefault(); codeTap = null; } });
+  // double click on the code or the name of a filled line: the item card (right click and a long hold do the same)
+  tbody.addEventListener('dblclick', (e) => { const k = e.target.dataset?.k; const tr = e.target.closest('tr'); if ((k === 'code' || k === 'name') && tr?.dataset.item) { e.preventDefault(); cardFor(tr); } });
 
   // Phone: you fill the line itself, like Bisan's grid; there is always one empty line to write on.
   if (window.matchMedia('(max-width: 860px)').matches) {
