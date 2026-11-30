@@ -39,7 +39,7 @@ const URL = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
   ok('the row shows code, name, price and available', /1026.*Coldatrexy.*10.*300/s.test(await acRows().first().innerText()));
   await page.screenshot({ path: OUT + '/lines-search.png' });
   await page.keyboard.press('Enter'); await page.waitForTimeout(200);
-  ok('Enter fixes it and goes to the price', (await page.inputValue(`${row()} [data-k=code]`)) === '1026' && await page.evaluate(() => document.activeElement?.dataset.k === 'price'));
+  ok('Enter fixes it and goes to the quantity', (await page.inputValue(`${row()} [data-k=code]`)) === '1026' && await page.evaluate(() => document.activeElement?.dataset.k === 'qty'));
   ok('the list closes', await page.locator('.ac:not([hidden])').count() === 0);
   ok('the name is locked on the line', await page.locator(`${row()} [data-k=name]`).evaluate((e) => e.readOnly));
   await page.click(`${row()} [data-k=name]`); await page.keyboard.type('XYZ'); await page.waitForTimeout(100);

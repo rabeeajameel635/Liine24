@@ -1305,7 +1305,7 @@ function wireLines(doc, arm, getPid = () => null, setTotal = () => {}) {
     if (picking) return; picking = true;
     try {
       const it = await lookupItem(filter, doc.type, getPid());
-      if (it) { setItem(tr, it); tr.classList.remove('unknown'); recalc(); const el = $('[data-k=price]', tr); el.focus(); el.select(); }
+      if (it) { setItem(tr, it); tr.classList.remove('unknown'); recalc(); const el = $('[data-k=qty]', tr); el.focus(); el.select(); }
       else $('[data-k=code]', tr).focus();
     } finally { picking = false; }
   };
@@ -1328,11 +1328,11 @@ function wireLines(doc, arm, getPid = () => null, setTotal = () => {}) {
     const focus = (key, row = tr) => { const el = $(`[data-k=${key}]`, row); el.focus(); el.select?.(); };
     if (k === 'code') {
       const v = e.target.value.trim();
-      if (tr.dataset.item) return focus('price');
+      if (tr.dataset.item) return focus('qty');
       if (!v) return focus('name');
       // an exact item code fills the line at once (no list in between), like a scanner expects
       const exact = S.items.find((i) => i.active !== false && String(i.code).toLowerCase() === v.toLowerCase());
-      if (exact) { setItem(tr, exact); tr.classList.remove('unknown'); recalc(); return focus('price'); }
+      if (exact) { setItem(tr, exact); tr.classList.remove('unknown'); recalc(); return focus('qty'); }
       return pick(tr, v);
     }
     if (k === 'name') {
@@ -1346,7 +1346,7 @@ function wireLines(doc, arm, getPid = () => null, setTotal = () => {}) {
       }
       const it = tr.dataset.item ? itemById(tr.dataset.item) : byName(e.target.value);
       if (!it) return pick(tr, e.target.value.trim());
-      setItem(tr, it); recalc(); return focus('price');
+      setItem(tr, it); recalc(); return focus('qty');
     }
     const i = ORDER.indexOf(k);
     if (i >= 0 && i < ORDER.length - 1) return focus(ORDER[i + 1]);
@@ -1401,7 +1401,8 @@ function wireLines(doc, arm, getPid = () => null, setTotal = () => {}) {
   });
 
   // ---- search as you type (Nov 30 2026): one list right under the line, from the code or the name ----
-  // Every key narrows it; the first row is marked; Enter or a tap fixes the item and goes to the price.
+  // Every key narrows it; the first row is marked; Enter or a tap fixes the item and goes to the quantity
+  // (the focus moves inside the same tap, so a phone keyboard stays up).
   // Each row: code · name · price · available. A frozen item shows in crimson and is not taken on a sale.
   $$('body > .ac').forEach((x) => x.remove());
   const ac = document.createElement('div'); ac.className = 'ac'; ac.hidden = true; document.body.appendChild(ac);
@@ -1437,7 +1438,7 @@ function wireLines(doc, arm, getPid = () => null, setTotal = () => {}) {
     if (blocked(it)) { toast(frozenMsg(it), true); return; }
     const tr = inp.closest('tr'); acClose();
     setItem(tr, it); tr.classList.remove('unknown'); recalc();
-    const el = $('[data-k=price]', tr); el.focus(); el.select();
+    const el = $('[data-k=qty]', tr); el.focus(); el.select();   // Nov 30 2026: the price comes by itself; the quantity is next
   };
   tbody.addEventListener('input', (e) => { const k = e.target.dataset.k; if (k === 'code' || k === 'name') acOpen(e.target); });
   tbody.addEventListener('keydown', (e) => {

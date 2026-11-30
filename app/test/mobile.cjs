@@ -42,7 +42,7 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await p.locator('dialog.lookup tbody tr').nth(1).tap(); await p.waitForTimeout(300);
     const rA = p.locator('#lines tbody tr.found').last();
     await rA.locator('[data-k=qty]').fill('40'); await rA.locator('[data-k=bonus]').fill('8'); await rA.locator('[data-k=bonus]').press('Enter'); await p.waitForTimeout(300);
-    await p.keyboard.type('1001'); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.keyboard.type('10'); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+    await p.keyboard.type('1001'); await p.keyboard.press('Enter'); await p.keyboard.type('10'); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
     await p.keyboard.press('Enter'); await p.keyboard.type('omep'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
     console.log(lang, 'name search fills the line:', await p.locator('#lines tbody tr.found').last().locator('[data-k=name]').inputValue());
     for (const q of ['3', '4']) { await p.locator('#lines tbody tr.found').last().locator('[data-k=qty]').fill(q); await p.locator('#lines tbody tr.found').last().locator('[data-k=bonus]').press('Enter'); await p.keyboard.type('1001'); await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
