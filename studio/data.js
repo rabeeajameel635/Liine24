@@ -26,7 +26,7 @@ window.IATW = {
    "n": 3,
    "start": 18.3,
    "end": 28.6,
-   "lyric": "Who are you…? / Who? Who?",
+   "lyric": "Who I am…? / Who? Who?",
    "desc": "وايد مضغوط، الحوض الأول بلا نهاية، هي صغيرة على الحافة. كل ضربة تشعل خط دهب بالسقف باتجاهها",
    "states": "H1 W1 D0",
    "tool": "4 صور + مونتاج"
@@ -488,7 +488,7 @@ window.IATW = {
   {
    "s": 18.3,
    "e": 26.3,
-   "t": "Who are you…?"
+   "t": "Who I am…?"
   },
   {
    "s": 27.324,
@@ -762,7 +762,7 @@ window.IATW = {
    "start": 1.3
   },
   {
-   "name": "Who are you…?",
+   "name": "Who I am…?",
    "start": 18.3
   },
   {

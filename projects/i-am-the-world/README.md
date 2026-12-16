@@ -42,7 +42,7 @@ https://app.notion.com/p/3fb690fc916181d2bcd8e0d770e9c95f
 | القسم | البداية |
 |---|---|
 | Intro "I'm so tired of this world" | 0:01.3 |
-| "Who are you…?" | 0:18.3 |
+| "Who I am…?" | 0:18.3 |
 | Verse 1 "I am the world that broke my own heart" | 0:28.6 |
 | Pre-chorus 1 "Every time I try to rise…" | 0:40.3 |
 | "Who are you?!" | 0:52.7 |
@@ -62,6 +62,8 @@ https://app.notion.com/p/3fb690fc916181d2bcd8e0d770e9c95f
 | Outro | 3:42.0 |
 | "Fly if you want / The sky is me" | 3:48.4 |
 | آخر غناء | 4:05.6 → 4:08.6 |
+
+**تصحيح ربيع (١٦ ديسمبر):** السطر عند 0:18.3 هو «Who I am…?» ممطوطة، هي بتسأل حالها. «Who are you?!» بتيجي بتلات أماكن بس، كلها قبل اللازمة: مرة (0:52.7)، مرتين (1:39.7)، ومرة بعد Enough.
 
 **الإيقاع غير مؤكد.** Notion يقول 74 BPM (مازورة 3.24 ث)، بس المسافة بين الكورس الأول والثاني 50.16 ث = 15.5 مازورة. لازم يتقاس من ملف الصوت قبل تحديد مدة أي لقطة. مدة اللقطات تنحسب بالمازورات (4 أو 8)، مو بالثواني.
 
