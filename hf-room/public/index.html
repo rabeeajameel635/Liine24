@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="هيغسفيلد">
+<meta name="theme-color" content="#ffffff">
+<title>هيغسفيلد · LIINE24</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/room.css">
+<script src="/room.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <h1>هيغسفيلد</h1>
+  <p class="live" id="live" role="status" hidden><i></i><span></span></p>
+</header>
+<main>
+  <section class="gate" id="gate" hidden>
+    <div class="frames" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2>شغلك كله، هون لحاله</h2>
+    <p>سجّل دخول هيغسفيلد مرة وحدة. كل صورة وفيديو بتعملهم بيظهروا هون بدون تنزيل ولا رفع.</p>
+    <p class="err" id="err" role="alert" hidden></p>
+    <a class="btn" id="connect" href="/api/login">اوصل هيغسفيلد</a>
+    <small>هاي الغرفة بتقرأ بس. ما فيها ولا زر بيولّد أو بيصرف.</small>
+  </section>
+  <div id="room" hidden>
+    <nav class="seg" aria-label="نوع الملفات">
+      <button data-type="" aria-pressed="true">الكل</button>
+      <button data-type="video" aria-pressed="false">فيديو</button>
+      <button data-type="image" aria-pressed="false">صور</button>
+      <button data-type="audio" aria-pressed="false">صوت</button>
+    </nav>
+    <p class="warn" id="warn" role="alert" hidden></p>
+    <div id="days"></div>
+    <p class="empty" id="empty" hidden>ما في إشي من هالنوع لسه.</p>
+    <div id="more" aria-hidden="true"></div>
+    <footer><span id="credits"></span><button id="out">افصل هيغسفيلد</button></footer>
+  </div>
+</main>
+<dialog id="view" aria-label="عرض الملف">
+  <button class="x" id="close" aria-label="سكّر">✕</button>
+  <div class="stage" id="stage"></div>
+  <div class="info">
+    <h3 id="vmodel" dir="auto"></h3><p id="vtime"></p>
+    <p class="prompt" id="vprompt" dir="auto" hidden></p>
+    <div class="acts"><a class="btn" id="vopen" target="_blank" rel="noopener">افتح الأصل</a><button class="btn soft" id="vcopy">انسخ الرابط</button></div>
+  </div>
+</dialog>
+<p class="toast" id="toast" role="status"></p>
+</body>
+</html>
