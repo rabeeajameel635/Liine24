@@ -2,7 +2,18 @@
   "name": "liine24-hf-room",
   "private": true,
   "type": "module",
-  "engines": { "node": "22.x" },
-  "scripts": { "test": "node --test test/*.test.js", "dev": "node test/dev.js" },
-  "dependencies": { "@modelcontextprotocol/sdk": "1.32.3" }
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "node test/dev.js",
+    "pack": "node build.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
 }
