@@ -1,7 +1,7 @@
 // Runs the room like the host does: files from public/, functions from api/, the same security headers.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-const root = new URL('..', import.meta.url), mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json' };
+const root = new URL('..', import.meta.url), mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 export async function serve(port = 0) {
   const { headers } = JSON.parse(await readFile(new URL('vercel.json', root)));
   const srv = createServer(async (req, res) => {

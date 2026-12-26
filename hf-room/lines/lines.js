@@ -94,8 +94,8 @@ const door = who => (!D.door ? ['بفحص…', 0] : D.door.door !== 'open' ? ['�
 let leadFilm = null, film = null;
 function desk() {
   const e = D.list[0]; $('lead').hidden = !e; $('oldbox').hidden = D.list.length < 2;
-  if (e) { $('lead').href = `#${e.id}`; $('leadwhen').textContent = dayName(e); $('leadname').textContent = `Episode ${e.n}`; $('leadnext').textContent = `${NEXT[stage(e)]} ‹`; leadFilm ||= new Film($('leadfilm')); leadFilm.set(e, D.show); leadFilm.seek(3.6); }
-  $('old').replaceChildren(...D.list.slice(1).map(x => { const a = el('a', 'item'), s = el('span', 'shot'), t = el('span'), b = el('b', '', `Episode ${x.n}`); b.dir = 'ltr'; a.href = `#${x.id}`; s.append(visual(x.parts.n1) || still(x, 10)); t.append(b, el('span', 'what', dayName(x))); a.append(s, t, el('span', 'mark2', NEXT[stage(x)])); return a; }));
+  if (e) { $('lead').href = `#${e.id}`; $('leadwhen').textContent = dayName(e); $('leadname').textContent = `Episode ${e.n}`; $('leadnext').textContent = NEXT[stage(e)]; leadFilm ||= new Film($('leadfilm')); leadFilm.set(e, D.show); leadFilm.seek(3.6); }
+  $('old').replaceChildren(...D.list.slice(1).map(x => { const a = el('a', 'item'), s = el('span', 'shot'), t = el('span'), b = el('b', '', `Episode ${x.n}`); b.dir = 'ltr'; a.href = `#${x.id}`; s.append(visual(x.parts.n1) || still(x, 10)); t.className = 'txt'; t.append(b, el('span', 'what', dayName(x)), el('span', 'mark2', NEXT[stage(x)])); a.append(s, t); return a; }));
   $('once').replaceChildren(...Object.entries(LOOKS).map(([k, l]) => { const p = k === 'intro' ? D.show.intro : D.show.refs[k], b = el('button'), s = el('span', 'shot', p.ask ? 'عم تنعمل…' : 'لسه'); b.type = 'button'; s.append(visual(p)); b.append(s, el('b', '', l.name), el('small', '', l.line)); b.onclick = () => openSheet(k); return b; }));
   const hf = D.hf === false ? ['اوصل هيغسفيلد', 0] : D.hf ? ['جاهز', 1] : ['بفحص…', 0];
   $('crew').replaceChildren(...[['claude', 'مدير التحرير: بيفحص كل رقم وبيكتب الإخراج', door('claude')], ['grok', 'بيجيب الأخبار', door('grok')], ['gpt', 'بيصمّم حركة الفكرة بالكود', door('gpt')], ['muse', 'الصور، من حسابك بهيغسفيلد', hf], ['omni', 'الفيديو، من حسابك بهيغسفيلد', hf], ['suno', 'الموسيقى، من حسابك بسونو', D.suno == null ? ['بفحص…', 0] : D.suno ? ['جاهز', 1] : ['اوصله من الحلقة', 0]]].map(([n, w, [s, ok]]) => { const li = el('li'), off = D.show.off?.[n], st = el('span', ok && !off ? 'yes' : ''), b = el('b', '', CREW[n] || n); b.style.direction = 'ltr'; b.style.textAlign = 'right'; st.append(el('i'), off ? 'مكتوم' : s); li.append(b, el('small', '', w), st); if (CREW[n]) { const t = el('input'); t.type = 'checkbox'; t.setAttribute('role', 'switch'); t.checked = !off; t.setAttribute('aria-label', `${CREW[n]} شغّال`); t.onchange = async () => { t.disabled = true; if (await save({ op: 'mute', who: n, off: !t.checked })) toast(t.checked ? `${CREW[n]} رجع يشتغل` : `${CREW[n]} مكتوم`); else render(); }; li.append(t); } return li; }));
@@ -121,15 +121,17 @@ function nextStep(e) {
 function partRow(e, n) {
   const p = e.parts[n], b = el('button', 'item'), s = el('span', 'shot'), t = el('span'), h = el('b', '', p.head || NAMES[n]); b.type = 'button'; if (p.head) h.dir = 'ltr';
   s.append(visual(p) || still(e, SLOTS.find(x => x.id === n).from + 4.6)); const w = el('span', 'what', p.say || 'لسه فاضي'); if (p.say) w.dir = 'ltr'; t.append(h, w);
-  const v = p.check?.verdict, m = p.ask ? ['عم تنعمل', 'on'] : p.clip ? ['لقطة جاهزة', 'done'] : p.image ? ['صورة جاهزة', ''] : v === 'ok' || v === 'fixed' ? ['مفحوص', ''] : v ? ['دليل ناقص', ''] : p.head ? ['مش مفحوص', ''] : ['فاضي', ''];
-  b.append(s, t, el('span', `mark2 ${m[1]}`, m[0])); b.onclick = () => openSheet(n); return b;
+  const v = p.check?.verdict, m = p.ask ? ['عم تنعمل', 'on'] : p.clip ? ['لقطة جاهزة', 'done'] : p.image ? ['صورة جاهزة', ''] : v === 'ok' || v === 'fixed' ? ['مفحوص', 'yes'] : v ? ['دليل ناقص', ''] : p.head ? ['مش مفحوص', ''] : ['فاضي', ''];
+  t.className = 'txt'; t.append(el('span', `mark2 ${m[1]}`, m[0])); b.append(s, t); b.onclick = () => openSheet(n); return b;
 }
+// The picture track shows the film itself: one frame for each part, one for each beat of the idea.
+const strip = (e, id) => (id === 'how' ? e.how.beats.map(b => still(e, 37.8 + b.t)) : [visual(id === 'intro' ? D.show.intro : e.parts[id], 640) || still(e, SLOTS.find(s => s.id === id).from + (id === 'intro' ? 3.6 : 4.6))]);
 let drawn = '';
 function edition(e) {
   const mark = JSON.stringify([e, D.show, D.door]); film ||= (() => { const f = new Film($('film'), tickUi); $('film').onclick = () => (f.playing ? f.pause() : f.play()); return f; })();
   music(e); if (mark === drawn) return; const same = drawn && film.e?.id === e.id; drawn = mark;
   film.set(e, D.show); if (!same) { film.pause(); film.seek(3.6); } // open on the title, not on black
-  $('lanes').replaceChildren(...tracks(e, D.show).map(([k, name, blocks]) => { const r = el('div', `track t-${k}`), l = el('div', 'lane'); l.append(...blocks.map(x => { const i = el('i', x.have ? 'have' : '', k === 'pic' ? { intro: '', how: 'HOW' }[x.id] ?? x.id.slice(1) : ''); i.style.left = `${x.from / LENGTH * 100}%`; i.style.width = `calc(${(x.to - x.from) / LENGTH * 100}% - 2px)`; return i; })); r.append(el('b', '', name), l); return r; }));
+  $('lanes').replaceChildren(...tracks(e, D.show).map(([k, name, blocks]) => { const r = el('div', `track t-${k}`), l = el('div', 'lane'); l.append(...blocks.map(x => { const i = el('i', x.have ? 'have' : ''); if (k === 'pic') i.append(...strip(e, x.id)); i.style.left = `${x.from / LENGTH * 100}%`; i.style.width = `calc(${(x.to - x.from) / LENGTH * 100}% - 2px)`; return i; })); r.append(el('b', '', name), l); return r; }));
   $('line').replaceChildren(...SLOTS.map(s => { const b = el('button'); b.type = 'button'; b.style.flex = `${s.to - s.from} 1 0`; b.dataset.id = s.id; b.setAttribute('aria-label', `${NAMES[s.id]}، من ${clock(s.from)}`); b.onclick = x => { if (!x.detail) { x.stopPropagation(); film.seek(s.from); } }; return b; })); tickUi(film);
   $('next').replaceChildren(...nextStep(e)); $('parts').replaceChildren(...NEWS.map(n => partRow(e, n)));
   const box = el('div', 'box'), big = el('b', 'big', e.how.title), ol = el('ol'); big.dir = ol.dir = 'ltr'; ol.append(...e.how.beats.slice(1, -1).map(b => el('li', '', b.show))); box.append(big, ol);

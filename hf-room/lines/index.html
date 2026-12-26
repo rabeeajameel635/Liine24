@@ -7,9 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LIINE24">
-<meta name="theme-color" content="#faf9f6">
+<meta name="theme-color" content="#07142b">
 <title>غرفة Light Lines · LIINE24</title>
 <link rel="icon" href="/higgs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/higgs/fonts/plex-arabic-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/higgs/room.css">
 <link rel="stylesheet" href="/lines/lines.css">
 <script src="/lines/lines.js" type="module"></script>
@@ -24,27 +25,27 @@
   <p class="empty" id="wait">بفتح الغرفة…</p>
 
   <section id="desk" hidden>
-    <a class="lead" id="lead"><span class="film" id="leadfilm"></span><span class="leadtext"><small id="leadwhen"></small><b id="leadname" dir="ltr"></b><span id="leadnext"></span></span></a>
-    <div class="pair"><button class="btn soft" data-new="am">حلقة صبح جديدة</button><button class="btn soft" data-new="pm">حلقة مسا جديدة</button></div>
+    <a class="room lead" id="lead"><span class="film" id="leadfilm"></span><b id="leadname" dir="ltr"></b><span id="leadwhen"></span><span class="open" id="leadnext"></span></a>
+    <div class="pair"><button class="btn" data-new="am">حلقة الصبح</button><button class="btn" data-new="pm">حلقة المسا</button></div>
     <section id="oldbox"><h2>الحلقات</h2><div class="rows" id="old"></div></section>
-    <h2>بتنعمل مرة وحدة</h2><p class="under">الشكل ثابت بكل الحلقات. اعملهم مرة، وبيمشوا مع كل خبر.</p><div class="once" id="once"></div>
-    <h2>الفريق</h2><ul class="crew" id="crew"></ul>
-    <h2>مخزون الأفكار</h2><p class="under">أفكار ما إلها وقت. الحلقة الجديدة بتاخد أول فكرة ما انعرضت.</p><ol class="bank" id="bank" dir="ltr"></ol>
+    <h2>الثوابت</h2><p class="under">بتنعمل مرة وحدة، وبتمشي مع كل خبر.</p><div class="once" id="once"></div>
+    <h2>الفريق</h2><p class="under">سكّر أي أداة، وما بتشتغل ولا بتصرف لحد ما تفتحها.</p><ul class="crew" id="crew"></ul>
+    <details><summary>مخزون الأفكار</summary><p class="under">الحلقة الجديدة بتاخد أول فكرة ما انعرضت.</p><ol class="bank" id="bank" dir="ltr"></ol></details>
   </section>
 
   <section id="edition" hidden>
-    <div class="watch">
+    <div class="room watch">
       <button class="film" id="film" aria-label="شغّل الحلقة"><i class="go-play" aria-hidden="true"></i></button>
-      <div class="tracks" id="tracks" dir="ltr"><div class="lanes" id="lanes" style="display:contents"></div><div class="head" aria-hidden="true"><i id="needle"></i></div><div class="jump" id="line" role="group" aria-label="مقاطع الحلقة"></div></div>
       <p class="clock" dir="ltr"><span id="now">0:00</span><span id="which" dir="rtl"></span><span>1:06</span></p>
+      <div class="tracks" id="tracks" dir="ltr"><div class="lanes" id="lanes"></div><div class="needle" aria-hidden="true"><i id="needle"></i></div><div class="jump" id="line" role="group" aria-label="مقاطع الحلقة"></div></div>
     </div>
     <div class="cards">
-      <div class="next" id="next" role="status"></div><button class="btn soft" id="check" type="button">افحص الحلقة</button>
+      <div class="next" id="next" role="status"></div><button class="link" id="check" type="button">افحص الحلقة كلها</button>
       <h2>الأخبار الأربعة</h2><div class="rows" id="parts"></div>
       <h2>الفكرة</h2><div id="how"></div>
-      <h2>الموسيقى</h2><div id="music"></div>
-      <h2>النشر</h2><div id="out"></div>
-      <h2>شو صار</h2><ul class="log" id="log"></ul>
+      <details id="musicbox"><summary>الموسيقى</summary><div id="music"></div></details>
+      <details><summary>النشر</summary><div id="out"></div></details>
+      <details><summary>شو صار</summary><ul class="log" id="log"></ul></details>
     </div>
   </section>
 </main>
