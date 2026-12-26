@@ -63,7 +63,16 @@ function draw() {
   $('empty').hidden = !!inside || items.size > 0;
   covers();
 }
+// Before the sign-in there is no work to show, so the gate plays the room's own drawn scenes.
+let gateFilms = null;
+async function gateShow() {
+  if (gateFilms) return; gateFilms = [];
+  const { Film } = await import('/lines/stage.js').catch(() => ({})); if (!Film) return;
+  const blank = { id: '20260101am', slot: 'am', parts: { n1: {}, n2: {}, n3: {}, n4: {} }, how: { beats: [] } }, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  [16.6, 9, 33].forEach((t, i) => { const f = new Film(el('span'), x => { if (x.playing && (x.t > 35.5 || $('gate').hidden)) $('gate').hidden ? x.pause() : x.seek(6.6); }); $('gate').querySelectorAll('.frames i')[i].append(f.cv); f.set(blank, {}); f.seek(t); if (i === 1 && !still) f.play(); gateFilms.push(f); });
+}
 function gate(message) {
+  gateShow();
   clearTimeout(timer); round++; busy = false; items.clear(); cards.clear(); $('days').replaceChildren();
   $('room').hidden = $('live').hidden = true; $('gate').hidden = false;
   $('err').hidden = !message; $('err').textContent = message || '';
@@ -206,7 +215,7 @@ function covers() {
   const done = [...items.values()].filter(i => i.state === 'done' && i.url).sort((a, b) => b.at - a.at), im = done.filter(i => i.type === 'image'), vi = done.filter(i => i.type === 'video');
   const key = done.slice(0, 8).map(i => i.id).join(); if (key === worn) return; worn = key;
   const top = done.find(i => i.type !== 'audio' && i.type !== '3d'); $('hero').hidden = !top;
-  if (top) { $('heropic').replaceChildren(thumb(top)); $('heroname').textContent = pretty(top.model); $('hero').onclick = () => open(top); }
+  if (top) { const h = thumb(top); if (h.tagName === 'VIDEO' && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.loop = h.autoplay = true; h.setAttribute('muted', ''); } $('heropic').replaceChildren(h); $('heroname').textContent = pretty(top.model); $('hero').onclick = () => open(top); }
   [vi.find(v => v !== top) || im[1], im.find(v => v !== top), vi[2] || im[2], vi[3] || im[3]].forEach((it, n) => { const c = $('tools').children[n].firstChild; c.querySelector('img,video')?.remove(); if (it) c.prepend(thumb(it)); });
 }
 

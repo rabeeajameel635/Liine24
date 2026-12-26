@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#ffffff">
 <title>غرفة Light Lines · LIINE24</title>
 <link rel="icon" href="/higgs/icon.svg" type="image/svg+xml">
-<link rel="preload" href="/higgs/fonts/plex-arabic-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higgs/fonts/plex-arabic-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/higgs/room.css">
 <link rel="stylesheet" href="/lines/lines.css">
 <script src="/lines/lines.js" type="module"></script>
@@ -25,8 +25,8 @@
   <p class="empty" id="wait">بفتح الغرفة…</p>
 
   <section id="desk" hidden>
-    <a class="room lead" id="lead"><span class="film" id="leadfilm"></span><b id="leadname" dir="ltr"></b><span id="leadwhen"></span><span class="open" id="leadnext"></span></a>
-    <div class="pair"><button class="btn" data-new="am">حلقة الصبح</button><button class="btn" data-new="pm">حلقة المسا</button></div>
+    <a class="room lead" id="lead"><span class="film" id="leadfilm"></span><b id="leadname" dir="ltr"></b><span id="leadwhen"></span><span class="steps" id="leadleft"></span><span class="open btn glow" id="leadnext"></span></a>
+    <div class="pair"><button class="btn soft" data-new="am">حلقة الصبح</button><button class="btn soft" data-new="pm">حلقة المسا</button></div>
     <section id="oldbox"><h2>الحلقات</h2><div class="rows" id="old"></div></section>
     <h2>الثوابت</h2><p class="under">بتنعمل مرة وحدة، وبتمشي مع كل خبر.</p><div class="once" id="once"></div>
     <h2>الفريق</h2><p class="under">سكّر أي أداة، وما بتشتغل ولا بتصرف لحد ما تفتحها.</p><ul class="crew" id="crew"></ul>
@@ -49,6 +49,7 @@
     </div>
   </section>
 </main>
+<nav class="dock" aria-label="الغرف"><a href="/">اللوحة</a><a href="/higgs">هيقس</a><a href="/lines" aria-current="page" dir="ltr">Light Lines</a></nav>
 
 <dialog id="sheet" class="page" aria-labelledby="sheetname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="sheetname"></h2></div><div class="body" id="sheetbody"></div></dialog>
 <dialog id="pick" class="page" aria-labelledby="pickname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="pickname"></h2></div><div class="body"><div class="grid" id="picks"></div><button type="button" class="btn soft" id="pmore" hidden>كمان</button></div></dialog>

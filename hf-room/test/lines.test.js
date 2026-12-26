@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SignJWT, exportJWK, generateKeyPair, createLocalJWKSet } from 'jose';
 import { mockHiggsfield } from './mock.js';
 const m = await mockHiggsfield(); process.env.HIGGSFIELD_MCP_URL = process.env.SUNO_MCP_URL = m.url;
-const { serve } = await import('./serve.js'), { setTalk, whyNot } = await import('../lib/crew.js'), { letIn } = await import('../lib/pass.js'), { toRequest } = await import('../lib/ask.js'), { clipPrompt, inspect, stage } = await import('../lines/plan.js');
+const { serve } = await import('./serve.js'), { setTalk, whyNot } = await import('../lib/crew.js'), { letIn } = await import('../lib/pass.js'), { toRequest } = await import('../lib/ask.js'), { clipPrompt, inspect, left, stage } = await import('../lines/plan.js');
 const s = await serve(); after(() => { s.close(); m.close(); });
 const post = async (p, b, o = s.url) => { const r = await fetch(s.url + p, { method: 'POST', headers: { origin: o }, body: JSON.stringify(b) }); return { status: r.status, ...(await r.json()) }; };
 const one = async id => (await (await fetch(`${s.url}/lines/api/lines?id=${id}`)).json()).edition;
@@ -15,12 +15,12 @@ const media = { id: '00000000-0000-4000-8000-000000000001', url: 'https://d8j0nt
 
 test('an edition goes from news to the final approval, and no gate can be skipped', async () => {
   const asked = []; setTalk(async a => { asked.push(a.who); return a.who === 'grok' ? `Here: ${JSON.stringify({ items: [1, 2, 3, 4].map(item) })}` : a.who === 'claude' ? JSON.stringify({ n1: shot, n2: shot, n3: { ...shot, verdict: 'weak', fact: '' }, n4: shot }) : '```html\n' + PAGE + '\n```'; });
-  const { edition: e } = await post('/lines/api/lines', { op: 'new', slot: 'am', day: '20261226' }); assert.equal(e.n, 1); assert.equal(e.how.idea, 'four-questions'); assert.equal(stage(e), 'news');
+  const { edition: e } = await post('/lines/api/lines', { op: 'new', slot: 'am', day: '20261226' }); assert.equal(e.n, 1); assert.equal(e.how.idea, 'four-questions'); assert.equal(stage(e), 'news'); assert.equal(left(e), 6);
   assert.equal((await post('/lines/api/lines', { op: 'ok', gate: 'news', id: e.id })).status, 400);
   assert.equal((await post('/lines/api/crew', { id: e.id, job: 'design' })).why, 'gate');
   assert.equal((await post('/lines/api/crew', { id: e.id, job: 'news' })).status, 202); let d = await settle(e.id); assert.equal(stage(d), 'check'); assert.equal(d.parts.n2.head, 'HEAD 2');
   await post('/lines/api/crew', { id: e.id, job: 'check' }); d = await settle(e.id); assert.equal(stage(d), 'gate1'); assert.equal(d.parts.n3.fact, ''); assert.equal(d.parts.n3.check.verdict, 'weak');
-  await post('/lines/api/lines', { op: 'ok', gate: 'news', id: e.id }); assert.equal(stage(await one(e.id)), 'shots');
+  await post('/lines/api/lines', { op: 'ok', gate: 'news', id: e.id }); assert.equal(stage(await one(e.id)), 'shots'); assert.equal(left(await one(e.id)), 3);
   d = (await post('/lines/api/lines', { op: 'part', id: e.id, part: 'n1', set: { head: 'NEW HEAD' } })).edition; assert.equal(stage(d), 'gate1'); assert.equal(d.parts.n1.check.verdict, 'edited');
   await post('/lines/api/lines', { op: 'ok', gate: 'news', id: e.id });
   await Promise.all(['n1', 'n2', 'n3', 'n4'].map(part => post('/lines/api/lines', { op: 'part', id: e.id, part, set: { clip: media, ask: null } })));
@@ -28,7 +28,7 @@ test('an edition goes from news to the final approval, and no gate can be skippe
   assert.equal((await post('/lines/api/lines', { op: 'ok', gate: 'final', id: e.id })).status, 400);
   await post('/lines/api/crew', { id: e.id, job: 'design' }); d = await settle(e.id); assert.equal(stage(d), 'gate2'); assert.equal(d.how.html, true);
   const how = await fetch(`${s.url}/lines/api/how?id=${e.id}`); assert.match(how.headers.get('content-security-policy'), /^sandbox allow-scripts; default-src 'none'/); assert.match(await how.text(), /how-ready/);
-  await post('/lines/api/lines', { op: 'ok', gate: 'final', id: e.id }); assert.equal(stage(await one(e.id)), 'publish'); assert.deepEqual(asked, ['grok', 'claude', 'gpt']);
+  await post('/lines/api/lines', { op: 'ok', gate: 'final', id: e.id }); assert.equal(stage(await one(e.id)), 'publish'); assert.equal(left(await one(e.id)), 0); assert.deepEqual(asked, ['grok', 'claude', 'gpt']);
 });
 test('one press runs once, and a failure leaves the card as it was', async () => {
   const { edition: e } = await post('/lines/api/lines', { op: 'new', slot: 'pm', day: '20261226' }); assert.equal(e.n, 2); assert.equal(e.how.idea, 'one-light');

@@ -78,6 +78,9 @@ export function stage(e) {
   if (!e.ok?.final) return 'gate2';
   return 'publish';
 }
+// How many steps still stand between this edition and its last approval.
+export const STEPS = ['news', 'check', 'gate1', 'shots', 'design', 'gate2'];
+export const left = e => { const s = stage(e), i = STEPS.indexOf(s === 'working' ? e.job.what : s); return i < 0 ? 0 : STEPS.length - i; };
 // The crew and what each one is for. A muted member gets no work until the owner turns it back on.
 export const CREW = { claude: 'Claude', grok: 'Grok', gpt: 'ChatGPT', muse: 'Meta Muse', omni: 'Gemini Omni', suno: 'Suno' };
 export const DOES = { news: 'grok', check: 'claude', design: 'gpt', image: 'muse', clip: 'omni', music: 'suno' };
