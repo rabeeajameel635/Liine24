@@ -7,6 +7,7 @@ const s = await serve(); after(() => { s.close(); m.close(); });
 const jar = r => Object.fromEntries(r.headers.getSetCookie().map(c => c.split(';')[0].split(/=(.*)/s)).filter(([, v]) => v !== undefined));
 const get = (p, c = {}, o = {}) => fetch(p.startsWith('http') ? p : s.url + p, { redirect: 'manual', ...o, headers: { cookie: Object.entries(c).map(e => e.join('=')).join('; '), ...o.headers } });
 async function login() {
+  await out();
   const a = await get('/higgs/api/login'), pending = jar(a); assert.equal(a.status, 302);
   const b = await get(a.headers.get('location')), back = b.headers.get('location');
   const c = await get(back, pending); return { pending, back, res: c, cookies: jar(c) };
@@ -33,7 +34,9 @@ test('a second press, or a login finished in another browser, still gets in', as
   const first = await get('/higgs/api/login'), second = await get('/higgs/api/login');
   assert.equal((await get(await go(first))).headers.get('location'), `${s.url}/higgs`); assert.equal((await get('/higgs/api/feed')).status, 200);
   const back = await go(second); assert.equal((await get(back)).headers.get('location'), `${s.url}/higgs`);
-  assert.match((await get(back)).headers.get('location'), /e=expired/); assert.equal((await get('/higgs/api/feed')).status, 200); // used twice: refused, and nobody is signed out
+  assert.equal((await get(back)).headers.get('location'), `${s.url}/higgs`); assert.equal((await get('/higgs/api/feed')).status, 200); // opened twice by the phone: straight in, no alarm
+  const sent = m.st.renewed, again = await get('/higgs/api/login'); assert.equal(again.headers.get('location'), `${s.url}/higgs`); assert.equal(m.st.renewed, sent); // already in: never sent to sign in again
+  await out(); assert.match((await get(back)).headers.get('location'), /e=expired/); assert.equal((await get('/higgs/api/feed')).status, 401); // signed out: an old way back opens nothing
 });
 test('an old cookie sign-in moves over once, and signing out ends it everywhere', async () => {
   const { remove } = await import('../lib/store.js'); await login(); const old = [...m.st.refresh].at(-1); await remove('sign/hf');

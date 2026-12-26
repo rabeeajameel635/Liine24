@@ -27,11 +27,11 @@ export async function renew(at, was) {
   for (let n = 0; n < 40; n++) {
     const now = await held(at);
     if (!now || now.gen !== was.gen) return now;
-    if (!now.refresh) { await forget(at, was.gen); return null; }
+    if (!now.refresh) { console.error('sign-in ended', at.id, 'no renewal key'); await forget(at, was.gen); return null; }
     const mine = await change(sign(at), d => { if (d.gen !== was.gen || Date.now() - (d.busy || 0) < 20000) throw new Skip(); d.busy = Date.now(); }).catch(e => { if (e instanceof Skip) return null; throw e; });
     if (!mine) { await nap(400); continue; }
     try { return await hold(at, await refresh(now, at), now.client, now.refresh); } catch (e) {
-      if (isDead(e)) { await forget(at, was.gen); return null; }
+      if (isDead(e)) { console.error('sign-in ended', at.id, e.name); await forget(at, was.gen); return null; }
       await change(sign(at), d => { if (d.gen !== was.gen) throw new Skip(); delete d.busy; }).catch(() => {});
       throw e;
     }

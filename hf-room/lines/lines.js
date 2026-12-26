@@ -232,7 +232,7 @@ async function load() {
 }
 function plan(ms) { clearTimeout(timer); if (document.hidden) return; if (ms || waiting().length || cur()?.songs?.some(x => x.state === 'working') || D.list.some(e => e.job?.state === 'working')) timer = setTimeout(load, ms || 6000); }
 const route = () => { const id = location.hash.slice(1); D.cur = D.list.some(e => e.id === id) ? id : null; render(); scrollTo(0, 0); };
-addEventListener('hashchange', route); document.addEventListener('visibilitychange', () => { if (document.hidden) { film?.pause(); } else load(); plan(); });
+addEventListener('hashchange', route); document.addEventListener('visibilitychange', () => { if (document.hidden) { film?.pause(); } else { load(); if (D.hf === false) feed('image').then(render); if (D.suno === false) sound().then(render); } plan(); });
 for (const d of document.querySelectorAll('dialog')) { d.addEventListener('close', () => { if (d.id === 'sheet') { sheet = null; $('sheetbody').replaceChildren(); } else { pickFor = null; $('picks').replaceChildren(); } document.body.style.overflow = document.querySelector('dialog[open]') ? 'hidden' : ''; }); d.querySelector('[data-close]').onclick = () => d.close(); }
 for (const b of document.querySelectorAll('[data-new]')) b.onclick = async () => { b.disabled = true; const n = new Date(), day = `${n.getFullYear()}${String(n.getMonth() + 1).padStart(2, '0')}${String(n.getDate()).padStart(2, '0')}`, d = await save({ op: 'new', slot: b.dataset.new, day }); b.disabled = false; if (d) location.hash = d.edition.id; };
 $('check').onclick = () => test();

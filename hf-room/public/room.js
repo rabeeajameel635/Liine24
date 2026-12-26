@@ -93,7 +93,7 @@ async function load(older = false) {
   try {
     const r = await ask(`feed?${q}`);
     if (mine !== round) return;
-    if (r.status === 401) return gate(ok ? 'انتهى الدخول. اوصل من جديد.' : why || '');
+    if (r.status === 401) { const over = ok; ok = 0; return gate(over ? 'انتهى الدخول. اوصل من جديد.' : why || ''); }
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
     if (mine !== round) return;
@@ -169,8 +169,10 @@ document.querySelector('.seg').onclick = e => {
 };
 $('connect').onclick = e => { e.currentTarget.classList.add('busy'); e.currentTarget.textContent = 'عم بفتح هيغسفيلد…'; };
 $('out').onclick = async () => { const r = await fetch('/higgs/api/logout', { method: 'POST' }).catch(() => null); if (r?.ok) { ok = 0; gate(); } else toast('ما انفصل. جرّب كمان مرة.'); };
-document.addEventListener('visibilitychange', () => (document.hidden ? clearTimeout(timer) : ok && load()));
-window.addEventListener('pageshow', e => { if (e.persisted) { $('connect').classList.remove('busy'); $('connect').textContent = 'اوصل هيغسفيلد'; } });
+// Coming back to the tab always asks again: the sign-in may have been made elsewhere meanwhile.
+document.addEventListener('visibilitychange', () => (document.hidden ? clearTimeout(timer) : load()));
+window.addEventListener('focus', () => $('gate').hidden || load());
+window.addEventListener('pageshow', e => { if (e.persisted) { $('connect').classList.remove('busy'); $('connect').textContent = 'اوصل هيغسفيلد'; load(); } });
 const tail = new IntersectionObserver(l => { if (l[0].isIntersecting && next && !busy) load(true); }, { rootMargin: '700px' });
 
 /* covers: the owner's latest work on top, a demo film on each tool */
