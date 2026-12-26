@@ -1,8 +1,8 @@
 // The timeline. The shots stand under each other, numbered. A shot is held until it floats, carried to its place, or touched to open and be cut from the inside.
 import { calm } from './ios.js';
-import { dim, shine, wall } from './light.js';
+import { dim, shine } from './light.js';
 export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio, again, open, send }) {
-  const glow = wall($('wall')), D = $('film'), list = $('shots'), post = b => ask('films', b), P9 = { on: 0, i: -1, t: 0, playing: false, warm: '' };
+  const D = $('film'), list = $('shots'), post = b => ask('films', b), P9 = { on: 0, i: -1, t: 0, playing: false, warm: '' };
   let films = [], F = null, undo = [], redo = [], opened = null, dirty = false, saving = null, saveIn = 0, watchIn = 0, exporting = false;
   const key = () => Math.random().toString(36).slice(2, 9), len = c => (c.id ? c.out - c.in : c.len), live = () => F.clips.filter(c => c.id), total = () => live().reduce((t, c) => t + len(c), 0);
   const starts = c => { let t = 0; for (const x of live()) { if (x === c) break; t += len(x); } return t; };
@@ -43,12 +43,12 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
   /* the picture on top: two players take turns, so a cut is a cut and not a pause */
   const V = [$('va'), $('vb')], song = $('songplay');
   const aim = (v, c, ms) => { const s = ms / 1000; v.want = s; if (v.at !== c.url) { v.at = c.url; v.src = c.url; v.load(); } else if (v.readyState > 0) v.currentTime = s; };
-  for (const v of V) { v.addEventListener('loadeddata', () => { if (v === V[P9.on]) glow(v, true); }); v.addEventListener('loadedmetadata', () => { if (v.want) v.currentTime = v.want; }); v.addEventListener('waiting', () => setTimeout(() => { if (P9.playing && v === V[P9.on] && v.readyState < 3) song.pause(); }, 220)); }
+  for (const v of V) { v.addEventListener('loadedmetadata', () => { if (v.want) v.currentTime = v.want; }); v.addEventListener('waiting', () => setTimeout(() => { if (P9.playing && v === V[P9.on] && v.readyState < 3) song.pause(); }, 220)); }
   const hasSong = () => F?.song && P9.t < F.song.dur - F.song.in - 60, find = t => { const l = live(); let s = 0; for (let i = 0; i < l.length; i++) { const n = len(l[i]); if (t < s + n || i === l.length - 1) return { i, c: l[i], s, off: Math.min(Math.max(0, t - s), n) }; s += n; } return null; };
   function warm() { const n = live()[P9.i + 1], v = V[1 - P9.on]; if (n) { v.muted = !!F.song; aim(v, n, n.in); } }
   function look(t) { // stand still on one moment of the film
     const f = find(t); P9.t = t; $('screen').classList.toggle('empty', !f); if (!f) { P9.i = -1; return tell(); }
-    P9.i = f.i; aim(V[P9.on], f.c, f.c.in + f.off); face(); glow(V[P9.on], true); tell();
+    P9.i = f.i; aim(V[P9.on], f.c, f.c.in + f.off); face(); tell();
   }
   const face = () => V.forEach((v, n) => v.classList.toggle('on', n === P9.on));
   function play() {
@@ -68,7 +68,7 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
     } else if (led && on) { // the song is never touched: the silent picture hurries or waits a little until they meet
       const off = c.in + pos - s - v.currentTime * 1000; if (Math.abs(off) > 700) v.currentTime = (c.in + pos - s) / 1000; else v.playbackRate = Math.abs(off) < 35 ? 1 : 1 + Math.max(-.25, Math.min(.25, off / 600));
     }
-    glow(V[P9.on]); tell(); requestAnimationFrame(tick);
+    tell(); requestAnimationFrame(tick);
   }
   function tell() {
     const all = F ? total() : 0; $('ftime').textContent = time(P9.t); $('fall').textContent = time(all); const r = $('fseek'); r.max = all || 1; if (document.activeElement !== r || P9.playing) r.value = P9.t; r.style.setProperty('--at', `${all ? P9.t / all * 100 : 0}%`); r.disabled = !all;
@@ -130,7 +130,7 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
     strip.onpointerdown = e => { if (e.button) return; hold = true; if (P9.playing) halt(); strip.setPointerCapture(e.pointerId); go(e); }; strip.onpointermove = e => hold && go(e); strip.onpointerup = strip.onpointercancel = () => { hold = false; };
   }
   let soon = null; function aimSoon(c, ms) { const v = V[P9.on], busy = v.seeking && v.at === c.url; soon = [c, ms]; if (!busy) { soon = null; aim(v, c, ms); face(); } }
-  for (const v of V) v.addEventListener('seeked', () => { if (v === V[P9.on] && !P9.playing) glow(v, true); if (soon && v === V[P9.on]) { const [c, ms] = soon; soon = null; aim(v, c, ms); } });
+  for (const v of V) v.addEventListener('seeked', () => { if (soon && v === V[P9.on]) { const [c, ms] = soon; soon = null; aim(v, c, ms); } });
   function needle(c) { const r = rows.get(c.k); if (r?.trim) r.trim.at.style.right = `${Math.min(100, (c.in + P9.t - starts(c)) / c.dur * 100)}%`; }
   function split(c) { const at = Math.round(c.in + P9.t - starts(c)); if (at - c.in < 300 || c.out - at < 300) return toast('حرّك الخط لنص اللقطة، وبعدها اقسم.'); edit(() => { const i = F.clips.indexOf(c), b = { ...c, k: key(), in: at }; delete b.next; c.out = at; F.clips.splice(i + 1, 0, b); opened = null; }); toast('صارت لقطتين'); }
   function beatAt(t, reach = 26) { if (!F.song) return null; const x = F.song.in + t; let best = null; for (const b of F.song.beats) { const d = Math.abs(b - x); if (d <= reach && (!best || d < best.d)) best = { d, t: b - F.song.in }; if (b > x + reach) break; } return best; }

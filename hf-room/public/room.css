@@ -2,7 +2,7 @@
 @font-face{font-family:Clear;font-weight:100 900;font-display:swap;src:url(/higgs/fonts/vazirmatn-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:Clear;font-weight:100 900;font-display:swap;src:url(/higgs/fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+2010-206F,U+20AC,U+2122,U+2190-2193}
 /* White ground, soft corners, pictures that fill their card with the words on them. Gold is for progress, crimson for one value only, never a warning. */
-:root{color-scheme:light;--bg:#fff;--ink:#23272e;--mute:#5c636e;--line:#e6e7ea;--soft:#f4f4f3;--night:#07142b;--red:#a3203a;--gold:linear-gradient(90deg,#b98a3e,#ecd09a 55%,#c99b50);--veil:linear-gradient(transparent,rgba(9,15,28,.3) 35%,rgba(9,15,28,.8));--r:14px;--R:22px}
+:root{color-scheme:light;--bg:#fff;--ink:#23272e;--mute:#5c636e;--line:#e6e7ea;--soft:#f4f4f3;--night:#07142b;--red:#a3203a;--gold:linear-gradient(90deg,#b98a3e,#ecd09a 55%,#c99b50);--r:14px;--R:22px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -29,7 +29,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 .gate{position:relative;overflow:hidden;display:grid;align-content:end;height:calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 168px);min-height:460px;border-radius:28px;background:#1b2230;color:#fff;isolation:isolate}
 .reel{position:absolute;inset:0;z-index:-1}
 .reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}.reel .on{opacity:1}
-.reel:after{content:"";position:absolute;inset:35% 0 0;background:var(--veil)}
 .say2{padding:24px 22px 22px;display:grid;gap:8px}
 .gate h2{margin:0;font-size:35px;font-weight:700;line-height:1.3;text-wrap:balance}
 .gate p{margin:0;font-size:18px}
@@ -81,9 +80,10 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
 .toast.on{opacity:1}
 
 .hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.hero{position:relative;display:block;width:100%;border-radius:28px;aspect-ratio:4/5;max-height:72vh;border:0;padding:0;overflow:hidden;background:var(--soft);cursor:pointer;text-align:start}
-.veil{position:absolute;inset:auto 0 0;padding:120px 22px 26px;color:#fff;background:var(--veil);display:grid;justify-items:start}
-.veil small{font-size:17px}.veil b{font-size:32px;font-weight:700;line-height:1.3}
+.hero{position:relative;display:block;width:100%;border:0;padding:0;background:none;color:var(--ink);cursor:pointer;text-align:start}.hero>span:first-child{position:relative;display:block;overflow:hidden;border-radius:28px;background:var(--soft);aspect-ratio:4/5;max-height:62vh;width:100%}
+/* Words stand under a picture, on the page. Nothing is laid over it and nothing falls below it. */
+.veil{padding:14px 4px 0;display:grid;justify-items:start}
+.veil small{font-size:17px;color:var(--mute)}.veil b{font-size:32px;font-weight:700;line-height:1.3}
 .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 10px}
 @media(min-width:800px){.tools{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
 .tool{border:0;background:none;padding:0;text-align:start;cursor:pointer;display:block;color:var(--ink)}
@@ -137,7 +137,7 @@ textarea::placeholder{color:var(--mute);opacity:1}
 .hint{margin:-14px 0 20px;color:var(--mute)}
 .strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-22px;padding:0 22px 6px;scrollbar-width:none}
 .strip button{flex:0 0 168px;border:0;background:none;padding:0;text-align:start;cursor:pointer;scroll-snap-align:start}
-.strip button{position:relative}.strip .pic{aspect-ratio:9/16}.strip b{position:absolute;inset:auto 0 0;color:#fff;background:var(--veil);border-radius:0 0 var(--R) var(--R);font-size:17px;font-weight:600;padding:60px 14px 14px;direction:ltr;text-align:left;line-height:1.3}
+.strip button{position:relative}.strip .pic{aspect-ratio:9/16}.strip b{display:block;color:var(--ink);font-size:17px;font-weight:600;padding:10px 4px 0;direction:ltr;text-align:left;line-height:1.3}
 .strip .end{flex:0 0 1px}
 .folders{display:flex;gap:8px;overflow-x:auto;margin:10px -22px 8px;padding:2px 22px;scrollbar-width:none}
 .folders button{flex:none;min-height:48px;border:0;border-radius:99px;background:var(--soft);padding:0 20px;font-size:18px;color:var(--mute);cursor:pointer}
@@ -149,7 +149,7 @@ textarea::placeholder{color:var(--mute);opacity:1}
 
 .hero :is(img,video){object-position:50% 22%}
 /* On a wide screen the tall picture keeps its shape and the words stand beside it */
-@media(min-width:800px){.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);aspect-ratio:auto;height:min(68vh,600px);max-height:none;color:var(--ink)}.hero>span:first-child{position:relative;overflow:hidden}.hero .veil{position:static;background:none;color:var(--ink);padding:48px;align-content:center}.veil b{font-size:52px}.veil small{font-size:20px;color:var(--mute)}}
+@media(min-width:800px){.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);aspect-ratio:auto;height:min(68vh,600px);max-height:none;color:var(--ink)}.hero>span:first-child{aspect-ratio:auto;max-height:none;height:100%}.hero .veil{padding:48px;align-content:center}.veil b{font-size:52px}.veil small{font-size:20px;color:var(--mute)}}
 
 /* The length is dragged, not picked from a list */
 .length{background:#fff;box-shadow:inset 0 0 0 1px #dfe1e4;border-radius:var(--r);padding:14px 16px 6px;display:grid;grid-template-columns:1fr auto;grid-column:1/-1}.length span{color:var(--mute)}.length b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}

@@ -261,7 +261,7 @@ function covers() {
   const done = [...items.values()].filter(i => i.state === 'done' && i.url).sort((a, b) => b.at - a.at);
   const key = done.slice(0, 8).map(i => i.id).join(); if (key === worn) return; worn = key;
   const top = done.find(i => i.type !== 'audio' && i.type !== '3d'); $('hero').hidden = !top;
-  if (top) { const h = thumb(top); if (h.tagName === 'VIDEO' && !calm) { h.loop = h.autoplay = true; h.setAttribute('muted', ''); } $('heropic').replaceChildren(h); $('heroname').textContent = pretty(top.model); $('hero').onclick = () => open(top, $('hero')); }
+  if (top) { const h = thumb(top); if (h.tagName === 'VIDEO' && !calm) { h.loop = h.autoplay = true; h.setAttribute('muted', ''); } $('heropic').replaceChildren(h); $('heroname').textContent = pretty(top.model); $('hero').onclick = () => open(top, $('heropic')); }
 }
 
 /* the studio */

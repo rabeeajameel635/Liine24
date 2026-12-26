@@ -19,7 +19,7 @@
 @font-face{font-family:Clear;font-weight:100 900;font-display:swap;src:url(/higgs/fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+2010-206F,U+20AC,U+2122,U+2190-2193}
 /* The owner's own films are the page, and the page takes its light from them. */
 @property --glow{syntax:"<color>";inherits:true;initial-value:#eceef2}
-:root{color-scheme:light;--ink:#1f232a;--mute:#5c636e;--line:#e6e7ea;--soft:#f4f4f3;--veil:linear-gradient(transparent,rgba(9,15,28,.28) 40%,rgba(9,15,28,.78));--R:24px;--pad:22px}
+:root{color-scheme:light;--ink:#1f232a;--mute:#5c636e;--line:#e6e7ea;--soft:#f4f4f3;--R:24px;--pad:22px}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;position:relative;background:#fff;color:var(--ink);overflow-x:clip;font:400 17px/1.6 -apple-system,"SF Pro Text",Clear,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
@@ -29,7 +29,7 @@ a,button{font:inherit;color:inherit;text-decoration:none}button{border:0;backgro
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .top,main{max-width:1240px;margin-inline:auto;padding-inline:var(--pad)}
 .top{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding-block:calc(env(safe-area-inset-top) + 10px) 10px}
-.top:before{background:linear-gradient(color-mix(in srgb,var(--glow) 90%,transparent),transparent)!important}
+.top:before{background:linear-gradient(color-mix(in srgb,var(--glow) 97%,transparent) 62%,transparent)!important}
 h1{grid-column:2;margin:0;text-align:center;font-size:21px;font-weight:700;letter-spacing:.02em}
 .round{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--soft)}
 h2{margin:0;font-size:28px;font-weight:700;line-height:1.3}
@@ -39,16 +39,17 @@ h2{margin:0;font-size:28px;font-weight:700;line-height:1.3}
 .chips .chip{padding-inline-start:9px;box-shadow:0 0 0 .5px rgba(20,25,35,.1),0 2px 8px rgba(14,24,40,.05)}.chips i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff}.chips svg{width:19px;height:19px}
 .run{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;margin-inline:calc(var(--pad)*-1);padding:0 var(--pad);scroll-padding-inline:var(--pad);scrollbar-width:none}.run::-webkit-scrollbar{display:none}
 .stagebox{scroll-snap-type:x mandatory;gap:12px;padding-block:4px}
-.slide{position:relative;flex:none;width:calc(100vw - var(--pad)*2 - 14px);height:min(60svh,560px);border-radius:32px;overflow:hidden;background:var(--soft);scroll-snap-align:start;color:#fff}
-.slide img,.run img,.roomcard img,.fold img,.slide canvas{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
-.slide .say{position:absolute;inset:auto 0 0;padding:130px 24px 24px;background:var(--veil);display:grid;justify-items:start}
-.say small{font-size:18px}.say b{font-size:38px;font-weight:700;line-height:1.25}
-.say em{font-style:normal;margin-top:16px;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;border-radius:99px;background:#fff;color:var(--ink);font-size:18px;font-weight:600}
+.slide{position:relative;flex:none;width:calc(100vw - var(--pad)*2 - 14px);scroll-snap-align:start}.slide>img{display:block;width:100%;object-fit:cover;-webkit-user-drag:none}.slide>img,.slide.wait{height:min(54svh,520px);border-radius:32px;background:var(--soft)}
+.strip img,.roomcard img,.fold img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
+/* Words stand under a picture, on the page. Nothing is laid over it and nothing falls below it. */
+.slide .say{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;min-height:78px;padding:14px 6px 0}
+.say small{font-size:17px;color:var(--mute);line-height:1.4}.say b{grid-column:1;font-size:32px;font-weight:700;line-height:1.25}
+.say em{grid-area:1/2/span 2;font-style:normal;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;border-radius:99px;background:var(--ink);color:#fff;font-size:18px;font-weight:600}
 .say em:before{content:"";border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent currentColor}
 .wait{background:linear-gradient(100deg,rgba(255,255,255,.55) 35%,rgba(255,255,255,.95) 50%,rgba(255,255,255,.55) 65%) 0 0/300% 100%;animation:sweep 1.8s linear infinite}@keyframes sweep{from{background-position:100% 0}to{background-position:-50% 0}}
-.dots{display:flex;justify-content:center;gap:7px;height:8px;margin:14px 0 20px}.dots i{width:8px;border-radius:9px;background:rgba(20,25,35,.2);transition:width .7s var(--snappy),background .3s}.dots .on{width:28px;background:var(--ink)}
+.dots{display:flex;justify-content:center;gap:7px;height:8px;margin:16px 0 20px}.dots i{width:8px;border-radius:9px;background:rgba(20,25,35,.2);transition:width .7s var(--snappy),background .3s}.dots .on{width:28px;background:var(--ink)}
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.roomcard{position:relative;display:block;aspect-ratio:4/5;border-radius:var(--R);overflow:hidden;background:var(--soft);color:#fff}.roomcard .say{position:absolute;inset:auto 0 0;padding:70px 16px 16px;background:var(--veil);display:block}
+.roomcard{display:block}.roomcard>span:first-child{display:block;aspect-ratio:4/5;border-radius:var(--R);overflow:hidden;background:var(--soft)}.roomcard .say{display:block;padding:12px 4px 0}
 .roomcard b{display:block;font-size:22px;font-weight:600;line-height:1.3}.roomcard small{display:block;font-size:16px;line-height:1.4}
 .strip button{flex:none;height:176px;border-radius:var(--R);overflow:hidden;background:var(--soft);scroll-snap-align:start}.strip{scroll-snap-type:x proximity}
 .group{background:var(--soft);border-radius:28px;padding:4px 16px}
@@ -62,7 +63,7 @@ dialog .round{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 12
 .play{display:grid;place-items:center;height:100%;padding:calc(env(safe-area-inset-top) + 72px) 0 calc(env(safe-area-inset-bottom) + 24px);--h:calc(100dvh - 130px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 .play iframe{opacity:0;transition:opacity .4s}.play .in{opacity:1}
 @media(prefers-reduced-motion:reduce){.wait{animation:none}body:before,.dots i{transition:none}}
-@media(min-width:800px){.slide{width:min(860px,72vw);height:min(62vh,520px)}.say b{font-size:52px}.rooms{gap:16px}.roomcard{aspect-ratio:16/9}.roomcard .say{padding:90px 24px 22px}.roomcard b{font-size:28px}.strip button{height:230px}.run{margin-inline:calc((100vw - min(100vw,1240px))/-2 - var(--pad));padding-inline:calc((100vw - min(100vw,1240px))/2 + var(--pad));scroll-padding-inline:calc((100vw - min(100vw,1240px))/2 + var(--pad))}}
+@media(min-width:800px){.slide{width:min(860px,72vw)}.slide>img,.slide.wait{height:min(58vh,500px)}.say b{font-size:40px}.rooms{gap:16px}.roomcard>span:first-child{aspect-ratio:16/9}.roomcard b{font-size:26px}.strip button{height:230px}.run{margin-inline:calc((100vw - min(100vw,1240px))/-2 - var(--pad));padding-inline:calc((100vw - min(100vw,1240px))/2 + var(--pad));scroll-padding-inline:calc((100vw - min(100vw,1240px))/2 + var(--pad))}}
 </style>
 </head>
 <body>
@@ -108,7 +109,7 @@ function slides(V) {
   const days = new Map(); for (const v of V) { const d = stamp(v).slice(0, 8); if (d && !days.has(d)) days.set(d, v); if (days.size === 5) break; } const list = days.size ? [...days.values()] : V.slice(0, 1);
   const eye = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { const n = e.target; [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === n.at)); const paint = () => { try { document.body.style.setProperty('--glow', n.glow ??= light(look(n.firstChild))); } catch { /* no picture, no light */ } }; n.firstChild.decode().then(paint, () => {}); } }, { root: $('slides'), threshold: .6 });
   $('dots').replaceChildren(...(list.length > 1 ? list.map((_, i) => el('i', i ? '' : 'on')) : []));
-  $('slides').replaceChildren(...list.map((v, i) => { const b = el('button', 'slide'), s = el('span', 'say'); b.type = 'button'; b.at = i; if (!i) s.append(el('small', '', 'آخر كليب')); s.append(el('b', '', date(v)), el('em', '', 'شغّل')); b.append(thumb(v), s); b.onclick = () => play(v, b); eye.observe(b); return b; }));
+  $('slides').replaceChildren(...list.map((v, i) => { const b = el('button', 'slide'), s = el('span', 'say'); b.type = 'button'; b.at = i; s.append(el('small', '', i ? 'كليب' : 'آخر كليب')); s.append(el('b', '', date(v)), el('em', '', 'شغّل')); b.append(thumb(v), s); b.onclick = () => play(v, b.firstChild); eye.observe(b); return b; }));
 }
 async function load() {
   const [vd, lb] = await Promise.all([get('/api/videos'), get('/api/lib')]);

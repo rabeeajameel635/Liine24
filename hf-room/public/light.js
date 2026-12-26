@@ -10,8 +10,3 @@ function paint(c, from) {
   const g = c.getContext('2d'), own = g.createConicGradient(0, 12, 12); OWN.forEach((x, i) => own.addColorStop(i / OWN.length, x)); own.addColorStop(1, OWN[0]); g.globalAlpha = 1; g.fillStyle = own; g.fillRect(0, 0, 24, 24);
   if (from) try { g.globalCompositeOperation = 'soft-light'; g.drawImage(from, 0, 0, 24, 24); g.globalCompositeOperation = 'source-over'; } catch { g.globalCompositeOperation = 'source-over'; /* not decoded yet: the house colours stay */ }
 }
-// The picture lights the wall behind it, and the light follows the film with a little delay.
-export function wall(canvas) {
-  canvas.width = 20; canvas.height = 12; const g = canvas.getContext('2d'); let last = 0;
-  return (video, now) => { const t = performance.now(); if (!now && t - last < 90) return; last = t; if (!video || video.readyState < 2) return; g.globalAlpha = now || calm ? 1 : .22; try { g.drawImage(video, 0, 0, 20, 12); canvas.classList.add('on'); } catch { /* the wall stays white */ } };
-}
