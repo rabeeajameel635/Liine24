@@ -83,3 +83,9 @@ test('the exact table Higgsfield returned on 25 Dec', () => {
   assert.equal(f.items[0].at, 1798195475839.571); assert.equal(f.items[0].url, 'https://d8j0ntlcm91z4.cloudfront.net/a/b,c.mp4'); assert.equal(f.next, '1798193448.336534');
   assert.equal(toCredits({ content: [{ type: 'text', text: '{"credits":3842.52}' }] }), 3842.52);
 });
+test('the camera menu holds every choice, and reshooting keeps what was not chosen', async () => {
+  const { LOOK } = await import('../public/catalog.js'), { toRequest } = await import('../lib/ask.js'), en = k => LOOK[k].of.map(o => o[3]);
+  for (const [k, names] of Object.entries({ shot: 'Extreme wide,Wide master,Full shot,Cowboy shot,Medium,Close-up,Extreme close,Macro,Insert detail', angle: "Eye level,Aerial,Overhead,High angle,Low angle,Worm's-eye,POV,Over shoulder,Profile,Through frame", move: 'Locked off,Subtle breathe,Handheld,Run-and-gun,Steadicam float,Gimbal glide,Slow push-in,Slow pull-back,Crash zoom,Creeping zoom,Snap zoom out,Dolly zoom,Track left,Track right,Half orbit,Full 360 orbit,Crane up reveal,Crane down,Jib sweep,Pedestal rise,Whip pan,Slow pan,Tilt up reveal,Tilt down,Rack focus,Soft focus drift,Slow roll,Drone flyover,Drone pull-away,Follow behind,Snorricam,Bullet time,Hollywood oner' })) { for (const n of names.split(',')) assert.ok(en(k).includes(n), n); assert.equal(new Set(LOOK[k].of.map(o => o[0])).size, LOOK[k].of.length); }
+  const c = look => toRequest({ tool: 'camera', model: 'seedance_2_5', prompt: '', look, clip: [ID], res: '1080p' }).params.prompt;
+  assert.match(c({ move: 'whip' }), /fast whip pan\.\nKeep the original framing, camera angle\./); assert.ok(!/Keep the original/.test(c({ shot: 'insert', angle: 'low', move: 'half' })));
+});

@@ -1,5 +1,5 @@
 // Turns what the page sent into the exact Higgsfield request, or says what is wrong with it.
-import { MODELS, TOOLS, lookWords } from '../public/catalog.js';
+import { MODELS, TOOLS, keptWords, lookWords } from '../public/catalog.js';
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export class Bad extends Error {}
 
@@ -17,7 +17,8 @@ export function toRequest(b) {
 
   const p = { model: b.model, resolution: b.res, use_unlim: false };
   const look = words.length ? `Camera and light: ${words.join(', ')}.` : '';
-  if (b.tool === 'camera') p.prompt = ['Reshoot this exact clip with a new camera. Keep the same people, faces, wardrobe, place, action and timing.', look, text].filter(Boolean).join('\n');
+  const kept = keptWords(b.look);
+  if (b.tool === 'camera') p.prompt = ['Reshoot this exact clip with a new camera. Keep the same people, faces, wardrobe, place, action and timing.', look, kept.length && `Keep the original ${kept.join(', ')}.`, text].filter(Boolean).join('\n');
   else p.prompt = [text || 'Continue the shot naturally.', look].filter(Boolean).join('\n');
   const as = (list, role) => list.map(value => ({ value, role }));
   p.medias = [...as(frames.slice(0, 1), 'start_image'), ...as(frames.slice(1), 'end_image'), ...as(refs, 'image_references'), ...as(clip, 'video_references')];

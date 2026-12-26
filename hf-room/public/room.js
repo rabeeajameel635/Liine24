@@ -220,7 +220,8 @@ function studio(tool, media = {}) {
   const t = TOOLS[tool]; S.model = t.models.includes(saved[tool]) ? saved[tool] : t.models[0]; S.res = '';
   $('say').textContent = ''; form(); if (!$('studio').open) { $('studio').showModal(); document.body.style.overflow = 'hidden'; } $('studio').scrollTop = 0;
 }
-const options = (sel, list, value) => { sel.replaceChildren(...list.map(([v, n]) => { const o = el('option', '', n); o.value = v; return o; })); sel.value = value; };
+// The menu shows the Arabic name with the director's English one, under its group when it has one.
+const options = (sel, list, value) => { const groups = new Map(); sel.replaceChildren(); for (const [v, n, , en, group] of list) { const o = el('option', '', en ? `${n} · ${en}` : n); o.value = v; if (!group) { sel.append(o); continue; } if (!groups.has(group)) { const g = document.createElement('optgroup'); g.label = group; groups.set(group, g); sel.append(g); } groups.get(group).append(o); } sel.value = value; };
 function field(id, label, list, value, set, on) {
   const l = el('label', `field${set ? ' set' : ''}`), s = el('select'), shown = el('span', '', (list.find(o => String(o[0]) === String(value)) || list[0])[1]); if (/^[\d:.kp]+$/.test(shown.textContent)) shown.dir = 'ltr';
   s.id = `f-${id}`; s.setAttribute('aria-label', label); options(s, list, value); s.onchange = () => { on(s.value); form(); $(`f-${id}`)?.focus(); }; l.append(shown, icon('M6 9l6 6 6-6'), s); return l;
@@ -244,7 +245,7 @@ function form() {
     ...(t.frames && !other('refs') ? [slot('frames', t.frames, S.frames.length ? 'آخر كادر' : 'أول كادر', S.frames.length ? 'اختياري' : 'اللقطة بتبدأ منه')] : []),
     ...(!other('frames') ? [slot('refs', m.refs, 'مراجع', `الوجه، اللبس، المكان. لحد ${m.refs}`)] : [])]));
   $('fields').replaceChildren(
-    ...Object.entries(LOOK).filter(([k]) => m.kind === 'video' || k !== 'move').map(([k, l]) => field(k, l.name, [['', l.any], ...l.of], S.look[k] || '', !!S.look[k], v => { S.look = { ...S.look, [k]: v }; })),
+    ...Object.entries(LOOK).filter(([k]) => m.kind === 'video' || k !== 'move').map(([k, l]) => field(k, l.name, [['', S.tool === 'camera' && l.original || l.any], ...l.of], S.look[k] || '', !!S.look[k], v => { S.look = { ...S.look, [k]: v }; })),
     ...(t.clip ? [] : [field('ratio', 'المقاس', m.ratios.map(r => [r, r]), S.ratio, false, v => { S.ratio = v; })]),
     ...(m.sec && S.tool !== 'camera' ? [field('sec', 'المدة', Array.from({ length: m.sec[1] - m.sec[0] + 1 }, (_, i) => [m.sec[0] + i, `${m.sec[0] + i} ثانية`]), S.sec, false, v => { S.sec = Number(v); })] : []),
     ...(m.res.length > 1 ? [field('res', 'الدقة', m.res.map(r => [r, r]), S.res, false, v => { S.res = v; })] : []));
