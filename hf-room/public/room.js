@@ -63,18 +63,20 @@ function draw() {
   $('empty').hidden = !!inside || items.size > 0;
   covers();
 }
-// Before the sign-in there is no work to show, so the gate plays the room's own drawn scenes.
-let gateFilms = null;
-async function gateShow() {
-  if (gateFilms) return; gateFilms = [];
-  const { Film } = await import('/lines/stage.js').catch(() => ({})); if (!Film) return;
-  const blank = { id: '20260101am', slot: 'am', parts: { n1: {}, n2: {}, n3: {}, n4: {} }, how: { beats: [] } }, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  [16.6, 9, 33].forEach((t, i) => { const f = new Film(el('span'), x => { if (x.playing && (x.t > 35.5 || $('gate').hidden)) $('gate').hidden ? x.pause() : x.seek(6.6); }); $('gate').querySelectorAll('.frames i')[i].append(f.cv); f.set(blank, {}); f.seek(t); if (i === 1 && !still) f.play(); gateFilms.push(f); });
+// Before the sign-in there is no work of the owner's to show, so Higgsfield's own demo films play: one at a time on a phone, side by side on a wide screen.
+const CDN = 'https://cdn.higgsfield.ai/', FILMS = [['viral_hub/59c46689-f756-4843-b298-f34b9761187e', 'viral_hub/4bd4d456-d335-42da-b6ca-d0d8b8dffcea'], ['viral_hub_preset/429f29f6-8cfb-4a2d-8fde-3f3db4c8c658', 'viral_hub_preset/218629b5-2e80-491d-9728-26f002cde57d'], ['marketing-studio-motion-preview/68a696dc-2c2e-43b1-b285-511c8783db1f', 'marketing-studio-motion-preview/eb685bb2-9aa9-42e1-bd9f-3296a5b7eae9'], ['viral_hub/1afef4f9-70ec-44ab-b8b3-8ba5c2c286fa', 'viral_hub_preset/edf4cda5-ea89-43c0-a376-53f97d0905b8']];
+let reel = null;
+function gateShow() {
+  if (reel) return reel.go(); const wide = matchMedia('(min-width:800px)'), still = matchMedia('(prefers-reduced-motion: reduce)').matches; let at = 0, clock;
+  const films = FILMS.map(([v, p]) => { const f = el('video'); f.muted = f.loop = f.playsInline = true; f.preload = 'none'; f.poster = `${CDN}${p}.webp`; f.dataset.src = `${CDN}${v}.mp4`; f.disableRemotePlayback = true; return f; });
+  const play = f => { if (still) return; if (!f.src) f.src = f.dataset.src; f.play().catch(() => {}); };
+  const show = n => { at = n % films.length; films.forEach((f, i) => f.classList.toggle('on', i === at)); if (!wide.matches) { play(films[at]); setTimeout(() => films.forEach((f, i) => i !== at && !wide.matches && f.pause()), 1200); } };
+  reel = { go() { clearInterval(clock); show(at); if (wide.matches) films.forEach(play); else if (!still) clock = setInterval(() => $('gate').hidden || document.hidden || show(at + 1), 5500); }, stop() { clearInterval(clock); films.forEach(f => f.pause()); } };
+  $('reel').replaceChildren(...films); wide.onchange = () => $('gate').hidden || reel.go(); reel.go();
 }
 function gate(message) {
-  gateShow();
   clearTimeout(timer); round++; busy = false; items.clear(); cards.clear(); $('days').replaceChildren();
-  $('room').hidden = $('live').hidden = true; $('gate').hidden = false;
+  $('room').hidden = $('live').hidden = true; $('gate').hidden = false; gateShow();
   $('err').hidden = !message; $('err').textContent = message || '';
 }
 function status() {
@@ -100,7 +102,7 @@ async function load(older = false) {
     if (older || first) next = d.next;
     if (d.credits != null) $('credits').textContent = Math.floor(d.credits).toLocaleString('en-US');
     ok = Date.now(); failing = false;
-    $('gate').hidden = true; $('room').hidden = false; if (first && !folders.length) folderCall(); if (showNext === '0') shows();
+    $('gate').hidden = true; reel?.stop(); $('room').hidden = false; if (first && !folders.length) folderCall(); if (showNext === '0') shows();
     draw();
     store.set('hf-seen', Math.max(Number(store.get('hf-seen')) || 0, ...d.items.map(i => i.at || 0)));
   } catch { if (mine !== round) return; failing = true; if (!ok) { gate('ما قدرت أوصل لهيغسفيلد هلقيت. جرّب كمان شوي.'); return; } }
