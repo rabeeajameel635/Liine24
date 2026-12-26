@@ -7,7 +7,7 @@ export async function serve(port = 0) {
   const srv = createServer(async (req, res) => {
     const u = new URL(req.url, `http://localhost:${srv.address().port}`);
     for (const h of headers[0].headers) res.setHeader(h.key, h.value);
-    const api = u.pathname.match(/^\/(?:higgs\/api\/(login|callback|feed|logout|upload|make|shows|folders)|lines\/api\/(lines|crew|how|sound|sunoin|sunoback))$/);
+    const api = u.pathname.match(/^\/(?:higgs\/api\/(login|callback|feed|logout|upload|make|shows|folders|job)|lines\/api\/(lines|crew|how|sound|sunoin|sunoback))$/);
     if (api) {
       const fn = (await import(`../api/${api[1] || api[2]}.js`))[req.method];
       if (!fn) { res.statusCode = 405; return res.end(); }

@@ -2,6 +2,7 @@ import { CREW, DOES, FACTS, MUSIC, NEWS, SLOTS, caption, clipPrompt, flowPrompts
 import { IDEAS } from './ideas.js';
 import { Film, slotAt } from './stage.js';
 import { calm, cover } from '/higgs/films.js';
+import '/higgs/ios.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const btn = (text, fn, cls = 'btn') => { const b = el('button', cls, text); b.type = 'button'; b.onclick = () => fn(b); return b; };

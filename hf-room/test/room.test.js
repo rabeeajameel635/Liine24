@@ -106,3 +106,13 @@ test('the camera menu holds every choice, and reshooting keeps what was not chos
   const c = look => toRequest({ tool: 'camera', model: 'seedance_2_5', prompt: '', look, clip: [ID], res: '1080p' }).params.prompt;
   assert.match(c({ move: 'whip' }), /fast whip pan\.\nKeep the original framing, camera angle\./); assert.ok(!/Keep the original/.test(c({ shot: 'insert', angle: 'low', move: 'half' })));
 });
+test('making a picture again starts from its own words', async () => {
+  const { cookies } = await login(), id = m.st.items.find(i => i.url).id;
+  const d = await (await get(`/higgs/api/job?id=${id}`, cookies)).json(); assert.equal(d.prompt, 'قريبة من الوجه، "soft" light\n\nوابتسامة هادية');
+  assert.equal((await get('/higgs/api/job?id=../x', cookies)).status, 400);
+  const { toWords } = await import('../lib/parse.js'); assert.equal(toWords({ structuredContent: { items: [{ params: { prompt: 'a' } }] } }, id), 'a'); assert.equal(toWords({ content: [{ type: 'text', text: 'nothing' }] }, id), '');
+});
+test('the bar is the same on every page', async () => {
+  const { readFile } = await import('node:fs/promises'), bars = await Promise.all(['public/index.html', 'lines/index.html', 'site/index.html', 'site/videos.mjs'].map(async f => (await readFile(f, 'utf8')).match(/<nav class="dock".*?<\/nav>/s)[0].replace(' aria-current="page"', '')));
+  assert.equal(new Set(bars).size, 1);
+});

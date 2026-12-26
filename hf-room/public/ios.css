@@ -1,0 +1,45 @@
+/* The layer that floats over every page: the bar, the sheets and the way they move.
+   Follows Apple's rule: glass belongs to the controls, never to the content under them. The two curves are Apple's own default springs. */
+:root{--smooth:linear(0,0.045,0.147,0.268,0.39,0.501,0.599,0.682,0.75,0.805,0.849,0.884,0.911,0.932,0.949,0.961,0.971,0.978,0.984,0.988,0.991,0.993,0.995,0.996,0.997,0.998,0.998,0.999,1);--snappy:linear(0,0.047,0.158,0.295,0.436,0.568,0.682,0.776,0.851,0.907,0.948,0.976,0.995,1.006,1.012,1.015,1.015,1.014,1.012,1.01,1.008,1.006,1.004,1.003,1.002,1.001,1.001,1,1);--glass:rgba(255,255,255,.74);--rim:inset 0 0 0 .5px rgba(255,255,255,.95),inset 0 1px 1px #fff,0 0 0 .5px rgba(20,25,35,.12),0 10px 34px -8px rgba(14,24,40,.26)}
+@view-transition{navigation:auto}
+
+.dock{position:fixed;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);display:flex;padding:5px;border-radius:99px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:var(--rim);view-transition-name:dock;-webkit-user-select:none;user-select:none}
+.dock a{position:relative;display:grid;justify-items:center;gap:1px;width:82px;padding:8px 0 7px;border-radius:99px;color:#23272e;text-decoration:none;font-size:14px;font-weight:600;line-height:20px;white-space:nowrap;-webkit-touch-callout:none;transition:scale .7s var(--snappy)}
+.dock svg{width:27px;height:27px;fill:currentColor;stroke:none;fill-rule:evenodd}
+.dock [aria-current]:before{content:"";position:absolute;inset:0;border-radius:99px;background:rgba(20,25,35,.085);view-transition-name:tab}
+@media(max-width:369px){.dock a{width:74px;font-size:13px}}
+.zooming .dock,.zooming .dock [aria-current]:before{view-transition-name:none}
+
+/* The header has no edge of its own: what scrolls under it softens and fades. */
+.top{background:none!important}
+.top:before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:linear-gradient(rgba(255,255,255,.86),rgba(255,255,255,0));-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent);pointer-events:none}
+.top .round{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--rim)}
+
+/* Everything that takes a finger gives a little, and comes back on a spring. */
+:is(.btn,.round,.card,.tool,.item,.chip,.strip button,.folders button,.slot button,.hero,.slide,.roomcard,.take>.btn){transition:scale .7s var(--snappy)}
+:is(.btn,.round,.chip,.dock a,.folders button,.slot button):active{scale:.94;transition-duration:.12s}
+:is(.card:not([disabled]),.tool,.item,.strip button,.hero:not(.band),.slide,.roomcard):active{scale:.975;transition-duration:.12s;transform:none}
+
+/* A sheet rises from below, stops short of the top and is pulled down to leave. */
+dialog.sheet{position:fixed;inset:calc(env(safe-area-inset-top) + 14px) 0 0;height:auto;border-radius:36px 36px 0 0;box-shadow:0 -10px 60px rgba(14,24,40,.18);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
+dialog.sheet.half{top:auto;max-height:72vh;min-height:44vh}
+dialog.sheet[open]{animation:rise .7s var(--smooth)}
+@keyframes rise{from{translate:0 100%}}
+dialog.sheet::backdrop{background:rgba(20,24,32,.34);opacity:var(--dim,1);animation:dim .35s ease-out}
+@keyframes dim{from{opacity:0}}
+dialog.leaving::backdrop{opacity:0;transition:opacity .28s}
+dialog.sheet .bar{padding-top:24px;background:linear-gradient(#fff 72%,rgba(255,255,255,0))}
+dialog.sheet .bar:before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:#c9ccd1}
+dialog:not(.sheet)[style*=translate]{border-radius:36px;overflow:hidden}
+@media(min-width:800px){dialog.sheet,dialog.sheet.half{inset:0;margin:auto;width:min(720px,92vw);height:min(86vh,900px);min-height:0;border-radius:32px}dialog.sheet.half{height:min(60vh,560px)}dialog.sheet .bar:before{display:none}dialog.sheet .bar{padding-top:14px}@keyframes rise{from{translate:0 40px;scale:.96;opacity:0}}}
+
+/* A picture grows out of the place it was touched, and goes back into it. */
+.frame{position:relative;width:min(100% - 28px,var(--h,74vh)*var(--n,1));aspect-ratio:var(--n,1);border-radius:24px;overflow:hidden;background:#f4f4f3}
+.frame>*{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border:0;border-radius:0!important;object-fit:contain}
+::view-transition-group(*){animation-duration:.6s;animation-timing-function:var(--smooth)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:ease-out}
+::view-transition-image-pair(zoom){border-radius:24px;overflow:clip}
+::view-transition-old(zoom),::view-transition-new(zoom){width:100%;height:100%;object-fit:cover;animation-duration:.3s}
+
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.dock,.top .round{--glass:#fff}.top:before{background:linear-gradient(#fff 70%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}dialog.sheet[open],dialog::backdrop{animation:none!important}:is(.btn,.round,.card,.tool,.item,.chip,.strip button,.slide,.roomcard,.dock a):active{scale:1}}

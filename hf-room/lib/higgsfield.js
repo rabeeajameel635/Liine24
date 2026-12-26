@@ -8,7 +8,7 @@ export const MCP_URL = process.env.HIGGSFIELD_MCP_URL || 'https://mcp.higgsfield
 
 const SUNO_URL = process.env.SUNO_MCP_URL || 'https://api.suno.com/mcp';
 // The only tools this room can reach. The two that spend run from one place, api/make.js, after a confirmed price.
-const READ = ['show_generations', 'balance', 'estimate_image_cost', 'estimate_video_cost', 'media_upload', 'media_confirm', 'get_presets'];
+const READ = ['show_generations', 'balance', 'estimate_image_cost', 'estimate_video_cost', 'media_upload', 'media_confirm', 'get_presets', 'job_display'];
 const SPEND = ['generate_image', 'generate_video'];
 // Two houses, one way in: the owner signs in there, and the room acts with that sign-in only.
 export const HF = { url: MCP_URL, scope: 'openid email offline_access', at: '__Host-hf_at', rt: '__Host-hf_rt', id: 'hf', back: '/higgs/api/callback', home: e => `/higgs${e ? `?e=${e}` : ''}`, read: READ, spend: SPEND };

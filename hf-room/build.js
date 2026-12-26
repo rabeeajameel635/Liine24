@@ -5,7 +5,7 @@ const out = '.vercel/output', conf = JSON.parse(await readFile('vercel.json'));
 await rm(out, { recursive: true, force: true });
 await cp('public', `${out}/static/higgs`, { recursive: true });
 await cp('lines', `${out}/static/lines`, { recursive: true });
-const rooms = { higgs: ['login', 'callback', 'feed', 'logout', 'upload', 'make', 'shows', 'folders'], lines: ['lines', 'crew', 'how', 'sound', 'sunoin', 'sunoback'] };
+const rooms = { higgs: ['login', 'callback', 'feed', 'logout', 'upload', 'make', 'shows', 'folders', 'job'], lines: ['lines', 'crew', 'how', 'sound', 'sunoin', 'sunoback'] };
 // The host counts functions, so each room is one function and every address in it is a link to that one.
 for (const [room, names] of Object.entries(rooms)) {
   const base = `${out}/functions/${room}/api`, dir = `${base}/${names[0]}.func`;

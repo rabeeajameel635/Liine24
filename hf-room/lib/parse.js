@@ -82,3 +82,13 @@ export function toCredits(result) {
   const m = texts(result).join(' ').match(/([\d,]+(?:\.\d+)?)\s*credits/i);
   return m ? Number(m[1].replace(/,/g, '')) : null;
 }
+// The words a job was made from: a field when there is one, otherwise the quoted text that ends the job's own line.
+export function toWords(result, id) {
+  const find = (v, depth = 0) => {
+    if (!v || typeof v !== 'object' || depth > 6) return ''; if (typeof v.prompt === 'string' && v.prompt.trim()) return v.prompt;
+    for (const x of Object.values(v)) { const p = find(x, depth + 1); if (p) return p; } return '';
+  };
+  const field = find(result?.structuredContent); if (field) return field.trim();
+  for (const t of texts(result)) { const at = t.indexOf(`- ${id} `); if (at < 0) continue; const m = t.slice(at).replace(/file name: "[^"]*"/, '').match(/^[^"]*"([\s\S]*)"\s*$/); if (m) return m[1].trim(); }
+  return '';
+}
