@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LIINE24">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>LIINE24</title>
+<style>
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(/higgs/fonts/plex-arabic-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(/higgs/fonts/plex-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+@font-face{font-family:Plex;font-weight:500;font-display:swap;src:url(/higgs/fonts/plex-arabic-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Plex;font-weight:500;font-display:swap;src:url(/higgs/fonts/plex-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+/* The owner's own films are the page. Everything else is white, ink, and room to breathe. */
+:root{color-scheme:light;--ink:#23272e;--mute:#5c636e;--line:#e6e7ea;--soft:#f4f4f3;--veil:linear-gradient(transparent,rgba(9,15,28,.3) 35%,rgba(9,15,28,.8));--R:22px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);overflow-x:clip;font:400 17px/1.6 Plex,-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
+a,button{font:inherit;color:inherit;text-decoration:none}button{border:0;background:none;padding:0;cursor:pointer;text-align:start}
+:focus-visible{outline:2px solid #2f6fb3;outline-offset:3px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.top,main{max-width:1240px;margin-inline:auto;padding-inline:22px}
+.top{position:sticky;top:0;z-index:4;background:#fff;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding-block:calc(env(safe-area-inset-top) + 10px) 10px}
+h1{grid-column:2;margin:0;text-align:center;font-size:20px;font-weight:500;letter-spacing:.02em}
+.round{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--soft)}
+h2{margin:0;font-size:27px;font-weight:500;line-height:1.3}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin:46px 0 18px}.head a{color:var(--mute);min-height:44px;display:grid;align-items:center}
+.hero{position:relative;display:block;width:100%;height:min(66svh,620px);border-radius:28px;overflow:hidden;background:var(--soft)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.veil{position:absolute;inset:auto 0 0;padding:120px 22px 26px;color:#fff;background:var(--veil)}
+.veil small{display:block;font-size:18px}.veil b{display:block;font-size:40px;font-weight:500;line-height:1.25}
+.go{position:absolute;z-index:1;left:22px;bottom:30px;width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.go:after{content:"";border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent var(--ink);margin-left:5px}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rooms a>span{display:block;aspect-ratio:1;border-radius:var(--R);overflow:hidden;background:var(--soft);margin-bottom:12px}
+.rooms img,.strip img,.fold img{width:100%;height:100%;object-fit:cover;display:block}
+.rooms b,.rooms small{display:block}.rooms b{font-size:20px;font-weight:500;line-height:1.35}.rooms small{font-size:16px;color:var(--mute);line-height:1.45;margin-top:2px}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:22px;margin-inline:-22px;padding:0 22px 4px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.strip button{flex:none;height:168px;border-radius:var(--R);overflow:hidden;background:var(--soft);scroll-snap-align:start}
+.fold{display:grid;grid-template-columns:64px minmax(0,1fr) 22px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.fold>span{width:64px;height:64px;border-radius:16px;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--mute)}
+.fold b{font-size:19px;font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fold small{font-size:16px;color:var(--mute)}
+.fold>svg{color:var(--mute)}
+.note{background:var(--soft);border-radius:var(--R);padding:22px;color:var(--mute);margin:0}.note a{display:block;color:var(--ink);font-weight:500;margin-top:6px}
+.dock{position:fixed;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:99px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(20,25,35,.06),0 14px 34px -10px rgba(14,24,40,.32)}
+.dock a{display:grid;place-items:center;min-height:50px;padding:0 16px;border-radius:99px;font-size:17px;white-space:nowrap;color:var(--mute)}.dock [aria-current]{background:#efefee;color:var(--ink);font-weight:500}
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#fff}
+dialog .round{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 12px);right:18px}
+.play{display:grid;place-items:center;height:100%;padding:calc(env(safe-area-inset-top) + 74px) 14px calc(env(safe-area-inset-bottom) + 20px);container-type:size}
+.play iframe{border:0;border-radius:var(--R);background:#0b0e14;aspect-ratio:var(--a);width:min(100cqw,100cqh*var(--n))}
+@media(max-width:359px){.dock a{padding:0 11px;font-size:16px}}
+@media(min-width:800px){.hero{display:grid;grid-template:100%/minmax(0,5fr) minmax(0,6fr);height:min(68vh,600px)}.hero img{position:static;object-position:50% 60%}.veil{position:static;background:none;color:var(--ink);padding:48px;align-self:center}.veil b{font-size:60px}.veil small{font-size:20px;color:var(--mute)}.go{background:var(--ink);left:48px;bottom:48px}.go:after{border-left-color:#fff}.rooms{gap:16px}.rooms a>span{aspect-ratio:16/9}.strip button{height:250px}.fold{grid-template-columns:72px minmax(0,1fr) 22px}}
+</style>
+</head>
+<body>
+<header class="top"><h1 dir="ltr">LIINE24</h1><a class="round" href="/__lock" aria-label="اقفل الموقع"><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></svg></a></header>
+<main>
+  <button class="hero" id="hero" aria-label="شغّل آخر كليب"><img id="heropic" alt="" hidden><span class="veil"><small id="herosay">بفتح شغلك…</small><b id="heroname"></b></span><i class="go" id="go" hidden></i></button>
+  <div class="head"><h2>الغرف</h2></div>
+  <div class="rooms"><a href="/higgs"><span id="r0"></span><b>هيقس</b><small>صورك وفيديوهاتك</small></a><a href="/lines"><span id="r1"></span><b dir="ltr" style="text-align:right">Light Lines</b><small>حلقة الأخبار والبرومبت</small></a></div>
+  <section id="mine" hidden><div class="head"><h2>كليباتك</h2><a href="/videos">الكل</a></div><div class="strip" id="strip"></div></section>
+  <section id="foldbox" hidden><div class="head"><h2>المجلدات</h2></div><div id="folds"></div></section>
+</main>
+<nav class="dock" aria-label="الصفحات"><a href="/" aria-current="page">اللوحة</a><a href="/videos">كليب</a><a href="/higgs">هيقس</a><a href="/lines" dir="ltr">Light Lines</a></nav>
+<dialog id="player" aria-label="تشغيل الكليب"><button class="round" id="shut" aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="play" id="play"></div></dialog>
+<script>
+{
+const $ = id => document.getElementById(id), el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; };
+const get = u => fetch(u, { cache: 'no-store' }).then(r => r.json()).catch(() => null);
+const MONTH = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const stamp = v => (/^hf_(\d{8})_(\d{6})/.exec(v[1]) || []).slice(1).join(''), date = v => { const s = stamp(v); return s ? `${+s.slice(6, 8)} ${MONTH[+s.slice(4, 6) - 1]}` : 'كليبك'; };
+const thumb = v => { const i = new Image(); i.alt = ''; i.decoding = 'async'; i.src = `/t/${encodeURIComponent(v[0])}/${encodeURIComponent(v[6])}`; return i; };
+let lib = '', shown = '';
+function play(v) { const f = el('iframe'), w = v[3] || 9, h = v[4] || 16; f.src = `https://iframe.mediadelivery.net/embed/${lib}/${encodeURIComponent(v[0])}?autoplay=true&preload=true`; f.allow = 'autoplay;encrypted-media;picture-in-picture;fullscreen'; f.allowFullscreen = true; f.style.setProperty('--a', `${w}/${h}`); f.style.setProperty('--n', w / h); $('play').replaceChildren(f); $('player').showModal(); }
+// How alive a still is: light that is neither black nor burnt, and real colour. The rooms wear the two best ones.
+function life(img) { const c = el('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 16, 16); const d = x.getImageData(0, 0, 16, 16).data; let s = 0; for (let i = 0; i < d.length; i += 4) { const hi = Math.max(d[i], d[i + 1], d[i + 2]), lo = Math.min(d[i], d[i + 1], d[i + 2]); s += (hi - lo) + (hi > 40 && hi < 235 ? 25 : 0); } return s; }
+async function wear(list) {
+  const all = (await Promise.all(list.map(async v => { const i = thumb(v); try { await i.decode(); return { i, s: life(i), v }; } catch { return null; } }))).filter(Boolean).sort((a, b) => b.s - a.s);
+  const one = all[0], two = all.find(x => x !== one && Math.abs(stamp(x.v).slice(-6) - stamp(one.v).slice(-6)) > 1) || all[1]; [one, two].forEach((x, n) => x && $(`r${n}`).replaceChildren(x.i));
+}
+async function load() {
+  const [vd, lb] = await Promise.all([get('/api/videos'), get('/api/lib')]);
+  const P = (lb?.ok && lb.lib?.projects || []).filter(p => p.video.length + p.image.length + p.audio.length);
+  $('foldbox').hidden = !P.length;
+  $('folds').replaceChildren(...P.map(p => { const a = el('a', 'fold'), s = el('span'), t = el('div'), pic = p.image[0] && (p.image[0].th || p.image[0].p); a.href = `/videos#f=${encodeURIComponent(p.id)}`;
+    const sign = () => { s.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>'; }; if (pic) { const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.onerror = sign; i.src = `/m/${pic}`; s.append(i); } else sign();
+    t.append(el('b', '', p.name), el('small', '', [[p.video.length, 'فيديو'], [p.image.length, 'صورة'], [p.audio.length, 'صوت']].filter(x => x[0]).map(x => x.join(' ')).join('، '))); a.append(s, t); a.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'); return a; }));
+  if (!vd?.ok) { if (shown) return; $('hero').hidden = true; if (!document.querySelector('.note')) { const n = el('p', 'note', vd?.need === 'key' ? 'ناقص مفتاح Bunny مرة وحدة.' : 'مكتبة الكليبات ما ردّت هلقيت.'), a = el('a', '', vd?.need === 'key' ? 'حط المفتاح' : 'جرّب كمان مرة'); a.href = vd?.need === 'key' ? '/__bunny' : '/'; n.append(a); $('hero').after(n); } return; }
+  lib = String(vd.lib).replace(/\D/g, ''); const V = (vd.v || []).filter(v => v[6]).sort((a, b) => stamp(b).localeCompare(stamp(a))), top = V[0]; if (!top) { $('hero').hidden = true; return; } if (shown === top[0]) return; shown = top[0];
+  $('hero').hidden = false; document.querySelector('.note')?.remove(); $('heropic').src = thumb(top).src; $('heropic').hidden = $('go').hidden = false; $('herosay').textContent = 'آخر كليب'; $('heroname').textContent = date(top); $('hero').onclick = () => play(top);
+  $('mine').hidden = V.length < 2; $('strip').replaceChildren(...V.slice(1, 15).map(v => { const b = el('button'), i = thumb(v); i.loading = 'lazy'; b.type = 'button'; b.setAttribute('aria-label', `شغّل كليب ${date(v)}`); b.style.aspectRatio = `${v[3] || 9}/${v[4] || 16}`; b.append(i); b.onclick = () => play(v); return b; }));
+  wear(V.slice(1, 15));
+}
+$('shut').onclick = () => $('player').close(); $('player').onclose = () => $('play').replaceChildren();
+load(); document.addEventListener('visibilitychange', () => document.hidden || load());
+navigator.serviceWorker?.register('/sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

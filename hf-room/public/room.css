@@ -98,7 +98,7 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 
 /* the way between the rooms */
 .dock{position:fixed;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:99px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(20,25,35,.06),0 14px 34px -10px rgba(14,24,40,.32)}
-.dock a{display:grid;place-items:center;min-height:50px;padding:0 20px;border-radius:99px;text-decoration:none;font-size:17px;white-space:nowrap;color:var(--mute)}
+.dock a{display:grid;place-items:center;min-height:50px;padding:0 16px;border-radius:99px;text-decoration:none;font-size:17px;white-space:nowrap;color:var(--mute)}
 .dock [aria-current]{background:#efefee;color:var(--ink);font-weight:500}
 
 .page{padding:0}
@@ -158,3 +158,4 @@ textarea::placeholder{color:var(--mute);opacity:1}
 .hero :is(img,video){object-position:50% 22%}
 /* On a wide screen the tall picture keeps its shape and the words stand beside it */
 @media(min-width:800px){.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);aspect-ratio:auto;height:min(68vh,600px);max-height:none;color:var(--ink)}.hero>span:first-child{position:relative;overflow:hidden}.hero .veil{position:static;background:none;color:var(--ink);padding:48px;align-content:center}.veil b{font-size:52px}.veil small{font-size:20px;color:var(--mute)}}
+@media(max-width:359px){.dock a{padding:0 11px;font-size:16px}}
