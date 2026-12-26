@@ -5,14 +5,16 @@ export const MODELS = {
   nano_banana_pro: { name: 'Nano Banana Pro', kind: 'image', res: ['1k', '2k', '4k'], ratios: IMG, refs: 14 },
   seedream_5_5: { name: 'Seedream 5.5', kind: 'image', res: ['1k', '2k', '4k'], ratios: IMG, refs: 10 },
   flux_3_1_image: { name: 'FLUX 3.1', kind: 'image', res: ['1k', '2k', '4k'], ratios: IMG, refs: 10 },
+  muse_image_2_0: { name: 'Muse Image 2', kind: 'image', res: ['1k', '2k'], ratios: IMG, refs: 10 },
   magi_2: { name: 'MAGI-2', kind: 'video', res: ['1080p'], ratios: VID, sec: [4, 30], refs: 10, audio: true },
   kling_4_5_preview: { name: 'Kling 4.5', kind: 'video', res: ['480p', '1080p'], ratios: VID, sec: [3, 45], refs: 10 },
   seedance_2_6: { name: 'Seedance 2.6', kind: 'video', res: ['720p', '1080p'], ratios: VID, sec: [4, 30], refs: 10, audio: true, edits: true },
   seedance_2_5: { name: 'Seedance 2.5', kind: 'video', res: ['720p', '1080p'], ratios: VID, sec: [4, 30], refs: 10, audio: true, edits: true },
+  gemini_omni_flash_1_2: { name: 'Gemini Omni 1.2', kind: 'video', res: ['720p', '1080p'], ratios: ['16:9', '9:16'], sec: [3, 15], refs: 7, refSec: 10, omni: true },
 };
 export const TOOLS = {
-  video: { name: 'استوديو الفيديو', line: 'من فكرة أو صورة للقطة', models: ['magi_2', 'kling_4_5_preview', 'seedance_2_6', 'seedance_2_5'], frames: 2, ask: 'احكي شو بيصير باللقطة' },
-  image: { name: 'استوديو الصور', line: 'كادر واحد، لحد 4K', models: ['nano_banana_3', 'nano_banana_pro', 'seedream_5_5', 'flux_3_1_image'], ask: 'احكي شو بالكادر' },
+  video: { name: 'استوديو الفيديو', line: 'من فكرة أو صورة للقطة', models: ['magi_2', 'kling_4_5_preview', 'seedance_2_6', 'seedance_2_5', 'gemini_omni_flash_1_2'], frames: 2, ask: 'احكي شو بيصير باللقطة' },
+  image: { name: 'استوديو الصور', line: 'كادر واحد، لحد 4K', models: ['nano_banana_3', 'nano_banana_pro', 'seedream_5_5', 'flux_3_1_image', 'muse_image_2_0'], ask: 'احكي شو بالكادر' },
   camera: { name: 'مخرج الكاميرا', line: 'نفس اللقطة، من زاوية ثانية', models: ['seedance_2_5', 'seedance_2_6'], clip: true, ask: 'ملاحظات على المشهد (اختياري)' },
   extend: { name: 'كمّل الفيديو', line: 'اللقطة بتكمّل من آخر كادر', models: ['seedance_2_6', 'seedance_2_5'], clip: true, ask: 'شو بيصير بعدها؟' },
 };

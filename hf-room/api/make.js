@@ -20,6 +20,8 @@ export async function POST(request) {
     if (price > b.price) return { status: 409, body: { error: 'price', price } };
     const made = payload(await call(`generate_${r.kind}`, { params: r.params }));
     if (made.unlim_choice) return { status: 422, body: { error: 'refused', said: 'Higgsfield asked which balance to use. Nothing was started.' } };
-    return { body: { ok: true } };
+    const list = [made.jobs, made.items, made.generations, made.results].find(Array.isArray) || [made];
+    const ids = list.map(j => j?.id ?? j?.job_id).filter(i => /^[0-9a-f-]{36}$/i.test(i || ''));
+    return { body: { ok: true, ids } };
   }, { spend: go });
 }

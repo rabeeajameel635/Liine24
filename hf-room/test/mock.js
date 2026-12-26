@@ -38,6 +38,10 @@ export async function mockHiggsfield({ port = 0, table = false } = {}) {
         if (name.startsWith('generate_')) { st.sent.push(a.params); const id = randomUUID(); st.items.unshift({ id, type: name.slice(9), model: a.params.model, status: 'in_progress', url: null, createdAt: Date.now() / 1000, params: a.params }); return ok({ content: [{ type: 'text', text: JSON.stringify({ jobs: [{ id }] }) }] }); }
         if (name === 'media_upload') { const id = randomUUID(); return ok({ content: [{ type: 'text', text: JSON.stringify({ uploads: [{ upload_url: `https://upload.higgsfield.ai/u/${id}?s=1`, media_id: id, url: `https://d2ol7oe51mr4n9.cloudfront.net/u/${id}.jpg` }] }) }] }); }
         if (name === 'media_confirm') return ok({ content: [{ type: 'text', text: '{}' }] });
+        if (name === 'account-usage') return ok({ content: [{ type: 'text', text: '{"suno_account":{"credits_remaining":900}}' }] });
+        if (name === 'audio-create') { st.sent.push(a); return ok({ content: [{ type: 'text', text: JSON.stringify({ clip_ids: [randomUUID(), randomUUID()] }) }] }); }
+        if (name === 'audio-retrieve') return ok({ content: [{ type: 'text', text: JSON.stringify({ id: a.id, title: 'Silver Line', status: 'complete', song_url: `https://suno.com/song/${a.id}` }) }] });
+        if (name === 'get_presets') return ok({ content: [{ type: 'text', text: `source: viral\nitems[2]{source,id,name,description,kind,thumbnail_url,preview_url,preview_type,preview_width,preview_height}:\n  viral,p1,Floating fall,"Falls backward, belongings float.",chain,"https://cdn.higgsfield.ai/a.webp","https://cdn.higgsfield.ai/a.mp4",video,600,1066\n  viral,p2,Vanish,Gone.,chain,null,"https://evil.example/b.mp4",video,600,800\nnext_cursor: 24\ntotal: 87` }] });
         if (name === 'balance') return ok({ content: [{ type: 'text', text: JSON.stringify({ credits: 3842.52, subscription_plan_type: 'ultra' }) }] });
         let l = st.items.filter(i => (!a.type || i.type === a.type) && (!a.cursor || i.createdAt < Number(a.cursor)));
         const more = l.length > a.size; l = l.slice(0, a.size); const next = more ? l.at(-1).createdAt : null;

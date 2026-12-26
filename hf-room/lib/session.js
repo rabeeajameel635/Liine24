@@ -15,11 +15,11 @@ export const cookie = (name, value, maxAge) =>
   `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${Math.floor(maxAge)}; HttpOnly; Secure; SameSite=Lax`;
 export const drop = name => cookie(name, '', 0);
 
-export function sessionCookies(tokens, client, previousRefresh) {
+export function sessionCookies(tokens, client, previousRefresh, at = { at: AT, rt: RT }) {
   const refresh = tokens.refresh_token || previousRefresh;
   const life = Number(tokens.expires_in) || 3600;
-  const out = [cookie(AT, tokens.access_token, Math.max(life - 60, 30))];
-  if (refresh) out.push(cookie(RT, JSON.stringify({ refresh, client }), 180 * 86400));
+  const out = [cookie(at.at, tokens.access_token, Math.max(life - 60, 30))];
+  if (refresh) out.push(cookie(at.rt, JSON.stringify({ refresh, client }), 180 * 86400));
   return out;
 }
 

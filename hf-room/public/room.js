@@ -60,7 +60,7 @@ function draw() {
   }
   for (const [id, c] of cards) if (!kept.has(id)) { c.node.remove(); cards.delete(id); }
   for (const s of [...box.children]) if (!s.lastChild.children.length) s.remove();
-  $('empty').hidden = items.size > 0;
+  $('empty').hidden = !!inside || items.size > 0;
   covers();
 }
 function gate(message) {
@@ -91,7 +91,7 @@ async function load(older = false) {
     if (older || first) next = d.next;
     if (d.credits != null) $('credits').textContent = Math.floor(d.credits).toLocaleString('en-US');
     ok = Date.now(); failing = false;
-    $('gate').hidden = true; $('room').hidden = false;
+    $('gate').hidden = true; $('room').hidden = false; if (first && !folders.length) folderCall(); if (showNext === '0') shows();
     draw();
     store.set('hf-seen', Math.max(Number(store.get('hf-seen')) || 0, ...d.items.map(i => i.at || 0)));
   } catch { if (mine !== round) return; failing = true; if (!ok) { gate('ما قدرت أوصل لهيغسفيلد هلقيت. جرّب كمان شوي.'); return; } }
@@ -144,12 +144,12 @@ function open(it) {
   else { m = el(it.type); m.controls = true; m.autoplay = true; m.playsInline = true; m.src = it.url; m.onerror = () => m.replaceWith(el('p', '', 'الملف ما فتح. جرّب «افتح الأصل».')); }
   s.replaceChildren(m);
   $('vmodel').textContent = pretty(it.model); $('vtime').textContent = `${day(it.at)} ${clock(it.at)}`;
-  $('vprompt').hidden = !it.prompt; $('vprompt').textContent = it.prompt; $('vopen').href = it.url;
+  $('vprompt').hidden = !it.prompt; $('vprompt').textContent = it.prompt; $('vopen').href = it.url; $('vfolder').hidden = !['image', 'video', 'audio'].includes(it.type);
   $('vacts').replaceChildren(...(it.type === 'image' ? [['video', 'frames', 'حرّكها فيديو'], ['image', 'refs', 'مرجع لصورة']] : it.type === 'video' ? [['camera', 'clip', 'غيّر الكاميرا'], ['extend', 'clip', 'كمّلها']] : []).map(([t, slot, label]) => { const b = el('button', 'btn', label); b.onclick = () => { $('view').close(); studio(t, { [slot]: [it] }); }; return b; }));
   keep(it);
   $('view').showModal(); $('view').scrollTop = 0; document.body.style.overflow = 'hidden';
 }
-for (const d of document.querySelectorAll('dialog')) { d.addEventListener('close', () => { if (d.id === 'view') { $('stage').replaceChildren(); K?.stop.abort(); K = null; } document.body.style.overflow = document.querySelector('dialog[open]') ? 'hidden' : ''; }); d.querySelector('[data-close]').onclick = () => d.close(); }
+for (const d of document.querySelectorAll('dialog')) { d.addEventListener('close', () => { if (d.id === 'demo') $('dstage').replaceChildren(); if (d.id === 'view') { $('stage').replaceChildren(); K?.stop.abort(); K = null; } document.body.style.overflow = document.querySelector('dialog[open]') ? 'hidden' : ''; }); d.querySelector('[data-close]').onclick = () => d.close(); }
 $('vcopy').onclick = async () => { try { await navigator.clipboard.writeText(current.url); toast('الرابط انسخ'); } catch { toast('ما قدرت أنسخ. افتح الأصل وانسخ من هناك.'); } };
 document.querySelector('.seg').onclick = e => {
   const b = e.target.closest('button'); if (!b || b.dataset.type === type) return;
@@ -170,6 +170,36 @@ function thumb(it) {
 }
 const ICON = { video: 'M4 6h11v12H4zM15 10l5-3v10l-5-3', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4', camera: 'M4 9h16v10H4zM4 9l15-4M9 9l3-3M15 9l3-4', extend: 'M4 7h9v10H4zM16 12h5M18 9l3 3-3 3' };
 function icon(d) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', d); s.append(p); return s; }
+/* the ready-made shows */
+let showNext = '0';
+async function shows() {
+  const at = showNext; showNext = null; const r = await ask(`shows?cursor=${at}`).catch(() => null), d = r?.ok ? await r.json() : null, box = $('shows'); if (!d?.items) { showNext = at; return; }
+  box.querySelector('.end')?.remove();
+  for (const s of d.items) { const b = el('button'), pic = el('span', 'pic'); b.type = 'button'; if (s.pic) { const i = new Image(); i.loading = 'lazy'; i.alt = ''; i.src = s.pic; pic.append(i); } pic.append(el('span', 'play')); b.append(pic, el('b', '', s.name)); b.onclick = () => demo(s); box.append(b); }
+  showNext = d.next; if (d.next) { const m = el('button', 'end', 'كمان'); m.type = 'button'; m.onclick = () => { m.disabled = true; shows(); }; box.append(m); }
+  $('showbox').hidden = !box.children.length;
+}
+function demo(s) {
+  const v = el('video'); v.src = s.video; v.controls = v.loop = v.autoplay = v.playsInline = true; if (s.pic) v.poster = s.pic; v.onerror = () => v.replaceWith(el('p', '', 'العرض ما فتح.'));
+  $('dstage').replaceChildren(v); $('dname').textContent = s.name; $('dabout').textContent = s.about; $('duse').onclick = () => { $('demo').close(); studio('video'); $('prompt').value = s.about; $('prompt').dispatchEvent(new Event('input', { bubbles: true })); }; $('demo').showModal(); document.body.style.overflow = 'hidden';
+}
+/* folders */
+let folders = [], inside = null;
+const folderCall = async b => { const r = await fetch('/higgs/api/folders', b && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).catch(() => null), d = await r?.json().catch(() => null); if (r?.ok) { folders = d.list; drawFolders(); return true; } if (b) toast(d?.why === 'same' ? 'في مجلد بنفس الاسم.' : 'ما انحفظ. جرّب كمان مرة.'); return false; };
+async function newFolder() { const name = prompt('اسم المجلد')?.trim(); return name && await folderCall({ op: 'new', name }) ? folders.at(-1) : null; }
+function drawFolders() {
+  const f = folders.find(x => x.id === inside); if (!f) inside = null;
+  const chip = (text, n, on, fn) => { const b = el('button', '', text); b.type = 'button'; if (n != null) b.append(el('small', '', String(n))); b.setAttribute('aria-pressed', on); b.onclick = fn; return b; };
+  $('folders').replaceChildren(chip('كل الشغل', null, !inside, () => { inside = null; drawFolders(); }), ...folders.map(x => chip(x.name, x.items.length, x.id === inside, () => { inside = x.id; drawFolders(); })), chip('+ مجلد', null, false, newFolder));
+  $('days').hidden = $('more').hidden = !!inside; document.querySelector('.seg').hidden = !!inside; document.getElementById('inside')?.remove(); $('empty').hidden = !!inside || items.size > 0;
+  if (!f) return; const box = el('div'); box.id = 'inside'; const tools = el('div', 'fline'), grid = el('div', 'grid');
+  const re = el('button', '', 'غيّر الاسم'), del = el('button', '', 'احذف المجلد'); re.onclick = () => { const name = prompt('الاسم الجديد', f.name)?.trim(); if (name) folderCall({ op: 'rename', id: f.id, name }); }; del.onclick = () => { if (confirm(`بتحذف مجلد «${f.name}»؟ الملفات بتضل بشغلك.`)) folderCall({ op: 'delete', id: f.id }); };
+  tools.append(re, del); grid.append(...f.items.map(i => card(i))); box.append(tools, f.items.length ? grid : el('p', 'empty', 'فاضي. افتح أي ملف واختار «حطها بمجلد».')); $('days').before(box);
+}
+$('vfolder').onclick = () => {
+  const it = current, list = () => $('foldlist').replaceChildren(...folders.map(f => { const has = f.items.some(i => i.id === it.id), b = el('button', `btn ${has ? '' : 'soft'}`, f.name); b.type = 'button'; b.append(el('small', '', has ? 'موجودة، اكبس لتشيلها' : 'حطها هون')); b.onclick = async () => { b.disabled = true; if (await folderCall(has ? { op: 'drop', id: f.id, item: it.id } : { op: 'add', id: f.id, item: it })) toast(has ? 'انشالت من المجلد' : `انحطت بـ ${f.name}`); list(); }; return b; }), Object.assign(el('button', 'btn soft', '+ مجلد جديد'), { type: 'button', onclick: async () => { await newFolder(); list(); } }));
+  list(); $('fold').showModal(); document.body.style.overflow = 'hidden';
+};
 $('tools').append(...Object.entries(TOOLS).map(([k, t]) => { const b = el('button', 'tool'), c = el('span', 'cover'); b.type = 'button'; c.append(icon(ICON[k])); b.append(c, el('b', '', t.name), el('small', '', t.line)); b.onclick = () => studio(k); return b; }));
 function covers() {
   if (type) return;
@@ -199,7 +229,7 @@ function form() {
   const t = TOOLS[S.tool], m = MODELS[S.model];
   if (!m.res.includes(S.res)) S.res = m.res.at(-1);
   if (!m.ratios.includes(S.ratio)) S.ratio = '16:9';
-  if (m.sec) S.sec = Math.min(m.sec[1], Math.max(m.sec[0], S.sec));
+  if (m.sec) S.sec = Math.min(m.refSec && (S.refs.length || S.frames.length > 1) ? m.refSec : m.sec[1], Math.max(m.sec[0], S.sec));
   $('sname').textContent = t.name; options($('tool'), Object.entries(TOOLS).map(([k, v]) => [k, v.name]), S.tool);
   $('mname').textContent = m.name; options($('model'), t.models.map(k => [k, MODELS[k].name]), S.model);
   $('prompt').placeholder = t.ask; $('audiorow').hidden = !m.audio; $('audio').checked = S.audio; $('audionote').textContent = S.audio ? 'الموديل بيعمل صوت من عنده' : 'مطفي، لأن الأغنية بتنحط بالمونتاج';

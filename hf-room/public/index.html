@@ -32,8 +32,10 @@
     <button class="hero" id="hero" hidden><span id="heropic"></span><span class="veil"><small>آخر شغلك</small><b id="heroname" dir="ltr"></b></span></button>
     <h2>اعمل جديد</h2>
     <div class="tools" id="tools"></div>
+    <div id="showbox" hidden><h2>عروض هيقس</h2><p class="hint">فيديوهاتهم الجاهزة. افتح عرض، وخد فكرته للقطتك.</p><div class="strip" id="shows"></div></div>
     <div class="row"><h2 id="work">شغلك</h2>
       <nav class="seg" aria-label="نوع الملفات"><button data-type="" aria-pressed="true">الكل</button><button data-type="video" aria-pressed="false">فيديو</button><button data-type="image" aria-pressed="false">صور</button><button data-type="audio" aria-pressed="false">صوت</button></nav></div>
+    <nav class="folders" id="folders" aria-label="المجلدات"></nav>
     <p class="warn" id="warn" role="alert" hidden></p>
     <div id="days"></div>
     <p class="empty" id="empty" hidden>ما في إشي من هالنوع لسه.</p>
@@ -64,8 +66,12 @@
   <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="stage" id="stage"></div>
   <div class="info"><h3 id="vmodel" dir="ltr"></h3><p id="vtime"></p><button class="btn save" id="save"><i></i><span id="savelabel" role="status"></span></button><p class="prompt" id="vprompt" dir="auto" hidden></p>
-    <div class="acts" id="vacts"></div><div class="acts"><a class="btn soft" id="vopen" target="_blank" rel="noopener">افتح الأصل</a><button class="btn soft" id="vcopy">انسخ الرابط</button></div></div>
+    <div class="acts" id="vacts"></div><div class="acts"><a class="btn soft" id="vopen" target="_blank" rel="noopener">افتح الأصل</a><button class="btn soft" id="vcopy">انسخ الرابط</button><button class="btn soft" id="vfolder">حطها بمجلد</button></div></div>
 </dialog>
+
+<dialog id="fold" class="page" aria-labelledby="fname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="fname">حطها بمجلد</h2></div><div class="body" id="foldlist"></div></dialog>
+
+<dialog id="demo" class="page" aria-labelledby="dname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="dname" dir="ltr"></h2></div><div class="stage" id="dstage"></div><div class="info"><p class="prompt" id="dabout" dir="ltr"></p><button class="btn save" id="duse">خد الفكرة للقطتي</button></div></dialog>
 <p class="toast" id="toast" role="status"></p>
 </body>
 </html>

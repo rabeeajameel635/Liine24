@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LIINE24">
+<meta name="theme-color" content="#faf9f6">
+<title>غرفة Light Lines · LIINE24</title>
+<link rel="icon" href="/higgs/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/higgs/room.css">
+<link rel="stylesheet" href="/lines/lines.css">
+<script src="/lines/lines.js" type="module"></script>
+</head>
+<body>
+<header class="top">
+  <a class="round" id="back" href="/" aria-label="ارجع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+  <h1 id="title" dir="ltr">Light Lines</h1>
+  <button class="round" id="menu" aria-label="احذف الحلقة" hidden><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
+</header>
+<main>
+  <p class="empty" id="wait">بفتح الغرفة…</p>
+
+  <section id="desk" hidden>
+    <a class="lead" id="lead"><span class="film" id="leadfilm"></span><span class="leadtext"><small id="leadwhen"></small><b id="leadname" dir="ltr"></b><span id="leadnext"></span></span></a>
+    <div class="pair"><button class="btn soft" data-new="am">حلقة صبح جديدة</button><button class="btn soft" data-new="pm">حلقة مسا جديدة</button></div>
+    <section id="oldbox"><h2>الحلقات</h2><div class="rows" id="old"></div></section>
+    <h2>بتنعمل مرة وحدة</h2><p class="under">الشكل ثابت بكل الحلقات. اعملهم مرة، وبيمشوا مع كل خبر.</p><div class="once" id="once"></div>
+    <h2>الفريق</h2><ul class="crew" id="crew"></ul>
+    <h2>مخزون الأفكار</h2><p class="under">أفكار ما إلها وقت. الحلقة الجديدة بتاخد أول فكرة ما انعرضت.</p><ol class="bank" id="bank" dir="ltr"></ol>
+  </section>
+
+  <section id="edition" hidden>
+    <div class="watch">
+      <button class="film" id="film" aria-label="شغّل الحلقة"><i class="go-play" aria-hidden="true"></i></button>
+      <div class="tracks" id="tracks" dir="ltr"><div class="lanes" id="lanes" style="display:contents"></div><div class="head" aria-hidden="true"><i id="needle"></i></div><div class="jump" id="line" role="group" aria-label="مقاطع الحلقة"></div></div>
+      <p class="clock" dir="ltr"><span id="now">0:00</span><span id="which" dir="rtl"></span><span>1:06</span></p>
+    </div>
+    <div class="cards">
+      <div class="next" id="next" role="status"></div><button class="btn soft" id="check" type="button">افحص الحلقة</button>
+      <h2>الأخبار الأربعة</h2><div class="rows" id="parts"></div>
+      <h2>الفكرة</h2><div id="how"></div>
+      <h2>الموسيقى</h2><div id="music"></div>
+      <h2>النشر</h2><div id="out"></div>
+      <h2>شو صار</h2><ul class="log" id="log"></ul>
+    </div>
+  </section>
+</main>
+
+<dialog id="sheet" class="page" aria-labelledby="sheetname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="sheetname"></h2></div><div class="body" id="sheetbody"></div></dialog>
+<dialog id="pick" class="page" aria-labelledby="pickname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="pickname"></h2></div><div class="body"><div class="grid" id="picks"></div><button type="button" class="btn soft" id="pmore" hidden>كمان</button></div></dialog>
+<p class="toast" id="toast" role="status"></p>
+</body>
+</html>

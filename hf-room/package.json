@@ -11,7 +11,13 @@
     "pack": "node build.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.3"
+    "@ai-sdk/anthropic": "^4.0.128",
+    "@ai-sdk/xai": "^5.0.70",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^4.0.8",
+    "ai": "^7.1.20",
+    "jose": "^6.3.1"
   },
   "devDependencies": {
     "esbuild": "^0.25.12"

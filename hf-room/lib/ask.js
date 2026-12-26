@@ -27,6 +27,7 @@ export function toRequest(b) {
     if (b.tool !== 'camera') { need(Number.isInteger(b.sec) && b.sec >= m.sec[0] && b.sec <= m.sec[1], 'sec'); p.duration = b.sec; }
     if (m.audio) p.generate_audio = b.audio === true;
     if (m.edits) p.mode = b.tool === 'camera' ? 'video_edit' : b.tool === 'extend' ? 'video_extension' : p.medias ? 'omni_reference' : 't2v';
+    if (m.omni) { need(!(refs.length || frames.length > 1) || b.sec <= m.refSec, 'sec'); p.mode = refs.length ? 'reference-to-video' : frames.length ? 'image-to-video' : 'text-to-video'; }
     if (b.tool === 'extend') p.extension_mode = 'forward';
     // Kling wants every reference named inside the prompt.
     if (b.model === 'kling_4_5_preview' && refs.length && !/<<<image_\d+>>>/.test(p.prompt)) p.prompt += `\nReferences: ${refs.map((_, i) => `<<<image_${i + 1}>>>`).join(', ')}.`;
