@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { createHash, randomUUID } from 'node:crypto';
 
 export async function mockHiggsfield({ port = 0, table = false } = {}) {
-  const st = { clients: new Map(), codes: new Map(), access: new Set(), refresh: new Map(), calls: [], sent: [], cost: 12.5, fail: null, items: demo(), table };
+  const st = { clients: new Map(), codes: new Map(), access: new Set(), refresh: new Map(), renewed: 0, calls: [], sent: [], cost: 12.5, fail: null, items: demo(), table };
   const issue = c => { const a = `at_${randomUUID()}`, r = `rt_${randomUUID()}`; st.access.add(a); st.refresh.set(r, c); return { access_token: a, refresh_token: r, token_type: 'Bearer', expires_in: 3600 }; };
   const srv = createServer(async (req, res) => {
     const base = `http://localhost:${srv.address().port}`, u = new URL(req.url, base);
@@ -21,7 +21,7 @@ export async function mockHiggsfield({ port = 0, table = false } = {}) {
     }
     if (u.pathname === '/token') {
       const f = new URLSearchParams(body);
-      if (f.get('grant_type') === 'refresh_token') { const c = st.refresh.get(f.get('refresh_token')); st.refresh.delete(f.get('refresh_token')); return c ? json(200, issue(c)) : json(400, { error: 'invalid_grant' }); }
+      if (f.get('grant_type') === 'refresh_token') { const c = st.refresh.get(f.get('refresh_token')); st.refresh.delete(f.get('refresh_token')); if (c) st.renewed++; return c ? json(200, issue(c)) : json(400, { error: 'invalid_grant' }); }
       const k = st.codes.get(f.get('code')); st.codes.delete(f.get('code'));
       return k && createHash('sha256').update(f.get('code_verifier') || '').digest('base64url') === k.ch ? json(200, issue(k.c)) : json(400, { error: 'invalid_grant' });
     }

@@ -4,8 +4,6 @@ import {
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
-import { AT, PENDING, RT } from './session.js';
-
 export const MCP_URL = process.env.HIGGSFIELD_MCP_URL || 'https://mcp.higgsfield.ai/mcp';
 
 const SUNO_URL = process.env.SUNO_MCP_URL || 'https://api.suno.com/mcp';
@@ -13,8 +11,8 @@ const SUNO_URL = process.env.SUNO_MCP_URL || 'https://api.suno.com/mcp';
 const READ = ['show_generations', 'balance', 'estimate_image_cost', 'estimate_video_cost', 'media_upload', 'media_confirm', 'get_presets'];
 const SPEND = ['generate_image', 'generate_video'];
 // Two houses, one way in: the owner signs in there, and the room acts with that sign-in only.
-export const HF = { url: MCP_URL, scope: 'openid email offline_access', at: AT, rt: RT, pending: PENDING, read: READ, spend: SPEND };
-export const SUNO = { url: SUNO_URL, scope: 'api:v0 credits:spend library:read profile:read offline_access', at: '__Host-hf_su_at', rt: '__Host-hf_su_rt', pending: '__Host-hf_su_login', read: ['account-usage', 'audio-retrieve'], spend: ['audio-create'] };
+export const HF = { url: MCP_URL, scope: 'openid email offline_access', at: '__Host-hf_at', rt: '__Host-hf_rt', id: 'hf', back: '/higgs/api/callback', home: e => `/higgs${e ? `?e=${e}` : ''}`, read: READ, spend: SPEND };
+export const SUNO = { url: SUNO_URL, scope: 'api:v0 credits:spend library:read profile:read offline_access', at: '__Host-hf_su_at', rt: '__Host-hf_su_rt', id: 'su', back: '/lines/api/sunoback', home: e => `/lines?suno=${e ? 'no' : 'yes'}`, read: ['account-usage', 'audio-retrieve'], spend: ['audio-create'] };
 export class Refused extends Error {} // Higgsfield answered, and the answer was no
 
 async function server(at) {

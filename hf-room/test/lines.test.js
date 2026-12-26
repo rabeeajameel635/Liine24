@@ -72,11 +72,11 @@ test('folders keep files, and the shows come only from Higgsfield', async () => 
   assert.equal((await post('/higgs/api/folders', { op: 'new', name: 'x' }, 'https://evil.example')).status, 403);
   const jar = r => r.headers.getSetCookie().map(c => c.split(';')[0]).join('; '), go = (u, cookie = '') => fetch(u, { redirect: 'manual', headers: { cookie } });
   const a = await go(`${s.url}/higgs/api/login`), b = await go(a.headers.get('location')), c = await go(b.headers.get('location'), jar(a)), r = await (await go(`${s.url}/higgs/api/shows`, jar(c))).json();
-  assert.equal(r.items.length, 1); assert.equal(r.items[0].name, 'Floating fall'); assert.equal(r.next, '24'); assert.equal((await go(`${s.url}/higgs/api/shows`)).status, 401);
+  assert.equal(r.items.length, 1); assert.equal(r.items[0].name, 'Floating fall'); assert.equal(r.next, '24'); await fetch(`${s.url}/higgs/api/logout`, { method: 'POST', headers: { origin: s.url } }); assert.equal((await go(`${s.url}/higgs/api/shows`)).status, 401);
 });
 test('Suno signs in on its own, and one press makes one request', async () => {
   const jar = r => r.headers.getSetCookie().map(c => c.split(';')[0]).join('; '), go = (u, cookie = '', o = {}) => fetch(u, { redirect: 'manual', ...o, headers: { cookie, origin: s.url } }), P = `${s.url}/lines/api/sound`;
-  assert.equal((await go(P)).status, 401); const a = await go(`${s.url}/lines/api/sunoin`), b = await go(a.headers.get('location')), c = await go(b.headers.get('location'), jar(a)), k = jar(c); assert.match(c.headers.get('location'), /suno=yes/); assert.match(k, /__Host-hf_su_at=/); assert.ok(!/__Host-hf_at=/.test(k));
+  assert.equal((await go(P)).status, 401); const a = await go(`${s.url}/lines/api/sunoin`), b = await go(a.headers.get('location')), c = await go(b.headers.get('location'), jar(a)), k = jar(c); assert.match(c.headers.get('location'), /suno=yes/); assert.equal(k, '');
   assert.equal((await (await go(P, k)).json()).credits, 900); assert.equal((await go(`${s.url}/higgs/api/feed`, k)).status, 401); // one sign-in never opens the other house
   const { edition: e } = await post('/lines/api/lines', { op: 'new', slot: 'am', day: '20261229' }), ask = async x => (await go(P, k, { method: 'POST', body: JSON.stringify({ id: e.id, ...x }) })).json(), before = m.st.sent.length;
   const d = await ask({ op: 'make', prompt: 'calm pulse', press: media.id }); assert.equal(d.songs.length, 2); assert.equal(m.st.sent.length, before + 1); assert.deepEqual(m.st.sent.at(-1), { description: 'calm pulse', instrumental: true, duration: 66, idempotency_key: media.id });

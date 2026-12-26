@@ -91,7 +91,7 @@ async function load(older = false) {
   try {
     const r = await ask(`feed?${q}`);
     if (mine !== round) return;
-    if (r.status === 401) return gate(ok ? 'انتهى الدخول. اوصل من جديد.' : '');
+    if (r.status === 401) return gate(ok ? 'انتهى الدخول. اوصل من جديد.' : why || '');
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
     if (mine !== round) return;
@@ -321,4 +321,4 @@ $('file').onchange = async e => {
 
 const why = { login: 'الدخول ما كمل. جرّب كمان مرة.', refused: 'هيغسفيلد ما وافق على الدخول. جرّب كمان مرة واضغط موافقة.', expired: 'صفحة الدخول طوّلت وانتهت. جرّب كمان مرة.' }[new URLSearchParams(location.search).get('e')];
 if (location.search) history.replaceState(null, '', '/higgs');
-if (why) gate(why); else load();
+load(); // a failed way in matters only when there is no sign-in at all

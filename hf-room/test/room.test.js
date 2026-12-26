@@ -12,8 +12,7 @@ async function login() {
   const c = await get(back, pending); return { pending, back, res: c, cookies: jar(c) };
 }
 test('sign-in, then the feed, from both answer shapes', async () => {
-  const { res, cookies } = await login(); assert.equal(res.headers.get('location'), `${s.url}/higgs`);
-  for (const c of res.headers.getSetCookie()) assert.match(c, /HttpOnly; Secure; SameSite=Lax/);
+  const { res, cookies } = await login(); assert.equal(res.headers.get('location'), `${s.url}/higgs`); assert.deepEqual(cookies, {});
   for (const table of [false, true]) {
     m.st.table = table; const r = await get('/higgs/api/feed', cookies), d = await r.json();
     assert.equal(r.status, 200); assert.equal(d.items.length, 30); assert.equal(d.credits, 3842.52); assert.equal(d.items[0].state, 'working'); assert.equal(d.items[4].state, 'failed'); assert.match(d.items[1].url, /^https:/);
@@ -22,24 +21,39 @@ test('sign-in, then the feed, from both answer shapes', async () => {
   }
   m.st.table = false; assert.deepEqual([...new Set(m.st.calls)].sort(), ['balance', 'show_generations']);
 });
-test('an expired or revoked access token renews by itself', async () => {
-  const { cookies } = await login(); m.st.access.clear();
-  const r = await get('/higgs/api/feed', cookies); assert.equal(r.status, 200);
-  const fresh = jar(r); assert.ok(fresh['__Host-hf_rt'] && fresh['__Host-hf_rt'] !== cookies['__Host-hf_rt']);
-  delete fresh['__Host-hf_at']; assert.equal((await get('/higgs/api/feed', fresh)).status, 200);
-  assert.equal((await get('/higgs/api/feed', fresh)).status, 401); // a used refresh token means signing in again
+const out = () => get('/higgs/api/logout', {}, { method: 'POST', headers: { origin: s.url } });
+test('one sign-in serves every device, and many requests at once renew it once', async () => {
+  await login(); assert.equal((await get('/higgs/api/feed')).status, 200); // no cookie at all: another device
+  m.st.access.clear(); const before = m.st.renewed; const all = await Promise.all(Array.from({ length: 6 }, () => get('/higgs/api/feed')));
+  assert.deepEqual(all.map(r => r.status), Array(6).fill(200)); assert.equal(m.st.renewed, before + 1);
+  m.st.access.clear(); m.st.refresh.clear(); assert.equal((await get('/higgs/api/feed')).status, 401); // revoked at Higgsfield: sign in again
+});
+test('a second press, or a login finished in another browser, still gets in', async () => {
+  await out(); const go = async r => (await get(r.headers.get('location'))).headers.get('location');
+  const first = await get('/higgs/api/login'), second = await get('/higgs/api/login');
+  assert.equal((await get(await go(first))).headers.get('location'), `${s.url}/higgs`); assert.equal((await get('/higgs/api/feed')).status, 200);
+  const back = await go(second); assert.equal((await get(back)).headers.get('location'), `${s.url}/higgs`);
+  assert.match((await get(back)).headers.get('location'), /e=expired/); assert.equal((await get('/higgs/api/feed')).status, 200); // used twice: refused, and nobody is signed out
+});
+test('an old cookie sign-in moves over once, and signing out ends it everywhere', async () => {
+  const { remove } = await import('../lib/store.js'); await login(); const old = [...m.st.refresh].at(-1); await remove('sign/hf');
+  const jar0 = { '__Host-hf_rt': encodeURIComponent(JSON.stringify({ refresh: old[0], client: { client_id: old[1] } })) };
+  const r = await get('/higgs/api/feed', jar0); assert.equal(r.status, 200); assert.match(r.headers.getSetCookie()[0], /Max-Age=0/); assert.equal((await get('/higgs/api/feed')).status, 200);
+  await out(); assert.equal((await get('/higgs/api/feed')).status, 401); assert.equal((await get('/higgs/api/feed', jar0)).status, 401);
 });
 test('no session, forged state and foreign sign-out are refused', async () => {
-  assert.equal((await get('/higgs/api/feed')).status, 401);
-  const { pending, back } = await login(); const forged = new URL(back); forged.searchParams.set('state', 'x');
-  const r = await get(forged.href, pending); assert.match(r.headers.get('location'), /e=expired/); assert.ok(!jar(r)['__Host-hf_at']);
-  assert.match((await get(back)).headers.get('location'), /e=expired/);
+  await out(); assert.equal((await get('/higgs/api/feed')).status, 401);
+  const a = await get('/higgs/api/login'), forged = new URL((await get(a.headers.get('location'))).headers.get('location')); forged.searchParams.set('state', 'x');
+  assert.match((await get(forged.href)).headers.get('location'), /e=expired/); assert.equal((await get('/higgs/api/feed')).status, 401);
   assert.equal((await get('/higgs/api/logout', {}, { method: 'POST', headers: { origin: 'https://evil.example' } })).status, 403);
-  assert.equal((await get('/higgs/api/logout', {}, { method: 'POST', headers: { origin: s.url } })).status, 200);
+});
+test('without the lock nothing opens, even with a sign-in kept', async () => {
+  await login(); process.env.VERCEL = '1';
+  try { for (const p of ['feed', 'login', 'callback?code=x&state=y', 'shows']) assert.equal((await get(`/higgs/api/${p}`)).status, 403, p); } finally { delete process.env.VERCEL; }
 });
 test('a tool that spends cannot be called from a read', async () => {
-  const { cookies } = await login(), before = m.st.calls.length;
-  for (const t of ['generate_video', 'generate_image', 'upscale_video']) await assert.rejects(withHiggsfield(decodeURIComponent(cookies['__Host-hf_at']), call => call(t)), /not allowed/);
+  await login(); const before = m.st.calls.length;
+  for (const t of ['generate_video', 'generate_image', 'upscale_video']) await assert.rejects(withHiggsfield([...m.st.access].at(-1), call => call(t)), /not allowed/);
   assert.equal(m.st.calls.length, before);
 });
 const send = (p, c, b, o = s.url) => get(p, c, { method: 'POST', body: JSON.stringify(b), headers: { origin: o, 'content-type': 'application/json' } });
