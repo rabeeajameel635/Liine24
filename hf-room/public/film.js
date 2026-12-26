@@ -1,7 +1,8 @@
 // The timeline. The shots stand under each other, numbered. A shot is held until it floats, carried to its place, or touched to open and be cut from the inside.
 import { calm } from './ios.js';
+import { dim, shine, wall } from './light.js';
 export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio, again, open, send }) {
-  const D = $('film'), list = $('shots'), post = b => ask('films', b), P9 = { on: 0, i: -1, t: 0, playing: false, warm: '' };
+  const glow = wall($('wall')), D = $('film'), list = $('shots'), post = b => ask('films', b), P9 = { on: 0, i: -1, t: 0, playing: false, warm: '' };
   let films = [], F = null, undo = [], redo = [], opened = null, dirty = false, saving = null, saveIn = 0, watchIn = 0, exporting = false;
   const key = () => Math.random().toString(36).slice(2, 9), len = c => (c.id ? c.out - c.in : c.len), live = () => F.clips.filter(c => c.id), total = () => live().reduce((t, c) => t + len(c), 0);
   const starts = c => { let t = 0; for (const x of live()) { if (x === c) break; t += len(x); } return t; };
@@ -42,12 +43,12 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
   /* the picture on top: two players take turns, so a cut is a cut and not a pause */
   const V = [$('va'), $('vb')], song = $('songplay');
   const aim = (v, c, ms) => { const s = ms / 1000; v.want = s; if (v.at !== c.url) { v.at = c.url; v.src = c.url; v.load(); } else if (v.readyState > 0) v.currentTime = s; };
-  for (const v of V) { v.addEventListener('loadedmetadata', () => { if (v.want) v.currentTime = v.want; }); v.addEventListener('waiting', () => setTimeout(() => { if (P9.playing && v === V[P9.on] && v.readyState < 3) song.pause(); }, 220)); }
+  for (const v of V) { v.addEventListener('loadeddata', () => { if (v === V[P9.on]) glow(v, true); }); v.addEventListener('loadedmetadata', () => { if (v.want) v.currentTime = v.want; }); v.addEventListener('waiting', () => setTimeout(() => { if (P9.playing && v === V[P9.on] && v.readyState < 3) song.pause(); }, 220)); }
   const hasSong = () => F?.song && P9.t < F.song.dur - F.song.in - 60, find = t => { const l = live(); let s = 0; for (let i = 0; i < l.length; i++) { const n = len(l[i]); if (t < s + n || i === l.length - 1) return { i, c: l[i], s, off: Math.min(Math.max(0, t - s), n) }; s += n; } return null; };
   function warm() { const n = live()[P9.i + 1], v = V[1 - P9.on]; if (n) { v.muted = !!F.song; aim(v, n, n.in); } }
   function look(t) { // stand still on one moment of the film
     const f = find(t); P9.t = t; $('screen').classList.toggle('empty', !f); if (!f) { P9.i = -1; return tell(); }
-    P9.i = f.i; aim(V[P9.on], f.c, f.c.in + f.off); face(); tell();
+    P9.i = f.i; aim(V[P9.on], f.c, f.c.in + f.off); face(); glow(V[P9.on], true); tell();
   }
   const face = () => V.forEach((v, n) => v.classList.toggle('on', n === P9.on));
   function play() {
@@ -67,7 +68,7 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
     } else if (led && on) { // the song is never touched: the silent picture hurries or waits a little until they meet
       const off = c.in + pos - s - v.currentTime * 1000; if (Math.abs(off) > 700) v.currentTime = (c.in + pos - s) / 1000; else v.playbackRate = Math.abs(off) < 35 ? 1 : 1 + Math.max(-.25, Math.min(.25, off / 600));
     }
-    tell(); requestAnimationFrame(tick);
+    glow(V[P9.on]); tell(); requestAnimationFrame(tick);
   }
   function tell() {
     const all = F ? total() : 0; $('ftime').textContent = time(P9.t); $('fall').textContent = time(all); const r = $('fseek'); r.max = all || 1; if (document.activeElement !== r || P9.playing) r.value = P9.t; r.style.setProperty('--at', `${all ? P9.t / all * 100 : 0}%`); r.disabled = !all;
@@ -91,7 +92,7 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
     F.clips.forEach((c, i) => {
       let r = rows.get(c.k); if (!r) rows.set(c.k, r = row(c)); if (r.li !== at) list.insertBefore(r.li, at); else at = at.nextElementSibling;
       r.no.textContent = i + 1; r.li.classList.toggle('making', !!c.next); r.what.firstChild.textContent = c.id ? secs(len(c)) : c.lost ? 'ما زبطت' : 'عم تنعمل…'; r.what.lastChild.textContent = c.lost ? 'اكبس وعدّلها' : c.id && c.next ? 'البديل عم ينعمل…' : c.id ? `من ${time(t)}` : 'بتنزل هون لحالها'; r.head.setAttribute('aria-label', `لقطة ${i + 1}، ${r.what.textContent}`); r.head.setAttribute('aria-expanded', opened === c.k);
-      const face = c.id && `${c.url}@${Math.round(c.in / 100)}`; if (face && r.face !== face) { r.face = face; still(c.url, c.in, r.cv); } if (c.id) t += len(c);
+      const face = c.id && `${c.url}@${Math.round(c.in / 100)}`; if (face && r.face !== face) { r.face = face; still(c.url, c.in, r.cv); } if (c.id) t += len(c); if (c.next) { const near = F.clips.slice(0, i + 1).reverse().find(x => x.id && rows.get(x.k)?.cv.classList.contains('on')); shine(r.li, near && rows.get(near.k).cv); } else dim(r.li);
       const isOpen = opened === c.k; r.li.classList.toggle('open', isOpen); if (isOpen) inside(c, r); else if (r.trim) { r.trim = null; const b = r.body; setTimeout(() => { if (!r.trim) b.replaceChildren(); }, calm ? 0 : 350); }
     });
     $('noshots').hidden = F.clips.length > 0; $('undo').disabled = !undo.length; $('redo').disabled = !redo.length; if ($('filmname') !== document.activeElement) $('filmname').value = F.name; $('screen').style.setProperty('--n', { '16:9': 16 / 9, '9:16': 9 / 16, '1:1': 1 }[F.ratio]); $('fratio').textContent = F.ratio;
@@ -129,7 +130,7 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
     strip.onpointerdown = e => { if (e.button) return; hold = true; if (P9.playing) halt(); strip.setPointerCapture(e.pointerId); go(e); }; strip.onpointermove = e => hold && go(e); strip.onpointerup = strip.onpointercancel = () => { hold = false; };
   }
   let soon = null; function aimSoon(c, ms) { const v = V[P9.on], busy = v.seeking && v.at === c.url; soon = [c, ms]; if (!busy) { soon = null; aim(v, c, ms); face(); } }
-  for (const v of V) v.addEventListener('seeked', () => { if (soon && v === V[P9.on]) { const [c, ms] = soon; soon = null; aim(v, c, ms); } });
+  for (const v of V) v.addEventListener('seeked', () => { if (v === V[P9.on] && !P9.playing) glow(v, true); if (soon && v === V[P9.on]) { const [c, ms] = soon; soon = null; aim(v, c, ms); } });
   function needle(c) { const r = rows.get(c.k); if (r?.trim) r.trim.at.style.right = `${Math.min(100, (c.in + P9.t - starts(c)) / c.dur * 100)}%`; }
   function split(c) { const at = Math.round(c.in + P9.t - starts(c)); if (at - c.in < 300 || c.out - at < 300) return toast('حرّك الخط لنص اللقطة، وبعدها اقسم.'); edit(() => { const i = F.clips.indexOf(c), b = { ...c, k: key(), in: at }; delete b.next; c.out = at; F.clips.splice(i + 1, 0, b); opened = null; }); toast('صارت لقطتين'); }
   function beatAt(t, reach = 26) { if (!F.song) return null; const x = F.song.in + t; let best = null; for (const b of F.song.beats) { const d = Math.abs(b - x); if (d <= reach && (!best || d < best.d)) best = { d, t: b - F.song.in }; if (b > x + reach) break; } return best; }
@@ -162,10 +163,10 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
   }
 
   /* the bar below: add, write, song, play */
-  const words = $('fwords'); function bar() { const b = $('fgo'), w = words.value.trim(); const face = w ? 'send' : P9.playing ? 'stop' : 'play'; if (b.dataset.face === face) { b.disabled = !w && !(F && total()); return; } b.dataset.face = face; b.disabled = !w && !(F && total()); b.setAttribute('aria-label', { send: 'جهّز اللقطة', stop: 'وقّف', play: 'شغّل' }[face]); b.replaceChildren(icon({ send: 'M12 19V5M6 11l6-6 6 6', stop: 'M8 8h8v8H8z', play: 'M8 5.500v13l11-6.500z' }[face])); }
+  const words = $('fwords'); function bar() { const b = $('fgo'), w = words.value.trim(); if (w) shine($('composer'), V[P9.on], true); else dim($('composer')); const face = w ? 'send' : P9.playing ? 'stop' : 'play'; if (b.dataset.face === face) { b.disabled = !w && !(F && total()); return; } b.dataset.face = face; b.disabled = !w && !(F && total()); b.setAttribute('aria-label', { send: 'جهّز اللقطة', stop: 'وقّف', play: 'شغّل' }[face]); b.replaceChildren(icon({ send: 'M12 19V5M6 11l6-6 6 6', stop: 'M8 8h8v8H8z', play: 'M8 5.500v13l11-6.500z' }[face])); }
   words.oninput = bar; words.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (words.value.trim()) $('fgo').click(); } };
   $('fgo').onclick = () => { const w = words.value.trim(); if (!w) return P9.playing ? halt() : play(); halt(); S.ratio = F.ratio; studio('video'); S.into = {}; $('prompt').value = w; $('prompt').dispatchEvent(new Event('input', { bubbles: true })); words.value = ''; bar(); };
-  $('fadd').onclick = () => pick(null); $('fsong').onclick = $('songrow').onclick = songs;
+  $('fadd').onclick = $('noshots').onclick = () => pick(null); $('fsong').onclick = $('songrow').onclick = songs;
   // The studio has sent something for this film: its place is kept, and it is filled when the shot arrives.
   function sent(id) { if (!F || !id) return; const k = S.into?.k, c = k && F.clips.find(x => x.k === k); edit(() => { if (c) { c.next = id; delete c.lost; } else F.clips.push({ k: key(), next: id, len: S.sec * 1000 }); }); }
   function remakeShot(c) { halt(); S.sec = Math.max(1, Math.ceil(len(c) / 1000)); studio('video', { model: c.model, shape: { '16:9': 1.78, '9:16': .5625, '1:1': 1 }[F.ratio] }); S.into = { k: c.k }; again({ id: c.id }); }
@@ -175,7 +176,7 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
     const f = F; for (const c of f?.clips.filter(c => c.next) || []) {
       const id = c.next, r = await ask(`films?job=${id}`).catch(() => null), d = r?.ok ? await r.json() : null; if (F !== f || c.next !== id || !d) continue;
       if (d.state === 'failed') { edit(() => { delete c.next; if (!c.id) { c.lost = true; c.old = id; } }, true); toast('لقطة ما زبطت.'); }
-      if (d.state === 'done') try { const m = await measure(d.url); if (F !== f || c.next !== id) continue; edit(() => { const L = c.id ? len(c) : m.dur; delete c.next; delete c.len; Object.assign(c, { id, src: 'job', url: d.url, dur: m.dur, in: 0, out: Math.min(L, m.dur) }); }, true); toast('نزلت لقطة جديدة'); } catch { /* asked again in a moment */ }
+      if (d.state === 'done') try { const m = await measure(d.url); if (F !== f || c.next !== id) continue; edit(() => { const L = c.id ? len(c) : m.dur; delete c.next; delete c.len; Object.assign(c, { id, src: 'job', url: d.url, dur: m.dur, in: 0, out: Math.min(L, m.dur) }); }, true); const n = rows.get(c.k); if (n) { n.li.classList.add('arrived'); setTimeout(() => n.li.classList.remove('arrived'), 1400); } toast('نزلت لقطة جديدة'); } catch { /* asked again in a moment */ }
     } watch();
   }
 
@@ -216,11 +217,11 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
   $('export').onclick = async () => {
     if (exporting) return; halt(); const f = F, o = f.out?.[0]; if (live().length < f.clips.length) toast('اللقطات اللي لسه عم تنعمل مش رح تدخل.'); const label = t => { $('exportlabel').textContent = t; };
     if (o && o.rev === f.rev && !dirty) return watchOut(o);
-    exporting = true; $('export').disabled = true; label('عم بحفظ…');
+    exporting = true; D.classList.add('saving'); $('export').disabled = true; label('عم بحفظ…'); shine($('screen'), V[P9.on], true);
     try {
       for (let n = 0; dirty || saving; n++) { if (n > 5) throw new Error('save'); await save(); } label('عم بركّب…'); const r = await post({ op: 'export', id: f.id, rev: f.rev }), d = await r.json(); if (!r.ok) { toast(d.said ? 'هيغسفيلد رفض التركيب.' : 'ما زبط التصدير. جرّب كمان مرة.'); return; }
       f.out = [{ job: d.job, at: Date.now(), rev: f.rev }, ...(f.out || [])]; for (let n = 0; n < 150; n++) { await new Promise(y => setTimeout(y, 2500)); const s = await ask(`films?job=${d.job}`).then(x => x.json()).catch(() => null); if (s?.state === 'failed') { f.out.shift(); return void toast('التركيب ما زبط. جرّب كمان مرة.'); } if (s?.state === 'done') { if (F === f && D.open) shown(s, f); return; } } toast('التركيب طوّل. افتحه بعد شوي من «آخر نسخة».');
-    } catch { toast('ما زبط التصدير. جرّب كمان مرة.'); } finally { exporting = false; label('صدّر'); if (F) draw(); }
+    } catch { toast('ما زبط التصدير. جرّب كمان مرة.'); } finally { exporting = false; D.classList.remove('saving'); label('صدّر'); dim($('screen')); if (F) draw(); }
   };
   const shown = (s, f) => open({ id: s.id, type: 'video', url: s.url, at: f.out[0].at, state: 'done', model: f.name, prompt: `${many(f.clips.filter(c => c.id).length)} · ${time(f.clips.filter(c => c.id).reduce((t, c) => t + len(c), 0))}`, film: true }, null);
   async function watchOut(o) { const s = await ask(`films?job=${o.job}`).then(x => x.json()).catch(() => null); if (s?.state === 'done') shown(s, F); else toast(s?.state === 'working' ? 'لسه عم تتركّب.' : 'ما لقيتها. صدّر من جديد.'); }

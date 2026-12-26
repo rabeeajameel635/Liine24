@@ -2,6 +2,7 @@ import { MODELS, TOOLS, LOOK } from './catalog.js';
 import { calm, cover, film, roll } from './films.js';
 import { frame, zoom } from './ios.js';
 import { filmRoom } from './film.js';
+import { dim, shine } from './light.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
@@ -269,9 +270,9 @@ const saved = (() => { try { return JSON.parse(store.get('hf-studio')) || {}; } 
 for (const k of ['ratio', 'look', 'audio']) if (saved[k] != null) S[k] = saved[k];
 let quoting = 0, stamp = 0;
 function follow() {
-  $('sent').hidden = !S.sent; if (!S.sent) return; const it = S.sent.map(i => items.get(i)).find(Boolean), done = it?.state === 'done' && it.url, lost = it?.state === 'failed', key = `${it?.id}${done}`;
+  $('sent').hidden = !S.sent; if (!S.sent) { dim($('sent')); return; } const it = S.sent.map(i => items.get(i)).find(Boolean), done = it?.state === 'done' && it.url, lost = it?.state === 'failed', key = `${it?.id}${done}`;
   $('sentname').textContent = done ? 'نزلت' : lost ? 'ما زبطت' : 'انبعتت، عم تشتغل…'; $('sentnote').textContent = done ? 'اكبس وشوفها' : 'البرومبت ضايل تحت. عدّله وابعت كمان مرة.'; $('sent').disabled = !done;
-  if ($('sent').key !== key) { $('sent').key = key; $('sentpic').replaceChildren(...(done && it.type !== 'audio' ? [thumb(it)] : [])); } $('sent').onclick = done ? () => { $('studio').close(); open(it); } : null;
+  if ($('sent').key !== key) { $('sent').key = key; $('sentpic').replaceChildren(...(done && it.type !== 'audio' ? [thumb(it)] : [])); } if (done || lost) dim($('sent')); else shine($('sent'), document.querySelector('#slots img')); $('sent').onclick = done ? () => { $('studio').close(); open(it); } : null;
 }
 const shape = r => { const [w, h] = r.split(':'); return w / h; };
 function studio(tool, media = {}) {
