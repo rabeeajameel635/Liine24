@@ -1,4 +1,5 @@
 import { MODELS, TOOLS, LOOK } from './catalog.js';
+import { calm, cover, film, roll } from './films.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
@@ -31,11 +32,10 @@ function card(it, tap = open) {
     const v = el('video'); v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; v.dataset.src = `${it.url}#t=0.1`;
     if (it.thumb) v.poster = it.thumb;
     near.observe(v); pic.append(v, el('span', 'play'));
-  } else pic.append(el('span', '', it.type === 'audio' ? 'صوت' : '3D'), el('span', 'play'));
+  } else pic.append(it.type === 'audio' ? '' : el('span', '', '3D'), el('span', 'play'));
   if (it.state === 'done' && it.at > seen) pic.append(el('span', 'new', 'جديد'));
-  const model = el('b', '', pretty(it.model)); model.dir = 'ltr';
-  name.append(model, el('time', '', clock(it.at)));
-  b.append(pic, name);
+  if (it.type === 'audio' && it.state === 'done') { b.classList.add('sound'); const model = el('b', '', pretty(it.model)); model.dir = 'ltr'; name.append(model); pic.append(name); }
+  b.append(pic);
   b.setAttribute('aria-label', `${{ video: 'فيديو', image: 'صورة', audio: 'صوت' }[it.type] || 'ملف'} ${pretty(it.model)} ${clock(it.at)}`);
   b.onclick = () => tap(it);
   return b;
@@ -49,9 +49,11 @@ function draw() {
   for (const [d, list] of groups) {
     let sec = [...box.children].find(s => s.dataset.day === d);
     if (!sec) { sec = el('section', 'day'); sec.dataset.day = d; sec.append(el('h2', '', d), el('div', 'grid')); }
+    const lost = list.filter(i => i.state === 'failed').length; sec.firstChild.replaceChildren(d, ...(lost ? [el('small', '', lost === 1 ? 'وحدة ما زبطت' : `${lost} ما زبطوا`)] : []));
     if (sec !== at) box.insertBefore(sec, at); else at = at.nextSibling;
     const grid = sec.lastChild; let spot = grid.firstChild;
     for (const it of list) {
+      if (it.state === 'failed') continue;
       const key = `${it.state}|${it.url}`; let c = cards.get(it.id);
       if (!c || c.key !== key) { const node = card(it); if (c) { if (c.node === spot) spot = node; c.node.replaceWith(node); } c = { key, node }; cards.set(it.id, c); }
       if (c.node !== spot) grid.insertBefore(c.node, spot); else spot = spot.nextSibling;
@@ -64,14 +66,12 @@ function draw() {
   covers();
 }
 // Before the sign-in there is no work of the owner's to show, so Higgsfield's own demo films play: one at a time on a phone, side by side on a wide screen.
-const CDN = 'https://cdn.higgsfield.ai/', FILMS = [['viral_hub/59c46689-f756-4843-b298-f34b9761187e', 'viral_hub/4bd4d456-d335-42da-b6ca-d0d8b8dffcea'], ['viral_hub_preset/429f29f6-8cfb-4a2d-8fde-3f3db4c8c658', 'viral_hub_preset/218629b5-2e80-491d-9728-26f002cde57d'], ['marketing-studio-motion-preview/68a696dc-2c2e-43b1-b285-511c8783db1f', 'marketing-studio-motion-preview/eb685bb2-9aa9-42e1-bd9f-3296a5b7eae9'], ['viral_hub/1afef4f9-70ec-44ab-b8b3-8ba5c2c286fa', 'viral_hub_preset/edf4cda5-ea89-43c0-a376-53f97d0905b8']];
 let reel = null;
 function gateShow() {
-  if (reel) return reel.go(); const wide = matchMedia('(min-width:800px)'), still = matchMedia('(prefers-reduced-motion: reduce)').matches; let at = 0, clock;
-  const films = FILMS.map(([v, p]) => { const f = el('video'); f.muted = f.loop = f.playsInline = true; f.preload = 'none'; f.poster = `${CDN}${p}.webp`; f.dataset.src = `${CDN}${v}.mp4`; f.disableRemotePlayback = true; return f; });
-  const play = f => { if (still) return; if (!f.src) f.src = f.dataset.src; f.play().catch(() => {}); };
-  const show = n => { at = n % films.length; films.forEach((f, i) => f.classList.toggle('on', i === at)); if (!wide.matches) { play(films[at]); setTimeout(() => films.forEach((f, i) => i !== at && !wide.matches && f.pause()), 1200); } };
-  reel = { go() { clearInterval(clock); show(at); if (wide.matches) films.forEach(play); else if (!still) clock = setInterval(() => $('gate').hidden || document.hidden || show(at + 1), 5500); }, stop() { clearInterval(clock); films.forEach(f => f.pause()); } };
+  if (reel) return reel.go(); const wide = matchMedia('(min-width:800px)'); let at = 0, clock;
+  const films = ['frozen', 'blue', 'tea', 'castle'].map(film);
+  const show = n => { at = n % films.length; films.forEach((f, i) => f.classList.toggle('on', i === at)); if (!wide.matches) { roll(films[at]); setTimeout(() => films.forEach((f, i) => i !== at && !wide.matches && f.pause()), 1200); } };
+  reel = { go() { clearInterval(clock); show(at); if (wide.matches) films.forEach(roll); else if (!calm) clock = setInterval(() => $('gate').hidden || document.hidden || show(at + 1), 5500); }, stop() { clearInterval(clock); films.forEach(f => f.pause()); } };
   $('reel').replaceChildren(...films); wide.onchange = () => $('gate').hidden || reel.go(); reel.go();
 }
 function gate(message) {
@@ -173,21 +173,23 @@ document.addEventListener('visibilitychange', () => (document.hidden ? clearTime
 window.addEventListener('pageshow', e => { if (e.persisted) { $('connect').classList.remove('busy'); $('connect').textContent = 'اوصل هيغسفيلد'; } });
 const tail = new IntersectionObserver(l => { if (l[0].isIntersecting && next && !busy) load(true); }, { rootMargin: '700px' });
 
-/* covers: the tools wear the owner's own latest work */
+/* covers: the owner's latest work on top, a demo film on each tool */
 let worn = '';
 function thumb(it) {
   if (it.type === 'image') { const i = new Image(); i.alt = ''; i.src = it.thumb || small(it.url, 640); i.onerror = () => { i.onerror = () => i.remove(); i.src = it.url; }; return i; }
   const v = el('video'); v.muted = v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; if (it.thumb) v.poster = it.thumb; v.src = `${it.url}#t=0.1`; return v;
 }
+const FACE = { video: 'self', image: 'slide', camera: 'cutout', extend: 'arch' };
 const ICON = { video: 'M4 6h11v12H4zM15 10l5-3v10l-5-3', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4', camera: 'M4 9h16v10H4zM4 9l15-4M9 9l3-3M15 9l3-4', extend: 'M4 7h9v10H4zM16 12h5M18 9l3 3-3 3' };
 function icon(d) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', d); s.append(p); return s; }
 /* the ready-made shows */
 let showNext = '0';
+const ends = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting && showNext) { ends.unobserve(e.target); shows(); } }, { rootMargin: '0px 400px' });
 async function shows() {
   const at = showNext; showNext = null; const r = await ask(`shows?cursor=${at}`).catch(() => null), d = r?.ok ? await r.json() : null, box = $('shows'); if (!d?.items) { showNext = at; return; }
   box.querySelector('.end')?.remove();
   for (const s of d.items) { const b = el('button'), pic = el('span', 'pic'); b.type = 'button'; if (s.pic) { const i = new Image(); i.loading = 'lazy'; i.alt = ''; i.src = s.pic; pic.append(i); } pic.append(el('span', 'play')); b.append(pic, el('b', '', s.name)); b.onclick = () => demo(s); box.append(b); }
-  showNext = d.next; if (d.next) { const m = el('button', 'end', 'كمان'); m.type = 'button'; m.onclick = () => { m.disabled = true; shows(); }; box.append(m); }
+  showNext = d.next; if (d.next) { const m = el('i', 'end'); box.append(m); ends.observe(m); }
   $('showbox').hidden = !box.children.length;
 }
 function demo(s) {
@@ -211,14 +213,13 @@ $('vfolder').onclick = () => {
   const it = current, list = () => $('foldlist').replaceChildren(...folders.map(f => { const has = f.items.some(i => i.id === it.id), b = el('button', `btn ${has ? '' : 'soft'}`, f.name); b.type = 'button'; b.append(el('small', '', has ? 'موجودة، اكبس لتشيلها' : 'حطها هون')); b.onclick = async () => { b.disabled = true; if (await folderCall(has ? { op: 'drop', id: f.id, item: it.id } : { op: 'add', id: f.id, item: it })) toast(has ? 'انشالت من المجلد' : `انحطت بـ ${f.name}`); list(); }; return b; }), Object.assign(el('button', 'btn soft', '+ مجلد جديد'), { type: 'button', onclick: async () => { await newFolder(); list(); } }));
   list(); $('fold').showModal(); document.body.style.overflow = 'hidden';
 };
-$('tools').append(...Object.entries(TOOLS).map(([k, t]) => { const b = el('button', 'tool'), c = el('span', 'cover'); b.type = 'button'; c.append(icon(ICON[k])); b.append(c, el('b', '', t.name), el('small', '', t.line)); b.onclick = () => studio(k); return b; }));
+$('tools').append(...Object.entries(TOOLS).map(([k, t]) => { const b = el('button', 'tool'), c = el('span', 'cover'); b.type = 'button'; c.append(cover(FACE[k]), icon(ICON[k])); b.append(c, el('b', '', t.name), el('small', '', t.line)); b.onclick = () => studio(k); return b; }));
 function covers() {
   if (type) return;
-  const done = [...items.values()].filter(i => i.state === 'done' && i.url).sort((a, b) => b.at - a.at), im = done.filter(i => i.type === 'image'), vi = done.filter(i => i.type === 'video');
+  const done = [...items.values()].filter(i => i.state === 'done' && i.url).sort((a, b) => b.at - a.at);
   const key = done.slice(0, 8).map(i => i.id).join(); if (key === worn) return; worn = key;
   const top = done.find(i => i.type !== 'audio' && i.type !== '3d'); $('hero').hidden = !top;
-  if (top) { const h = thumb(top); if (h.tagName === 'VIDEO' && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.loop = h.autoplay = true; h.setAttribute('muted', ''); } $('heropic').replaceChildren(h); $('heroname').textContent = pretty(top.model); $('hero').onclick = () => open(top); }
-  [vi.find(v => v !== top) || im[1], im.find(v => v !== top), vi[2] || im[2], vi[3] || im[3]].forEach((it, n) => { const c = $('tools').children[n].firstChild; c.querySelector('img,video')?.remove(); if (it) c.prepend(thumb(it)); });
+  if (top) { const h = thumb(top); if (h.tagName === 'VIDEO' && !calm) { h.loop = h.autoplay = true; h.setAttribute('muted', ''); } $('heropic').replaceChildren(h); $('heroname').textContent = pretty(top.model); $('hero').onclick = () => open(top); }
 }
 
 /* the studio */
