@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LIINE24">
+<meta name="theme-color" content="#f4f5f5">
+<title>هيقس · LIINE24</title>
+<link rel="icon" href="/higgs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/higgs/fonts/plex-arabic-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/higgs/room.css">
+<script src="/higgs/room.js" type="module"></script>
+</head>
+<body>
+<header class="top">
+  <a class="round" href="/" aria-label="ارجع للّوحة"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+  <h1>هيقس</h1>
+  <p class="live" id="live" role="status" hidden><i></i><span id="credits"></span></p>
+</header>
+<main>
+  <section class="gate" id="gate" hidden>
+    <div class="frames" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2>هيغسفيلد جوا موقعك</h2>
+    <p>سجّل دخول مرة وحدة. بتولّد من هون، والنتيجة بتنزل هون.</p>
+    <p class="err" id="err" role="alert" hidden></p>
+    <a class="btn" id="connect" href="/higgs/api/login">اوصل هيغسفيلد</a>
+    <small>ولا إشي بيتولّد قبل ما تدوس إنت.</small>
+  </section>
+  <div id="room" hidden>
+    <button class="hero" id="hero" hidden><span id="heropic"></span><span class="veil"><small>آخر شغلك</small><b id="heroname" dir="ltr"></b></span></button>
+    <h2>اعمل جديد</h2>
+    <div class="tools" id="tools"></div>
+    <div id="showbox" hidden><h2>عروض هيقس</h2><p class="hint">فيديوهاتهم الجاهزة. افتح عرض، وخد فكرته للقطتك.</p><div class="strip" id="shows"></div></div>
+    <div class="row"><h2 id="work">شغلك</h2>
+      <nav class="seg" aria-label="نوع الملفات"><button data-type="" aria-pressed="true">الكل</button><button data-type="video" aria-pressed="false">فيديو</button><button data-type="image" aria-pressed="false">صور</button><button data-type="audio" aria-pressed="false">صوت</button></nav></div>
+    <nav class="folders" id="folders" aria-label="المجلدات"></nav>
+    <p class="warn" id="warn" role="alert" hidden></p>
+    <div id="days"></div>
+    <p class="empty" id="empty" hidden>ما في إشي من هالنوع لسه.</p>
+    <div id="more" aria-hidden="true"></div>
+    <footer><button id="out">افصل هيغسفيلد</button></footer>
+  </div>
+</main>
+
+<dialog id="studio" class="page" aria-labelledby="sname"><form id="form">
+  <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <label class="pill"><span id="sname"></span><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg><select id="tool" aria-label="الأداة"></select></label></div>
+  <div class="body">
+    <div class="panel"><div id="slots"></div><label class="hide" for="prompt">الوصف</label><textarea id="prompt" rows="5" maxlength="4000" dir="auto"></textarea></div>
+    <div class="fields" id="fields"></div>
+    <label class="field wide" id="audiorow"><span><b>صوت مع الفيديو</b><small id="audionote"></small></span><input type="checkbox" role="switch" id="audio"></label>
+    <label class="field wide model"><span><small>الموديل</small><b id="mname" dir="ltr"></b></span><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg><select id="model" aria-label="الموديل"></select></label>
+    <p class="say" id="say" role="alert"></p>
+  </div>
+  <div class="foot"><button class="btn go" id="go" disabled><span id="golabel"></span><small id="price"></small></button></div>
+</form></dialog>
+
+<dialog id="pick" class="page" aria-labelledby="pname">
+  <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="pname"></h2></div>
+  <div class="body"><label class="btn soft file"><span id="filelabel">من جوالك</span><input type="file" id="file"></label><div class="grid" id="picks"></div><button type="button" class="btn soft" id="pmore">كمان</button></div>
+</dialog>
+
+<dialog id="view" class="page" aria-label="عرض الملف">
+  <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="stage" id="stage"></div>
+  <div class="info"><h3 id="vmodel" dir="ltr"></h3><p id="vtime"></p><button class="btn save" id="save"><i></i><span id="savelabel" role="status"></span></button><p class="prompt" id="vprompt" dir="auto" hidden></p>
+    <div class="acts" id="vacts"></div><div class="acts"><a class="btn soft" id="vopen" target="_blank" rel="noopener">افتح الأصل</a><button class="btn soft" id="vcopy">انسخ الرابط</button><button class="btn soft" id="vfolder">حطها بمجلد</button></div></div>
+</dialog>
+
+<dialog id="fold" class="page" aria-labelledby="fname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="fname">حطها بمجلد</h2></div><div class="body" id="foldlist"></div></dialog>
+
+<dialog id="demo" class="page" aria-labelledby="dname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="dname" dir="ltr"></h2></div><div class="stage" id="dstage"></div><div class="info"><p class="prompt" id="dabout" dir="ltr"></p><button class="btn save" id="duse">خد الفكرة للقطتي</button></div></dialog>
+<p class="toast" id="toast" role="status"></p>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "liine24-hf-room",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "node test/dev.js",
+    "pack": "node build.js"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.128",
+    "@ai-sdk/xai": "^5.0.70",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^4.0.8",
+    "ai": "^7.1.20",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}
