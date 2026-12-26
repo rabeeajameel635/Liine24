@@ -103,6 +103,40 @@ async function load(older = false) {
 function plan() { clearTimeout(timer); if (document.hidden || !ok) return; const working = Date.now() - pend < 9e4 || [...items.values()].some(i => i.state === 'working' && Date.now() - i.at < 36e5); timer = setTimeout(load, failing ? 30000 : working ? 8000 : 25000); }
 
 let current = null;
+/* Saving to the phone's photos. A web page cannot write there by itself: the phone's own sheet does it, and it opens
+   only straight from a press. So the file is made ready while the owner is looking, and one press is enough. */
+let K = null;
+const phone = matchMedia('(pointer: coarse)').matches && !!navigator.canShare;
+const kept = t => { $('savelabel').textContent = t; };
+const SAVE = { image: 'احفظ على الاستوديو', video: 'احفظ على الاستوديو' };
+function keep(it) {
+  K?.stop.abort(); K = { it, file: null, wanted: false, busy: false, stop: new AbortController() };
+  $('save').hidden = it.type === '3d'; bar(0); kept((phone && SAVE[it.type]) || 'نزّل الملف');
+  if (phone && it.type !== '3d') fetchFile(K);
+}
+const bar = f => { $('save').firstChild.style.transform = `scaleX(${f})`; };
+async function fetchFile(k) {
+  k.busy = true;
+  try {
+    const get = cache => fetch(k.it.url, { signal: k.stop.signal, cache });
+    const r = await get('default').catch(e => { if (k.stop.signal.aborted) throw e; return get('reload'); }); if (!r.ok) throw new Error(r.status);
+    const total = Number(r.headers.get('content-length')) || 0, parts = []; let have = 0;
+    for (const reader = r.body.getReader(); ;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); have += value.length; if (k === K && k.wanted && total) { bar(have / total); kept(`عم بنزّل ${Math.min(99, Math.round(have / total * 100))}%`); } }
+    if (total && have < total) throw new Error('short');
+    const type = (r.headers.get('content-type') || '').split(';')[0] || `${k.it.type}/${k.it.type === 'video' ? 'mp4' : 'png'}`;
+    k.file = new File(parts, decodeURIComponent(new URL(k.it.url).pathname.split('/').pop()), { type });
+  } catch { if (k === K && k.wanted) { bar(0); kept('ما نزل. اكبس كمان مرة'); } k.wanted = false; }
+  k.busy = false; if (k === K && k.file && k.wanted) give(k);
+}
+async function give(k) {
+  k.wanted = false; bar(0);
+  if (!phone || !navigator.canShare({ files: [k.file] })) {
+    const a = el('a'); a.href = URL.createObjectURL(k.file); a.download = k.file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); return kept('نزل الملف');
+  }
+  kept(SAVE[k.it.type] || 'نزّل الملف');
+  try { await navigator.share({ files: [k.file] }); } catch (e) { if (k === K && e.name !== 'AbortError') kept('جاهز، اكبس للحفظ'); }
+}
+$('save').onclick = () => { const k = K; if (!k) return; if (k.file) return give(k); k.wanted = true; kept('عم بنزّل…'); if (!k.busy) fetchFile(k); };
 function open(it) {
   current = it; const s = $('stage'); let m;
   if (it.type === 'image') { m = new Image(); m.alt = ''; m.src = small(it.url, 1200); m.onerror = () => { m.onerror = null; m.src = it.url; }; }
@@ -112,9 +146,10 @@ function open(it) {
   $('vmodel').textContent = pretty(it.model); $('vtime').textContent = `${day(it.at)} ${clock(it.at)}`;
   $('vprompt').hidden = !it.prompt; $('vprompt').textContent = it.prompt; $('vopen').href = it.url;
   $('vacts').replaceChildren(...(it.type === 'image' ? [['video', 'frames', 'حرّكها فيديو'], ['image', 'refs', 'مرجع لصورة']] : it.type === 'video' ? [['camera', 'clip', 'غيّر الكاميرا'], ['extend', 'clip', 'كمّلها']] : []).map(([t, slot, label]) => { const b = el('button', 'btn', label); b.onclick = () => { $('view').close(); studio(t, { [slot]: [it] }); }; return b; }));
+  keep(it);
   $('view').showModal(); $('view').scrollTop = 0; document.body.style.overflow = 'hidden';
 }
-for (const d of document.querySelectorAll('dialog')) { d.addEventListener('close', () => { if (d.id === 'view') $('stage').replaceChildren(); document.body.style.overflow = document.querySelector('dialog[open]') ? 'hidden' : ''; }); d.querySelector('[data-close]').onclick = () => d.close(); }
+for (const d of document.querySelectorAll('dialog')) { d.addEventListener('close', () => { if (d.id === 'view') { $('stage').replaceChildren(); K?.stop.abort(); K = null; } document.body.style.overflow = document.querySelector('dialog[open]') ? 'hidden' : ''; }); d.querySelector('[data-close]').onclick = () => d.close(); }
 $('vcopy').onclick = async () => { try { await navigator.clipboard.writeText(current.url); toast('الرابط انسخ'); } catch { toast('ما قدرت أنسخ. افتح الأصل وانسخ من هناك.'); } };
 document.querySelector('.seg').onclick = e => {
   const b = e.target.closest('button'); if (!b || b.dataset.type === type) return;

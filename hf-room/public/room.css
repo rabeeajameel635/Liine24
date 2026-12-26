@@ -123,3 +123,7 @@ textarea::placeholder{color:var(--mute);opacity:1}
 .acts{flex-wrap:wrap}.acts:empty{display:none}.acts .btn{flex:1 1 140px;font-size:16px}
 #view .bar{position:absolute;inset:0 0 auto;background:none}
 @media(prefers-reduced-motion:reduce){[role=switch],[role=switch]:after{transition:none}}
+.save{position:relative;overflow:hidden;width:100%;min-height:58px;margin-top:16px;border-radius:19px;font-size:19px}
+.save i{position:absolute;inset:0;background:rgba(255,255,255,.2);transform-origin:right;transform:scaleX(0)}
+.save span{position:relative}
+#vacts .btn{background:#fff;color:var(--ink);border:1px solid var(--line)}
