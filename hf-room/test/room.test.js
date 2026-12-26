@@ -116,3 +116,18 @@ test('the bar is the same on every page', async () => {
   const { readFile } = await import('node:fs/promises'), bars = await Promise.all(['public/index.html', 'lines/index.html', 'site/index.html', 'site/videos.mjs'].map(async f => (await readFile(f, 'utf8')).match(/<nav class="dock".*?<\/nav>/s)[0].replace(' aria-current="page"', '')));
   assert.equal(new Set(bars).size, 1);
 });
+test('a timeline is kept whole, refuses an older copy, and is exported exactly as it stands', async () => {
+  await login(); const post = async b => { const r = await get('/higgs/api/films', {}, { method: 'POST', headers: { origin: s.url }, body: JSON.stringify(b) }); return [r.status, await r.json()]; }, id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`, shot = (n, a, b) => ({ k: `shot${n}`, id: id(n), src: 'job', url: `https://d8j0ntlcm91z4.cloudfront.net/u/${id(n)}.mp4`, dur: 5000, in: a, out: b });
+  const [, made] = await post({ op: 'new', film: { name: 'فيلم 1', clips: [] } }), f = made.list[0]; assert.equal(f.rev, 1); assert.equal((await post({ op: 'export', id: f.id, rev: 1 }))[1].why, 'empty');
+  const film = { name: 'أنا الدنيا', ratio: '9:16', clips: [shot(3, 500, 2500), { k: 'wait1', next: id(9), len: 4000 }, shot(1, 1000, 2500)], song: { id: id(7), url: `https://d2ol7oe51mr4n9.cloudfront.net/u/${id(7)}.mp4`, name: 'x', dur: 30000, in: 28000, wave: '09az', beats: [500, 1000] } };
+  assert.deepEqual((await post({ op: 'save', id: f.id, rev: 1, film }))[0], 200); assert.equal((await post({ op: 'save', id: f.id, rev: 1, film: { ...film, name: 'old' } }))[0], 409);
+  const back = (await (await get('/higgs/api/films')).json()).list[0]; assert.equal(back.name, 'أنا الدنيا'); assert.deepEqual(back.clips.map(c => c.k), ['shot3', 'wait1', 'shot1']); assert.equal(back.song.wave, '09az');
+  const [code, sent] = await post({ op: 'export', id: f.id, rev: 2 }); assert.equal(code, 200); const a = m.st.sent.at(-1);
+  assert.deepEqual(a.clips, [{ source_type: 'job', source_id: id(3), in_ms: 500, out_ms: 2500 }, { source_type: 'job', source_id: id(1), in_ms: 1000, out_ms: 2500 }]); assert.deepEqual([a.target_width, a.target_height], [1080, 1920]);
+  assert.deepEqual(a.audio_clip, { source_type: 'video_input', source_id: id(7), in_ms: 28000, out_ms: 30000 }); // the song ends before the film does
+  const one = await (await get(`/higgs/api/films?job=${sent.job}`)).json(), two = await (await get(`/higgs/api/films?job=${sent.job}`)).json(); assert.equal(one.state, 'working'); assert.equal(two.state, 'done'); assert.match(two.url, /^https:\/\/cdn\.higgsfield\.ai\//);
+  assert.equal((await (await get('/higgs/api/films?songs')).json()).list[0].name, 'Ana_El_Donia_30sec.mp3');
+  for (const bad of [{ ...shot(1, 0, 9000) }, { ...shot(1, 0, 900), url: 'https://evil.example/a.mp4' }, { ...shot(1, 0, 900), id: 'x' }, { k: 'shot1' }]) assert.equal((await post({ op: 'save', id: f.id, rev: 2, film: { ...film, clips: [bad] } }))[0], 400);
+  assert.equal((await get('/higgs/api/films', {}, { method: 'POST', headers: { origin: 'https://evil.example' }, body: '{"op":"delete"}' })).status, 403); assert.equal((await post({ op: 'delete', id: f.id }))[1].list.length, 0);
+  assert.ok(!m.st.calls.slice(-30).some(c => /^generate_/.test(c)));
+});

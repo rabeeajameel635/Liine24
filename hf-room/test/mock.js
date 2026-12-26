@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { createHash, randomUUID } from 'node:crypto';
 
 export async function mockHiggsfield({ port = 0, table = false } = {}) {
-  const st = { clients: new Map(), codes: new Map(), access: new Set(), refresh: new Map(), renewed: 0, calls: [], sent: [], cost: 12.5, fail: null, items: demo(), table };
+  const st = { clients: new Map(), codes: new Map(), access: new Set(), refresh: new Map(), renewed: 0, calls: [], sent: [], cost: 12.5, fail: null, making: 6, renders: new Map(), items: demo(), table };
   const issue = c => { const a = `at_${randomUUID()}`, r = `rt_${randomUUID()}`; st.access.add(a); st.refresh.set(r, c); return { access_token: a, refresh_token: r, token_type: 'Bearer', expires_in: 3600 }; };
   const srv = createServer(async (req, res) => {
     const base = `http://localhost:${srv.address().port}`, u = new URL(req.url, base);
@@ -43,6 +43,10 @@ export async function mockHiggsfield({ port = 0, table = false } = {}) {
         if (name === 'audio-retrieve') return ok({ content: [{ type: 'text', text: JSON.stringify({ id: a.id, title: 'Silver Line', status: 'complete', song_url: `https://suno.com/song/${a.id}` }) }] });
         if (name === 'get_presets') return ok({ content: [{ type: 'text', text: `source: viral\nitems[2]{source,id,name,description,kind,thumbnail_url,preview_url,preview_type,preview_width,preview_height}:\n  viral,p1,Floating fall,"Falls backward, belongings float.",chain,"https://cdn.higgsfield.ai/a.webp","https://cdn.higgsfield.ai/a.mp4",video,600,1066\n  viral,p2,Vanish,Gone.,chain,null,"https://evil.example/b.mp4",video,600,800\nnext_cursor: 24\ntotal: 87` }] });
         if (name === 'job_display') { const i = st.items.find(x => x.id === a.id); return ok({ content: [{ type: 'text', text: 'job_display shows only one.' }, { type: 'text', text: `Generated 1 result — 1 completed, 0 pending\n- ${a.id} ✓ ${i.url}  file name: "hf_1.png"  "قريبة من الوجه، "soft" light\n\nوابتسامة هادية"` }] }); }
+        if (name === 'show_medias') return ok({ content: [{ type: 'text', text: 'items[2]{id,type,url,created_at,filename}:\n  00000000-0000-4000-8000-0000000000a1,audio,"https://d2ol7oe51mr4n9.cloudfront.net/u/00000000-0000-4000-8000-0000000000a1.mp3",1798179154.8,Ana_El_Donia_30sec.mp3\n  00000000-0000-4000-8000-0000000000a2,audio,"https://d2ol7oe51mr4n9.cloudfront.net/u/00000000-0000-4000-8000-0000000000a2.mp3",1795151643.1,null\nmedia_type: audio' }] });
+        if (name === 'editing_room_render_timeline') { st.sent.push(a); const id = randomUUID(); st.renders.set(id, 0); return ok({ content: [{ type: 'text', text: JSON.stringify({ job_id: id, total_duration_ms: 1 }) }] }); }
+        if (name === 'editing_room_get_results') { const id = a.ids[0], r = st.renders.get(id), g = st.items.find(x => x.id === id); if (r !== undefined) st.renders.set(id, r + 1); const done = r !== undefined ? r > 0 : g && Date.now() / 1000 - g.createdAt > st.making, url = r !== undefined ? `https://cdn.higgsfield.ai/cinematic/render/job/${id}/render.mp4` : `https://d8j0ntlcm91z4.cloudfront.net/u/${id}.mp4`; if (g && done && !g.url) { g.url = url; g.status = 'completed'; }
+          return ok({ content: [{ type: 'text', text: JSON.stringify({ items: [{ id, status: done ? 'completed' : 'in_progress', results: done ? { raw: { type: 'video', url } } : null }], missing: [] }) }] }); }
         if (name === 'balance') return ok({ content: [{ type: 'text', text: JSON.stringify({ credits: 3842.52, subscription_plan_type: 'ultra' }) }] });
         let l = st.items.filter(i => (!a.type || i.type === a.type) && (!a.cursor || i.createdAt < Number(a.cursor)));
         const more = l.length > a.size; l = l.slice(0, a.size); const next = more ? l.at(-1).createdAt : null;

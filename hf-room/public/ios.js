@@ -42,7 +42,7 @@ for (const d of document.querySelectorAll('dialog')) {
   // The finger holds the sheet: it follows down, resists up, and lets go by speed or distance.
   let s = null;
   d.addEventListener('touchstart', e => {
-    if (e.touches.length > 1 || going || e.target.closest('input[type=range],select')) { s = null; return; }
+    if (e.touches.length > 1 || going || d.hasAttribute('data-still') || e.target.closest('input[type=range],select')) { s = null; return; }
     let n = e.target, held = false; for (; n && n !== d; n = n.parentElement) if (n.scrollTop > 0 || n.classList.contains('reelrow')) held = true;
     const t = e.touches[0]; s = held || d.scrollTop > 0 ? null : { x: t.clientX, y: t.clientY, on: false, last: t.clientY, at: e.timeStamp, v: 0 };
   }, { passive: true });

@@ -7,7 +7,7 @@ export async function serve(port = 0) {
   const srv = createServer(async (req, res) => {
     const u = new URL(req.url, `http://localhost:${srv.address().port}`);
     for (const h of headers[0].headers) res.setHeader(h.key, h.value);
-    const api = u.pathname.match(/^\/(?:higgs\/api\/(login|callback|feed|logout|upload|make|shows|folders|job)|lines\/api\/(lines|crew|how|sound|sunoin|sunoback))$/);
+    const api = u.pathname.match(/^\/(?:higgs\/api\/(login|callback|feed|logout|upload|make|shows|folders|job|films)|lines\/api\/(lines|crew|how|sound|sunoin|sunoback))$/);
     if (api) {
       const fn = (await import(`../api/${api[1] || api[2]}.js`))[req.method];
       if (!fn) { res.statusCode = 405; return res.end(); }
@@ -16,6 +16,7 @@ export async function serve(port = 0) {
       return res.end(Buffer.from(await r.arrayBuffer()));
     }
     const [, room, rest] = u.pathname.match(/^\/(higgs|lines)\/?(.*)$/) || [], file = rest || 'index.html';
+    if (file === 'song.js') { const { build } = await import('esbuild'), { songs } = await import('../src/bundle.js'); res.setHeader('content-type', mime.js); return res.end((await build({ ...songs(), write: false })).outputFiles[0].contents); }
     try { const b = await readFile(new URL(`${room === 'lines' ? 'lines' : 'public'}/${file}`, root)); res.setHeader('content-type', mime[file.split('.').pop()] || 'text/plain'); res.end(b); } catch { res.statusCode = 404; res.end(); }
   });
   await new Promise(r => srv.listen(port, r));

@@ -1,6 +1,7 @@
 import { MODELS, TOOLS, LOOK } from './catalog.js';
 import { calm, cover, film, roll } from './films.js';
 import { frame, zoom } from './ios.js';
+import { filmRoom } from './film.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
@@ -103,8 +104,8 @@ async function load(older = false) {
     if (older || first) next = d.next;
     if (d.credits != null) $('credits').textContent = Math.floor(d.credits).toLocaleString('en-US');
     ok = Date.now(); failing = false;
-    $('gate').hidden = true; reel?.stop(); $('room').hidden = false; if (first && !folders.length) folderCall(); if (showNext === '0') shows();
-    const ask4 = location.hash.slice(1); if (Object.hasOwn(TOOLS, ask4)) { history.replaceState(null, '', location.pathname); studio(ask4); }
+    $('gate').hidden = true; reel?.stop(); $('room').hidden = false; if (first && !folders.length) folderCall(); if (!cut.on) { cut.on = true; cut.load(); } if (showNext === '0') shows();
+    const ask4 = location.hash.slice(1); if (ask4 === 'film') { history.replaceState(null, '', location.pathname); cut.start(); } else if (Object.hasOwn(TOOLS, ask4)) { history.replaceState(null, '', location.pathname); studio(ask4); }
     draw();
     store.set('hf-seen', Math.max(Number(store.get('hf-seen')) || 0, ...d.items.map(i => i.at || 0)));
   } catch { if (mine !== round) return; failing = true; if (!ok) { gate('ما قدرت أوصل لهيغسفيلد هلقيت. جرّب كمان شوي.'); return; } }
@@ -165,9 +166,9 @@ function fill(it, from) {
   const tile = (d, label, fn, first) => { const b = el('button', `tile${first ? ' first' : ''}`, label); b.type = 'button'; b.prepend(icon(d)); b.onclick = fn; return b; };
   const go = (t, slot) => () => { $('view').close(); studio(t, { [slot]: [it] }); };
   $('vacts').replaceChildren(
-    ...(seenBig(it) ? [tile('M19 12a7 7 0 1 1-2-5M19 4v4h-4', 'إعادة توليد', () => remake(it), true)] : []),
-    ...(it.type === 'image' ? [tile('M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', 'عدّلها', go('image', 'refs')), tile(ICON.video, 'حرّكها', go('video', 'frames'))] : it.type === 'video' ? [tile(ICON.camera, 'غيّر الكاميرا', go('camera', 'clip')), tile(ICON.extend, 'كمّلها', go('extend', 'clip'))] : []),
-    ...(it.type !== '3d' ? [tile('M3 7h6l2 2h10v10H3z', 'المجلد', putAway)] : []),
+    ...(it.film ? [] : seenBig(it) ? [tile('M19 12a7 7 0 1 1-2-5M19 4v4h-4', 'إعادة توليد', () => remake(it), true)] : []),
+    ...(it.type === 'image' ? [tile('M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', 'عدّلها', go('image', 'refs')), tile(ICON.video, 'حرّكها', go('video', 'frames'))] : it.type === 'video' && !it.film ? [tile('M4 6h16M4 12h16M4 18h9', 'التايم لاين', () => { $('view').close(); cut.add(it); }), tile(ICON.camera, 'غيّر الكاميرا', go('camera', 'clip')), tile(ICON.extend, 'كمّلها', go('extend', 'clip'))] : []),
+    ...(it.type !== '3d' && !it.film ? [tile('M3 7h6l2 2h10v10H3z', 'المجلد', putAway)] : []),
     tile('M9 9h11v11H9zM5 15H4V4h11v1', 'انسخ الرابط', async () => { try { await navigator.clipboard.writeText(it.url); toast('الرابط انسخ'); } catch { toast('ما قدرت أنسخ. افتح الأصل وانسخ من هناك.'); } }),
     tile('M8 16L18 6M10 6h8v8', 'الأصل', () => window.open(it.url, '_blank', 'noopener')));
   K?.stop.abort(); keep(it);
@@ -274,7 +275,7 @@ function follow() {
 }
 const shape = r => { const [w, h] = r.split(':'); return w / h; };
 function studio(tool, media = {}) {
-  S.tool = tool; S.frames = media.frames || []; S.refs = media.refs || []; S.clip = media.clip || [];
+  S.into = null; S.tool = tool; S.frames = media.frames || []; S.refs = media.refs || []; S.clip = media.clip || [];
   const t = TOOLS[tool]; S.model = [media.model, saved[tool]].find(m => t.models.includes(m)) || t.models[0]; S.res = ''; again.at = null; S.sent = null; follow();
   if (media.shape) S.ratio = [...MODELS[S.model].ratios].sort((a, b) => Math.abs(Math.log(media.shape / shape(a))) - Math.abs(Math.log(media.shape / shape(b))))[0];
   $('say').textContent = ''; form(); if (!$('studio').open) { $('studio').showModal(); document.body.style.overflow = 'hidden'; } $('studio').scrollTop = 0;
@@ -350,7 +351,7 @@ $('form').onsubmit = async e => {
   const r = await ask('make', { ...body(), go: true, price: paid }).catch(() => null), d = await r?.json().catch(() => null);
   S.sending = false; S.price = null;
   if (r?.ok && d?.ok) {
-    const { tool, model, frames, refs, clip, look, ratio, res, sec, audio } = S; S.sent = d.ids || [];
+    const { tool, model, frames, refs, clip, look, ratio, res, sec, audio } = S; S.sent = d.ids || []; if (S.into) cut.sent(S.sent[0]);
     letters.unshift({ ids: S.sent, prompt: $('prompt').value, S: { tool, model, frames, refs, clip, look, ratio, res, sec, audio } }); letters.length = Math.min(letters.length, 30); store.set('hf-sent', JSON.stringify(letters));
     // The form stays as it is. The button sleeps a moment, so one press can never become two.
     pend = Date.now(); button('انبعتت'); $('say').textContent = ''; follow(); $('studio').scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); setTimeout(() => S.sent && price(), 2500); return load();
@@ -378,16 +379,20 @@ async function shrink(file) { // phone photos arrive as JPEG, at most 4096 on th
   const b = await createImageBitmap(file), k = Math.min(1, 4096 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
   return new Promise((yes, no) => c.toBlob(x => (x ? yes(x) : no(new Error('picture'))), 'image/jpeg', .94));
 }
+// From the phone straight to Higgsfield; the room only hands out the address.
+async function send(data, mime, kind, say) {
+  const r = await ask('upload', { type: mime }), u = await r.json(); if (!r.ok) throw new Error('address');
+  await new Promise((yes, no) => { const x = new XMLHttpRequest(); x.open('PUT', u.put); x.setRequestHeader('content-type', mime); x.upload.onprogress = p => say(`عم برفع ${Math.round(p.loaded / p.total * 100)}%`); x.onload = () => (x.status < 300 ? yes() : no(new Error(x.status))); x.onerror = no; x.send(data); });
+  if (!(await ask('upload', { confirm: u.id, kind })).ok) throw new Error('confirm'); return u;
+}
 $('file').onchange = async e => {
   const f = e.target.files[0], mine = P; if (!f) return; const say = t => { if (mine === P) $('filelabel').textContent = t; };
   try {
-    say('عم بجهّز…'); const video = mine.kind === 'video', data = video || (/png|webp/.test(f.type) && f.size < 2e7) ? f : await shrink(f), kind = data.type || 'video/mp4';
-    const r = await ask('upload', { type: kind }), u = await r.json(); if (!r.ok) throw new Error('address');
-    await new Promise((yes, no) => { const x = new XMLHttpRequest(); x.open('PUT', u.put); x.setRequestHeader('content-type', kind); x.upload.onprogress = p => say(`عم برفع ${Math.round(p.loaded / p.total * 100)}%`); x.onload = () => (x.status < 300 ? yes() : no(new Error(x.status))); x.onerror = no; x.send(data); });
-    if (!(await ask('upload', { confirm: u.id, kind: mine.kind })).ok) throw new Error('confirm');
+    say('عم بجهّز…'); const data = mine.kind === 'video' || (/png|webp/.test(f.type) && f.size < 2e7) ? f : await shrink(f), u = await send(data, data.type || 'video/mp4', mine.kind, say);
     if (mine === P && $('pick').open) take({ id: u.id, type: mine.kind, url: u.url });
   } catch { say('ما ارتفع. جرّب كمان مرة'); } finally { e.target.value = ''; }
 };
+const cut = filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio, again, open, send });
 
 const why = { login: 'الدخول ما كمل. جرّب كمان مرة.', refused: 'هيغسفيلد ما وافق على الدخول. جرّب كمان مرة واضغط موافقة.', expired: 'صفحة الدخول طوّلت وانتهت. جرّب كمان مرة.' }[new URLSearchParams(location.search).get('e')];
 if (location.search) history.replaceState(null, '', '/higgs');
