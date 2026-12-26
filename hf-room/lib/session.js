@@ -23,11 +23,10 @@ export function sessionCookies(tokens, client, previousRefresh) {
   return out;
 }
 
-// One fixed address, so the sign-in always returns to the same place and never to a forged Host.
-export function origin(request) {
-  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  return process.env.APP_ORIGIN || (host ? `https://${host}` : new URL(request.url).origin);
-}
+// The room lives inside liine24.com, behind its lock. One fixed address, never taken from the request.
+export const BASE = '/higgs';
+export const origin = request => process.env.APP_ORIGIN || (process.env.VERCEL ? 'https://liine24.com' : new URL(request.url).origin);
+export const sameSite = request => request.headers.get('origin') === origin(request);
 export function respond(status, body, { cookies = [], location } = {}) {
   const headers = new Headers({ 'cache-control': 'no-store' });
   if (location) headers.set('location', location);

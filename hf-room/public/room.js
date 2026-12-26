@@ -1,10 +1,10 @@
-'use strict';
+import { MODELS, TOOLS, LOOK } from './catalog.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 
 const items = new Map(), cards = new Map();
-let type = '', next = null, busy = false, timer = 0, round = 0, ok = 0, failing = false;
+let pend = 0, type = '', next = null, busy = false, timer = 0, round = 0, ok = 0, failing = false;
 // Everything newer than the last visit gets a "new" mark. The first visit marks nothing.
 const seen = Number(store.get('hf-seen')) || Infinity;
 
@@ -12,13 +12,13 @@ const day = at => { if (!at) return 'بدون تاريخ'; const d = new Date(at
   return gap === 0 ? 'اليوم' : gap === 1 ? 'مبارح' : d.toLocaleDateString('ar-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }); };
 const clock = at => (at ? new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
 const pretty = m => (m || 'هيغسفيلد').replace(/_(\d+)_(\d+)/g, ' $1.$2').replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase());
-const small = (url, w) => (/^https:\/\/(d8j0ntlcm91z4|d2ol7oe51mr4n9)\.cloudfront\.net\//.test(url) ? `/_vercel/image?url=${encodeURIComponent(url)}&w=${w}&q=75` : url);
+const small = (url, w) => (/^https:\/\/(d8j0ntlcm91z4|d2ol7oe51mr4n9)\.cloudfront\.net\//.test(url) ? `https://liine24-hf-room.vercel.app/_vercel/image?url=${encodeURIComponent(url)}&w=${w}&q=75` : url);
 function toast(t) { const n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => n.classList.remove('on'), 2200); }
 
 // Videos load their first frame only when their card comes near the screen.
 const near = new IntersectionObserver(list => { for (const e of list) if (e.isIntersecting) { e.target.src = e.target.dataset.src; near.unobserve(e.target); } }, { rootMargin: '300px' });
 
-function card(it) {
+function card(it, tap = open) {
   const b = el('button', `card ${it.state}`), pic = el('span', 'pic'), name = el('span', 'name');
   b.type = 'button';
   if (it.state === 'working') { pic.append(el('span', '', 'عم يشتغل…')); b.disabled = true; }
@@ -37,7 +37,7 @@ function card(it) {
   name.append(model, el('time', '', clock(it.at)));
   b.append(pic, name);
   b.setAttribute('aria-label', `${{ video: 'فيديو', image: 'صورة', audio: 'صوت' }[it.type] || 'ملف'} ${pretty(it.model)} ${clock(it.at)}`);
-  b.onclick = () => open(it);
+  b.onclick = () => tap(it);
   return b;
 }
 function draw() {
@@ -61,6 +61,7 @@ function draw() {
   for (const [id, c] of cards) if (!kept.has(id)) { c.node.remove(); cards.delete(id); }
   for (const s of [...box.children]) if (!s.lastChild.children.length) s.remove();
   $('empty').hidden = items.size > 0;
+  covers();
 }
 function gate(message) {
   clearTimeout(timer); round++; busy = false; items.clear(); cards.clear(); $('days').replaceChildren();
@@ -68,11 +69,10 @@ function gate(message) {
   $('err').hidden = !message; $('err').textContent = message || '';
 }
 function status() {
-  const l = $('live'); l.hidden = !ok; l.classList.toggle('off', failing);
-  l.lastChild.textContent = failing ? `آخر تحديث ${clock(ok)}` : `محدّث ${clock(ok)}`;
+  $('live').hidden = !ok || !$('credits').textContent; $('live').classList.toggle('off', failing);
   $('warn').hidden = !failing; $('warn').textContent = failing ? 'هيغسفيلد ما ردّ. بجرّب كمان مرة لحالي.' : '';
 }
-const ask = url => (navigator.locks ? navigator.locks.request('hf-feed', () => fetch(url)) : fetch(url)); // one tab at a time renews the sign-in
+const ask = (url, body) => { const go = () => fetch(`/higgs/api/${url}`, body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return navigator.locks ? navigator.locks.request('hf-feed', go) : go(); }; // one tab at a time renews the sign-in
 
 async function load(older = false) {
   if (busy) return; busy = true; clearTimeout(timer);
@@ -80,7 +80,7 @@ async function load(older = false) {
   if (type) q.set('type', type);
   if (older) q.set('cursor', next);
   try {
-    const r = await ask(`/api/feed?${q}`);
+    const r = await ask(`feed?${q}`);
     if (mine !== round) return;
     if (r.status === 401) return gate(ok ? 'انتهى الدخول. اوصل من جديد.' : '');
     if (!r.ok) throw new Error(r.status);
@@ -89,7 +89,7 @@ async function load(older = false) {
     const first = !items.size;
     for (const it of d.items) items.set(it.id, it);
     if (older || first) next = d.next;
-    if (d.credits != null) $('credits').textContent = `الرصيد ${d.credits.toLocaleString('en-US')}`;
+    if (d.credits != null) $('credits').textContent = Math.floor(d.credits).toLocaleString('en-US');
     ok = Date.now(); failing = false;
     $('gate').hidden = true; $('room').hidden = false;
     draw();
@@ -100,7 +100,7 @@ async function load(older = false) {
   tail.disconnect(); if (next && !failing) tail.observe($('more')); // asks again when the end is still on screen
 }
 // Quick while something is being made, calm otherwise, silent when the page is hidden.
-function plan() { clearTimeout(timer); if (document.hidden || !ok) return; const working = [...items.values()].some(i => i.state === 'working' && Date.now() - i.at < 36e5); timer = setTimeout(load, failing ? 30000 : working ? 8000 : 25000); }
+function plan() { clearTimeout(timer); if (document.hidden || !ok) return; const working = Date.now() - pend < 9e4 || [...items.values()].some(i => i.state === 'working' && Date.now() - i.at < 36e5); timer = setTimeout(load, failing ? 30000 : working ? 8000 : 25000); }
 
 let current = null;
 function open(it) {
@@ -111,10 +111,10 @@ function open(it) {
   s.replaceChildren(m);
   $('vmodel').textContent = pretty(it.model); $('vtime').textContent = `${day(it.at)} ${clock(it.at)}`;
   $('vprompt').hidden = !it.prompt; $('vprompt').textContent = it.prompt; $('vopen').href = it.url;
+  $('vacts').replaceChildren(...(it.type === 'image' ? [['video', 'frames', 'حرّكها فيديو'], ['image', 'refs', 'مرجع لصورة']] : it.type === 'video' ? [['camera', 'clip', 'غيّر الكاميرا'], ['extend', 'clip', 'كمّلها']] : []).map(([t, slot, label]) => { const b = el('button', 'btn', label); b.onclick = () => { $('view').close(); studio(t, { [slot]: [it] }); }; return b; }));
   $('view').showModal(); $('view').scrollTop = 0; document.body.style.overflow = 'hidden';
 }
-$('view').addEventListener('close', () => { $('stage').replaceChildren(); document.body.style.overflow = ''; });
-$('close').onclick = () => $('view').close();
+for (const d of document.querySelectorAll('dialog')) { d.addEventListener('close', () => { if (d.id === 'view') $('stage').replaceChildren(); document.body.style.overflow = document.querySelector('dialog[open]') ? 'hidden' : ''; }); d.querySelector('[data-close]').onclick = () => d.close(); }
 $('vcopy').onclick = async () => { try { await navigator.clipboard.writeText(current.url); toast('الرابط انسخ'); } catch { toast('ما قدرت أنسخ. افتح الأصل وانسخ من هناك.'); } };
 document.querySelector('.seg').onclick = e => {
   const b = e.target.closest('button'); if (!b || b.dataset.type === type) return;
@@ -122,11 +122,128 @@ document.querySelector('.seg').onclick = e => {
   type = b.dataset.type; round++; busy = false; next = null; items.clear(); cards.clear(); $('days').replaceChildren(); $('empty').hidden = true; load();
 };
 $('connect').onclick = e => { e.currentTarget.classList.add('busy'); e.currentTarget.textContent = 'عم بفتح هيغسفيلد…'; };
-$('out').onclick = async () => { const r = await fetch('/api/logout', { method: 'POST' }).catch(() => null); if (r?.ok) { ok = 0; gate(); } else toast('ما انفصل. جرّب كمان مرة.'); };
+$('out').onclick = async () => { const r = await fetch('/higgs/api/logout', { method: 'POST' }).catch(() => null); if (r?.ok) { ok = 0; gate(); } else toast('ما انفصل. جرّب كمان مرة.'); };
 document.addEventListener('visibilitychange', () => (document.hidden ? clearTimeout(timer) : ok && load()));
 window.addEventListener('pageshow', e => { if (e.persisted) { $('connect').classList.remove('busy'); $('connect').textContent = 'اوصل هيغسفيلد'; } });
 const tail = new IntersectionObserver(l => { if (l[0].isIntersecting && next && !busy) load(true); }, { rootMargin: '700px' });
 
+/* covers: the tools wear the owner's own latest work */
+let worn = '';
+function thumb(it) {
+  if (it.type === 'image') { const i = new Image(); i.alt = ''; i.src = it.thumb || small(it.url, 640); i.onerror = () => { i.onerror = () => i.remove(); i.src = it.url; }; return i; }
+  const v = el('video'); v.muted = v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; if (it.thumb) v.poster = it.thumb; v.src = `${it.url}#t=0.1`; return v;
+}
+const ICON = { video: 'M4 6h11v12H4zM15 10l5-3v10l-5-3', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4', camera: 'M4 9h16v10H4zM4 9l15-4M9 9l3-3M15 9l3-4', extend: 'M4 7h9v10H4zM16 12h5M18 9l3 3-3 3' };
+function icon(d) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', d); s.append(p); return s; }
+$('tools').append(...Object.entries(TOOLS).map(([k, t]) => { const b = el('button', 'tool'), c = el('span', 'cover'); b.type = 'button'; c.append(icon(ICON[k])); b.append(c, el('b', '', t.name), el('small', '', t.line)); b.onclick = () => studio(k); return b; }));
+function covers() {
+  if (type) return;
+  const done = [...items.values()].filter(i => i.state === 'done' && i.url).sort((a, b) => b.at - a.at), im = done.filter(i => i.type === 'image'), vi = done.filter(i => i.type === 'video');
+  const key = done.slice(0, 8).map(i => i.id).join(); if (key === worn) return; worn = key;
+  const top = done.find(i => i.type !== 'audio' && i.type !== '3d'); $('hero').hidden = !top;
+  if (top) { $('heropic').replaceChildren(thumb(top)); $('heroname').textContent = pretty(top.model); $('hero').onclick = () => open(top); }
+  [vi.find(v => v !== top) || im[1], im.find(v => v !== top), vi[2] || im[2], vi[3] || im[3]].forEach((it, n) => { const c = $('tools').children[n].firstChild; c.querySelector('img,video')?.remove(); if (it) c.prepend(thumb(it)); });
+}
+
+/* the studio */
+const S = { tool: 'video', model: '', frames: [], refs: [], clip: [], look: {}, ratio: '16:9', res: '', sec: 5, audio: false, price: null, sending: false };
+const saved = (() => { try { return JSON.parse(store.get('hf-studio')) || {}; } catch { return {}; } })();
+for (const k of ['ratio', 'look', 'audio']) if (saved[k] != null) S[k] = saved[k];
+let quoting = 0, stamp = 0;
+function studio(tool, media = {}) {
+  S.tool = tool; S.frames = media.frames || []; S.refs = media.refs || []; S.clip = media.clip || [];
+  const t = TOOLS[tool]; S.model = t.models.includes(saved[tool]) ? saved[tool] : t.models[0]; S.res = '';
+  $('say').textContent = ''; form(); if (!$('studio').open) { $('studio').showModal(); document.body.style.overflow = 'hidden'; } $('studio').scrollTop = 0;
+}
+const options = (sel, list, value) => { sel.replaceChildren(...list.map(([v, n]) => { const o = el('option', '', n); o.value = v; return o; })); sel.value = value; };
+function field(id, label, list, value, set, on) {
+  const l = el('label', `field${set ? ' set' : ''}`), s = el('select'), shown = el('span', '', (list.find(o => String(o[0]) === String(value)) || list[0])[1]); if (/^[\d:.kp]+$/.test(shown.textContent)) shown.dir = 'ltr';
+  s.id = `f-${id}`; s.setAttribute('aria-label', label); options(s, list, value); s.onchange = () => { on(s.value); form(); $(`f-${id}`)?.focus(); }; l.append(shown, icon('M6 9l6 6 6-6'), s); return l;
+}
+function form() {
+  const t = TOOLS[S.tool], m = MODELS[S.model];
+  if (!m.res.includes(S.res)) S.res = m.res.at(-1);
+  if (!m.ratios.includes(S.ratio)) S.ratio = '16:9';
+  if (m.sec) S.sec = Math.min(m.sec[1], Math.max(m.sec[0], S.sec));
+  $('sname').textContent = t.name; options($('tool'), Object.entries(TOOLS).map(([k, v]) => [k, v.name]), S.tool);
+  $('mname').textContent = m.name; options($('model'), t.models.map(k => [k, MODELS[k].name]), S.model);
+  $('prompt').placeholder = t.ask; $('audiorow').hidden = !m.audio; $('audio').checked = S.audio; $('audionote').textContent = S.audio ? 'الموديل بيعمل صوت من عنده' : 'مطفي، لأن الأغنية بتنحط بالمونتاج';
+  const slot = (key, max, name, note) => {
+    const d = el('div', 'slot');
+    S[key].forEach((it, i) => { const b = el('button', 'has'); b.type = 'button'; b.append(thumb(it)); b.setAttribute('aria-label', `شيل ${name} ${i + 1}`); b.onclick = () => { S[key].splice(i, 1); form(); }; d.append(b); });
+    if (S[key].length < max) { const b = el('button'); b.type = 'button'; b.append(icon('M12 5v14M5 12h14')); b.setAttribute('aria-label', name); b.onclick = () => picker(key, max, name); const p = el('p', '', name); p.append(el('small', '', note)); d.append(b); if (S[key].length < 3) d.append(p); }
+    return d;
+  };
+  const other = k => S[k].length > 0;
+  $('slots').replaceChildren(...(t.clip ? [slot('clip', 1, 'الفيديو', 'من شغلك أو من جوالك')] : [
+    ...(t.frames && !other('refs') ? [slot('frames', t.frames, S.frames.length ? 'آخر كادر' : 'أول كادر', S.frames.length ? 'اختياري' : 'اللقطة بتبدأ منه')] : []),
+    ...(!other('frames') ? [slot('refs', m.refs, 'مراجع', `الوجه، اللبس، المكان. لحد ${m.refs}`)] : [])]));
+  $('fields').replaceChildren(
+    ...Object.entries(LOOK).filter(([k]) => m.kind === 'video' || k !== 'move').map(([k, l]) => field(k, l.name, [['', l.any], ...l.of], S.look[k] || '', !!S.look[k], v => { S.look = { ...S.look, [k]: v }; })),
+    ...(t.clip ? [] : [field('ratio', 'المقاس', m.ratios.map(r => [r, r]), S.ratio, false, v => { S.ratio = v; })]),
+    ...(m.sec && S.tool !== 'camera' ? [field('sec', 'المدة', Array.from({ length: m.sec[1] - m.sec[0] + 1 }, (_, i) => [m.sec[0] + i, `${m.sec[0] + i} ثانية`]), S.sec, false, v => { S.sec = Number(v); })] : []),
+    ...(m.res.length > 1 ? [field('res', 'الدقة', m.res.map(r => [r, r]), S.res, false, v => { S.res = v; })] : []));
+  store.set('hf-studio', JSON.stringify(Object.assign(saved, { [S.tool]: S.model, ratio: S.ratio, look: S.look, audio: S.audio })));
+  price();
+}
+const body = () => ({ tool: S.tool, model: S.model, prompt: $('prompt').value, look: S.look, frames: S.frames.map(i => i.id), refs: S.refs.map(i => i.id), clip: S.clip.map(i => i.id), ratio: S.ratio, res: S.res, sec: S.sec, audio: S.audio });
+function missing() { const t = TOOLS[S.tool]; if (t.clip && !S.clip.length) return 'حط الفيديو'; if (!$('prompt').value.trim() && !(t.clip && Object.values(S.look).some(Boolean))) return t.clip ? 'اختار كاميرا أو اكتب' : 'اكتب الوصف'; return ''; }
+function button(label, note = '', on = false) { $('golabel').textContent = label; $('price').textContent = note; $('go').disabled = !on; }
+// The price follows every change. The button wakes only when the price on it is the price of what is on the screen.
+function price() {
+  clearTimeout(quoting); const mine = ++stamp; S.price = null; if (S.sending) return;
+  const m = missing(); if (m) return button(m);
+  button('عم بحسب…');
+  quoting = setTimeout(async () => {
+    const r = await ask('make', body()).catch(() => null), d = await r?.json().catch(() => null); if (mine !== stamp) return;
+    if (r?.status === 401) { $('studio').close(); ok = 0; return gate('انتهى الدخول. اوصل من جديد.'); }
+    if (!r?.ok || !d) { button('ما زبط السعر'); $('say').textContent = d?.said ? `هيغسفيلد رفض: ${d.said}` : 'هيغسفيلد ما ردّ. غيّر إشي أو جرّب كمان شوي.'; return; }
+    S.price = d.price; $('say').textContent = d.changed?.length ? `هيغسفيلد رح يعدّل: ${d.changed.join('، ')}` : ''; button('دوس', `${d.price} كريدت`, true);
+  }, 700);
+}
+$('prompt').oninput = price; $('audio').onchange = e => { S.audio = e.target.checked; form(); };
+$('model').onchange = e => { S.model = e.target.value; S.res = ''; form(); };
+$('tool').onchange = e => { const to = e.target.value, a = TOOLS[to]; studio(to, a.clip ? { clip: S.clip } : { refs: S.refs, frames: a.frames ? S.frames : [] }); };
+$('form').onsubmit = async e => {
+  e.preventDefault(); if (S.price == null || S.sending) return;
+  S.sending = true; const paid = S.price; button('عم ببعت…');
+  const r = await ask('make', { ...body(), go: true, price: paid }).catch(() => null), d = await r?.json().catch(() => null);
+  S.sending = false; S.price = null;
+  if (r?.ok && d?.ok) { $('studio').close(); $('prompt').value = ''; toast('انبعتت. بتنزل هون لحالها.'); pend = Date.now(); scrollTo({ top: $('work').getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' }); return load(); }
+  if (r?.status === 409) { S.price = d.price; $('say').textContent = 'السعر تغيّر، وما انبعت إشي. شوف السعر الجديد.'; return button('دوس', `${d.price} كريدت`, true); }
+  if (r?.status === 422 || r?.status === 400) { $('say').textContent = `هيغسفيلد رفض، وما انبعت إشي. ${d?.said || ''}`; return button('عدّل وجرّب'); }
+  if (r?.status === 401) { $('studio').close(); ok = 0; return gate('انتهى الدخول، وما انبعت إشي. اوصل من جديد.'); }
+  // No clear answer: it may be running already, so nothing is sent again by itself.
+  $('say').textContent = 'ما وصلني رد أكيد. سكّر وشوف «شغلك» قبل ما تدوس كمان مرة، ممكن تكون اشتغلت.'; button('شوف شغلك أول');
+};
+
+/* choosing a picture or a clip */
+let P = null;
+function picker(key, max, name) {
+  P = { key, max, kind: key === 'clip' ? 'video' : 'image', cursor: null }; $('pname').textContent = name; $('picks').replaceChildren(); $('file').accept = P.kind === 'video' ? 'video/mp4,video/quicktime' : 'image/*'; $('file').value = ''; $('filelabel').textContent = 'من جوالك'; $('pick').showModal(); morePicks();
+}
+const take = it => { if (S[P.key].length < P.max) S[P.key].push(it); $('pick').close(); form(); };
+async function morePicks() {
+  const mine = P; $('pmore').hidden = true; const q = new URLSearchParams({ type: mine.kind }); if (mine.cursor) q.set('cursor', mine.cursor);
+  const r = await ask(`feed?${q}`).catch(() => null); if (mine !== P) return; if (!r?.ok) return toast('ما قدرت أجيب شغلك. جرّب من جوالك.');
+  const d = await r.json(); if (mine !== P) return; mine.cursor = d.next; $('picks').append(...d.items.filter(i => i.state === 'done' && i.url).map(i => card(i, take))); $('pmore').hidden = !d.next;
+}
+$('pmore').onclick = morePicks;
+async function shrink(file) { // phone photos arrive as JPEG, at most 4096 on the long side
+  const b = await createImageBitmap(file), k = Math.min(1, 4096 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+  return new Promise((yes, no) => c.toBlob(x => (x ? yes(x) : no(new Error('picture'))), 'image/jpeg', .94));
+}
+$('file').onchange = async e => {
+  const f = e.target.files[0], mine = P; if (!f) return; const say = t => { if (mine === P) $('filelabel').textContent = t; };
+  try {
+    say('عم بجهّز…'); const video = mine.kind === 'video', data = video || (/png|webp/.test(f.type) && f.size < 2e7) ? f : await shrink(f), kind = data.type || 'video/mp4';
+    const r = await ask('upload', { type: kind }), u = await r.json(); if (!r.ok) throw new Error('address');
+    await new Promise((yes, no) => { const x = new XMLHttpRequest(); x.open('PUT', u.put); x.setRequestHeader('content-type', kind); x.upload.onprogress = p => say(`عم برفع ${Math.round(p.loaded / p.total * 100)}%`); x.onload = () => (x.status < 300 ? yes() : no(new Error(x.status))); x.onerror = no; x.send(data); });
+    if (!(await ask('upload', { confirm: u.id, kind: mine.kind })).ok) throw new Error('confirm');
+    if (mine === P && $('pick').open) take({ id: u.id, type: mine.kind, url: u.url });
+  } catch { say('ما ارتفع. جرّب كمان مرة'); } finally { e.target.value = ''; }
+};
+
 const why = { login: 'الدخول ما كمل. جرّب كمان مرة.', refused: 'هيغسفيلد ما وافق على الدخول. جرّب كمان مرة واضغط موافقة.', expired: 'صفحة الدخول طوّلت وانتهت. جرّب كمان مرة.' }[new URLSearchParams(location.search).get('e')];
-if (location.search) history.replaceState(null, '', '/');
+if (location.search) history.replaceState(null, '', '/higgs');
 if (why) gate(why); else load();

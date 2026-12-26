@@ -1,6 +1,6 @@
-import { AT, RT, drop, origin, respond } from '../lib/session.js';
+import { AT, RT, drop, respond, sameSite } from '../lib/session.js';
 
 export async function POST(request) {
-  if (request.headers.get('origin') !== origin(request)) return respond(403, { error: 'origin' });
+  if (!sameSite(request)) return respond(403, { error: 'origin' });
   return respond(200, { ok: true }, { cookies: [drop(AT), drop(RT)] });
 }

@@ -7,15 +7,15 @@ export async function serve(port = 0) {
   const srv = createServer(async (req, res) => {
     const u = new URL(req.url, `http://localhost:${srv.address().port}`);
     for (const h of headers[0].headers) res.setHeader(h.key, h.value);
-    const api = u.pathname.match(/^\/api\/(login|callback|feed|logout)$/);
+    const api = u.pathname.match(/^\/higgs\/api\/(login|callback|feed|logout|upload|make)$/);
     if (api) {
       const fn = (await import(`../api/${api[1]}.js`))[req.method];
       if (!fn) { res.statusCode = 405; return res.end(); }
-      const r = await fn(new Request(u, { method: req.method, headers: req.headers }));
+      const r = await fn(new Request(u, { method: req.method, headers: req.headers, body: req.method === 'POST' ? await (async () => { let b = ''; for await (const c of req) b += c; return b; })() : undefined }));
       res.statusCode = r.status; r.headers.forEach((v, k) => k !== 'set-cookie' && res.setHeader(k, v)); res.setHeader('set-cookie', r.headers.getSetCookie());
       return res.end(Buffer.from(await r.arrayBuffer()));
     }
-    const file = u.pathname === '/' ? 'index.html' : u.pathname.slice(1);
+    const file = u.pathname.replace(/^\/higgs\/?/, '') || 'index.html';
     try { const b = await readFile(new URL(`public/${file}`, root)); res.setHeader('content-type', mime[file.split('.').pop()] || 'text/plain'); res.end(b); } catch { res.statusCode = 404; res.end(); }
   });
   await new Promise(r => srv.listen(port, r));

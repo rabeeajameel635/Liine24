@@ -6,51 +6,65 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="هيغسفيلد">
-<meta name="theme-color" content="#ffffff">
-<title>هيغسفيلد · LIINE24</title>
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="stylesheet" href="/room.css">
-<script src="/room.js" defer></script>
+<meta name="apple-mobile-web-app-title" content="LIINE24">
+<meta name="theme-color" content="#faf9f6">
+<title>هيقس · LIINE24</title>
+<link rel="icon" href="/higgs/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/higgs/room.css">
+<script src="/higgs/room.js" type="module"></script>
 </head>
 <body>
 <header class="top">
-  <h1>هيغسفيلد</h1>
-  <p class="live" id="live" role="status" hidden><i></i><span></span></p>
+  <a class="round" href="/" aria-label="ارجع للّوحة"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+  <h1>هيقس</h1>
+  <p class="live" id="live" role="status" hidden><i></i><span id="credits"></span></p>
 </header>
 <main>
   <section class="gate" id="gate" hidden>
     <div class="frames" aria-hidden="true"><i></i><i></i><i></i></div>
-    <h2>شغلك كله، هون لحاله</h2>
-    <p>سجّل دخول هيغسفيلد مرة وحدة. كل صورة وفيديو بتعملهم بيظهروا هون بدون تنزيل ولا رفع.</p>
+    <h2>هيغسفيلد جوا موقعك</h2>
+    <p>سجّل دخول مرة وحدة. بتولّد من هون، والنتيجة بتنزل هون.</p>
     <p class="err" id="err" role="alert" hidden></p>
-    <a class="btn" id="connect" href="/api/login">اوصل هيغسفيلد</a>
-    <small>هاي الغرفة بتقرأ بس. ما فيها ولا زر بيولّد أو بيصرف.</small>
+    <a class="btn" id="connect" href="/higgs/api/login">اوصل هيغسفيلد</a>
+    <small>ولا إشي بيتولّد قبل ما تدوس إنت.</small>
   </section>
   <div id="room" hidden>
-    <nav class="seg" aria-label="نوع الملفات">
-      <button data-type="" aria-pressed="true">الكل</button>
-      <button data-type="video" aria-pressed="false">فيديو</button>
-      <button data-type="image" aria-pressed="false">صور</button>
-      <button data-type="audio" aria-pressed="false">صوت</button>
-    </nav>
+    <button class="hero" id="hero" hidden><span id="heropic"></span><span class="veil"><small>آخر شغلك</small><b id="heroname" dir="ltr"></b></span></button>
+    <h2>اعمل جديد</h2>
+    <div class="tools" id="tools"></div>
+    <div class="row"><h2 id="work">شغلك</h2>
+      <nav class="seg" aria-label="نوع الملفات"><button data-type="" aria-pressed="true">الكل</button><button data-type="video" aria-pressed="false">فيديو</button><button data-type="image" aria-pressed="false">صور</button><button data-type="audio" aria-pressed="false">صوت</button></nav></div>
     <p class="warn" id="warn" role="alert" hidden></p>
     <div id="days"></div>
     <p class="empty" id="empty" hidden>ما في إشي من هالنوع لسه.</p>
     <div id="more" aria-hidden="true"></div>
-    <footer><span id="credits"></span><button id="out">افصل هيغسفيلد</button></footer>
+    <footer><button id="out">افصل هيغسفيلد</button></footer>
   </div>
 </main>
-<dialog id="view" aria-label="عرض الملف">
-  <button class="x" id="close" aria-label="سكّر">✕</button>
-  <div class="stage" id="stage"></div>
-  <div class="info">
-    <h3 id="vmodel" dir="auto"></h3><p id="vtime"></p>
-    <p class="prompt" id="vprompt" dir="auto" hidden></p>
-    <div class="acts"><a class="btn" id="vopen" target="_blank" rel="noopener">افتح الأصل</a><button class="btn soft" id="vcopy">انسخ الرابط</button></div>
+
+<dialog id="studio" class="page" aria-labelledby="sname"><form id="form">
+  <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <label class="pill"><span id="sname"></span><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg><select id="tool" aria-label="الأداة"></select></label></div>
+  <div class="body">
+    <div class="panel"><div id="slots"></div><label class="hide" for="prompt">الوصف</label><textarea id="prompt" rows="5" maxlength="4000" dir="auto"></textarea></div>
+    <div class="fields" id="fields"></div>
+    <label class="field wide" id="audiorow"><span><b>صوت مع الفيديو</b><small id="audionote"></small></span><input type="checkbox" role="switch" id="audio"></label>
+    <label class="field wide model"><span><small>الموديل</small><b id="mname" dir="ltr"></b></span><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg><select id="model" aria-label="الموديل"></select></label>
+    <p class="say" id="say" role="alert"></p>
   </div>
+  <div class="foot"><button class="btn go" id="go" disabled><span id="golabel"></span><small id="price"></small></button></div>
+</form></dialog>
+
+<dialog id="pick" class="page" aria-labelledby="pname">
+  <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="pname"></h2></div>
+  <div class="body"><label class="btn soft file"><span id="filelabel">من جوالك</span><input type="file" id="file"></label><div class="grid" id="picks"></div><button type="button" class="btn soft" id="pmore">كمان</button></div>
+</dialog>
+
+<dialog id="view" class="page" aria-label="عرض الملف">
+  <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="stage" id="stage"></div>
+  <div class="info"><h3 id="vmodel" dir="ltr"></h3><p id="vtime"></p><p class="prompt" id="vprompt" dir="auto" hidden></p>
+    <div class="acts" id="vacts"></div><div class="acts"><a class="btn soft" id="vopen" target="_blank" rel="noopener">افتح الأصل</a><button class="btn soft" id="vcopy">انسخ الرابط</button></div></div>
 </dialog>
 <p class="toast" id="toast" role="status"></p>
 </body>

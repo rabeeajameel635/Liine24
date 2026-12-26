@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { createHash, randomUUID } from 'node:crypto';
 
 export async function mockHiggsfield({ port = 0, table = false } = {}) {
-  const st = { clients: new Map(), codes: new Map(), access: new Set(), refresh: new Map(), calls: [], items: demo(), table };
+  const st = { clients: new Map(), codes: new Map(), access: new Set(), refresh: new Map(), calls: [], sent: [], cost: 12.5, fail: null, items: demo(), table };
   const issue = c => { const a = `at_${randomUUID()}`, r = `rt_${randomUUID()}`; st.access.add(a); st.refresh.set(r, c); return { access_token: a, refresh_token: r, token_type: 'Bearer', expires_in: 3600 }; };
   const srv = createServer(async (req, res) => {
     const base = `http://localhost:${srv.address().port}`, u = new URL(req.url, base);
@@ -33,6 +33,11 @@ export async function mockHiggsfield({ port = 0, table = false } = {}) {
       if (m.method === 'initialize') return ok({ protocolVersion: m.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'mock', version: '1' } });
       if (m.method === 'tools/call') {
         const { name, arguments: a } = m.params; st.calls.push(name);
+        if (st.fail && name === st.fail) return ok({ isError: true, content: [{ type: 'text', text: 'Invalid request: duration is not supported.\nmore' }] });
+        if (name.startsWith('estimate_')) { st.sent.push(a.params); return ok({ content: [{ type: 'text', text: JSON.stringify({ cost: { credits: Math.ceil(st.cost), credits_exact: st.cost }, quote_ref: 'q' }) }] }); }
+        if (name.startsWith('generate_')) { st.sent.push(a.params); const id = randomUUID(); st.items.unshift({ id, type: name.slice(9), model: a.params.model, status: 'in_progress', url: null, createdAt: Date.now() / 1000, params: a.params }); return ok({ content: [{ type: 'text', text: JSON.stringify({ jobs: [{ id }] }) }] }); }
+        if (name === 'media_upload') { const id = randomUUID(); return ok({ content: [{ type: 'text', text: JSON.stringify({ uploads: [{ upload_url: `https://upload.higgsfield.ai/u/${id}?s=1`, media_id: id, url: `https://d2ol7oe51mr4n9.cloudfront.net/u/${id}.jpg` }] }) }] }); }
+        if (name === 'media_confirm') return ok({ content: [{ type: 'text', text: '{}' }] });
         if (name === 'balance') return ok({ content: [{ type: 'text', text: JSON.stringify({ credits: 3842.52, subscription_plan_type: 'ultra' }) }] });
         let l = st.items.filter(i => (!a.type || i.type === a.type) && (!a.cursor || i.createdAt < Number(a.cursor)));
         const more = l.length > a.size; l = l.slice(0, a.size); const next = more ? l.at(-1).createdAt : null;
@@ -48,6 +53,6 @@ export async function mockHiggsfield({ port = 0, table = false } = {}) {
 }
 function demo() {
   const now = Date.now() / 1000, kinds = [['video', 'muse_video_2_0', 'mp4'], ['image', 'nano_banana_3', 'png'], ['image', 'seedream_5_5', 'png'], ['video', 'magi_2', 'mp4'], ['image', 'nano_banana_3', 'png'], ['audio', 'mirelo_sfx', 'mp3']];
-  return Array.from({ length: 70 }, (_, n) => { const [type, model, ext] = kinds[n % 6], id = `id-${n}`;
+  return Array.from({ length: 70 }, (_, n) => { const [type, model, ext] = kinds[n % 6], id = `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
     return { id, type, model, status: n === 0 ? 'in_progress' : n === 4 ? 'failed' : 'completed', url: n === 0 || n === 4 ? null : `https://d8j0ntlcm91z4.cloudfront.net/u/${id}.${ext}`, createdAt: now - 60 - n * 5400, params: { prompt: 'Donia turns toward the light, slow dolly in' } }; });
 }

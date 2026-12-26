@@ -7,40 +7,76 @@ const s = await serve(); after(() => { s.close(); m.close(); });
 const jar = r => Object.fromEntries(r.headers.getSetCookie().map(c => c.split(';')[0].split(/=(.*)/s)).filter(([, v]) => v !== undefined));
 const get = (p, c = {}, o = {}) => fetch(p.startsWith('http') ? p : s.url + p, { redirect: 'manual', ...o, headers: { cookie: Object.entries(c).map(e => e.join('=')).join('; '), ...o.headers } });
 async function login() {
-  const a = await get('/api/login'), pending = jar(a); assert.equal(a.status, 302);
+  const a = await get('/higgs/api/login'), pending = jar(a); assert.equal(a.status, 302);
   const b = await get(a.headers.get('location')), back = b.headers.get('location');
   const c = await get(back, pending); return { pending, back, res: c, cookies: jar(c) };
 }
 test('sign-in, then the feed, from both answer shapes', async () => {
-  const { res, cookies } = await login(); assert.equal(res.headers.get('location'), `${s.url}/`);
+  const { res, cookies } = await login(); assert.equal(res.headers.get('location'), `${s.url}/higgs`);
   for (const c of res.headers.getSetCookie()) assert.match(c, /HttpOnly; Secure; SameSite=Lax/);
   for (const table of [false, true]) {
-    m.st.table = table; const r = await get('/api/feed', cookies), d = await r.json();
+    m.st.table = table; const r = await get('/higgs/api/feed', cookies), d = await r.json();
     assert.equal(r.status, 200); assert.equal(d.items.length, 30); assert.equal(d.credits, 3842.52); assert.equal(d.items[0].state, 'working'); assert.equal(d.items[4].state, 'failed'); assert.match(d.items[1].url, /^https:/);
-    const d2 = await (await get(`/api/feed?cursor=${d.next}`, cookies)).json(); assert.equal(d2.items[0].id, 'id-30'); assert.equal(d2.credits, null);
-    const v = await (await get('/api/feed?type=video', cookies)).json(); assert.ok(v.items.every(i => i.type === 'video'));
+    const d2 = await (await get(`/higgs/api/feed?cursor=${d.next}`, cookies)).json(); assert.equal(d2.items[0].id.slice(-2), '30'); assert.equal(d2.credits, null);
+    const v = await (await get('/higgs/api/feed?type=video', cookies)).json(); assert.ok(v.items.every(i => i.type === 'video'));
   }
   m.st.table = false; assert.deepEqual([...new Set(m.st.calls)].sort(), ['balance', 'show_generations']);
 });
 test('an expired or revoked access token renews by itself', async () => {
   const { cookies } = await login(); m.st.access.clear();
-  const r = await get('/api/feed', cookies); assert.equal(r.status, 200);
+  const r = await get('/higgs/api/feed', cookies); assert.equal(r.status, 200);
   const fresh = jar(r); assert.ok(fresh['__Host-hf_rt'] && fresh['__Host-hf_rt'] !== cookies['__Host-hf_rt']);
-  delete fresh['__Host-hf_at']; assert.equal((await get('/api/feed', fresh)).status, 200);
-  assert.equal((await get('/api/feed', fresh)).status, 401); // a used refresh token means signing in again
+  delete fresh['__Host-hf_at']; assert.equal((await get('/higgs/api/feed', fresh)).status, 200);
+  assert.equal((await get('/higgs/api/feed', fresh)).status, 401); // a used refresh token means signing in again
 });
 test('no session, forged state and foreign sign-out are refused', async () => {
-  assert.equal((await get('/api/feed')).status, 401);
+  assert.equal((await get('/higgs/api/feed')).status, 401);
   const { pending, back } = await login(); const forged = new URL(back); forged.searchParams.set('state', 'x');
   const r = await get(forged.href, pending); assert.match(r.headers.get('location'), /e=expired/); assert.ok(!jar(r)['__Host-hf_at']);
   assert.match((await get(back)).headers.get('location'), /e=expired/);
-  assert.equal((await get('/api/logout', {}, { method: 'POST', headers: { origin: 'https://evil.example' } })).status, 403);
-  assert.equal((await get('/api/logout', {}, { method: 'POST', headers: { origin: s.url } })).status, 200);
+  assert.equal((await get('/higgs/api/logout', {}, { method: 'POST', headers: { origin: 'https://evil.example' } })).status, 403);
+  assert.equal((await get('/higgs/api/logout', {}, { method: 'POST', headers: { origin: s.url } })).status, 200);
 });
-test('a tool that spends cannot be called', async () => {
+test('a tool that spends cannot be called from a read', async () => {
   const { cookies } = await login(), before = m.st.calls.length;
-  for (const t of ['generate_video', 'generate_image', 'upscale_video']) await assert.rejects(withHiggsfield(decodeURIComponent(cookies['__Host-hf_at']), call => call(t)), /Not a read-only tool/);
+  for (const t of ['generate_video', 'generate_image', 'upscale_video']) await assert.rejects(withHiggsfield(decodeURIComponent(cookies['__Host-hf_at']), call => call(t)), /not allowed/);
   assert.equal(m.st.calls.length, before);
+});
+const send = (p, c, b, o = s.url) => get(p, c, { method: 'POST', body: JSON.stringify(b), headers: { origin: o, 'content-type': 'application/json' } });
+const ID = '0d42da6a-fb65-48ad-85e4-640acd09dbc5', clip = { tool: 'video', model: 'magi_2', prompt: 'هي بتلف', look: { shot: 'wide', move: 'in', light: 'american' }, ratio: '16:9', res: '1080p', sec: 5, audio: false };
+test('a price never spends, and one press makes one job at that price', async () => {
+  const { cookies } = await login(); m.st.calls.length = 0; m.st.sent.length = 0;
+  const q = await (await send('/higgs/api/make', cookies, clip)).json(); assert.equal(q.price, 12.5); assert.ok(!m.st.calls.some(c => c.startsWith('generate')));
+  assert.equal((await send('/higgs/api/make', cookies, { ...clip, go: true })).status, 400);
+  m.st.cost = 14; const up = await send('/higgs/api/make', cookies, { ...clip, go: true, price: 12.5 }); assert.equal(up.status, 409); assert.equal((await up.json()).price, 14); assert.ok(!m.st.calls.some(c => c.startsWith('generate')));
+  m.st.cost = 12.5; assert.equal((await send('/higgs/api/make', cookies, { ...clip, go: true, price: 12.5 })).status, 200);
+  assert.equal(m.st.calls.filter(c => c === 'generate_video').length, 1);
+  const p = m.st.sent.at(-1); assert.equal(p.generate_audio, false); assert.equal(p.duration, 5); assert.match(p.prompt, /wide shot, slow dolly in, American editorial/); assert.deepEqual(p, m.st.sent.at(-2));
+});
+test('an expired sign-in renews and still makes only one job; a refusal is passed on', async () => {
+  const { cookies } = await login(); m.st.access.clear(); m.st.calls.length = 0;
+  assert.equal((await send('/higgs/api/make', cookies, { ...clip, go: true, price: 12.5 })).status, 200); assert.equal(m.st.calls.filter(c => c === 'generate_video').length, 1);
+  const again = (await login()).cookies; m.st.fail = 'generate_video'; const r = await send('/higgs/api/make', again, { ...clip, go: true, price: 12.5 }); m.st.fail = null;
+  assert.equal(r.status, 422); assert.equal((await r.json()).said, 'Invalid request: duration is not supported.');
+});
+test('foreign pages, unknown models and mixed inputs are refused before Higgsfield', async () => {
+  const { cookies } = await login(); m.st.calls.length = 0;
+  assert.equal((await send('/higgs/api/make', cookies, clip, 'https://evil.example')).status, 403); assert.equal((await send('/higgs/api/upload', cookies, { type: 'image/jpeg' }, 'https://evil.example')).status, 403);
+  for (const bad of [{ model: 'gpt_image_2_6', tool: 'image' }, { res: '4k' }, { sec: 60 }, { frames: [ID], refs: [ID] }, { frames: ['../x'] }, { prompt: '' }, { tool: 'camera', model: 'seedance_2_5' }, { tool: 'constructor' }]) assert.equal((await send('/higgs/api/make', cookies, { ...clip, ...bad })).status, 400, JSON.stringify(bad));
+  assert.deepEqual(m.st.calls, []);
+});
+test('each tool becomes the right request', async () => {
+  const { toRequest } = await import('../lib/ask.js'), base = { ...clip, look: { angle: 'low' } };
+  const f = toRequest({ ...base, frames: [ID, ID] }).params; assert.deepEqual(f.medias.map(x => x.role), ['start_image', 'end_image']);
+  const c = toRequest({ ...base, tool: 'camera', model: 'seedance_2_5', prompt: '', clip: [ID] }).params; assert.equal(c.mode, 'video_edit'); assert.equal(c.duration, undefined); assert.equal(c.aspect_ratio, undefined); assert.match(c.prompt, /Reshoot[\s\S]*low angle/);
+  const e = toRequest({ ...base, tool: 'extend', model: 'seedance_2_6', clip: [ID] }).params; assert.equal(e.mode, 'video_extension'); assert.equal(e.extension_mode, 'forward');
+  assert.match(toRequest({ ...base, model: 'kling_4_5_preview', refs: [ID] }).params.prompt, /<<<image_1>>>/);
+  const i = toRequest({ ...base, tool: 'image', model: 'nano_banana_3', res: '4k', refs: [ID] }); assert.equal(i.kind, 'image'); assert.equal(i.params.duration, undefined);
+});
+test('upload hands out an address, then confirms', async () => {
+  const { cookies } = await login(); assert.equal((await send('/higgs/api/upload', cookies, { type: 'text/html' })).status, 400);
+  const u = await (await send('/higgs/api/upload', cookies, { type: 'image/jpeg' })).json(); assert.match(u.put, /^https:\/\/upload\.higgsfield\.ai\//);
+  assert.equal((await send('/higgs/api/upload', cookies, { confirm: u.id, kind: 'image' })).status, 200);
 });
 test('the exact table Higgsfield returned on 25 Dec', () => {
   const f = toFeed({ content: [{ type: 'text', text: 'items[1]{id,type,status,model,url,file_name,createdAt}:\n  c29,video,completed,muse_video_2_0,"https://d8j0ntlcm91z4.cloudfront.net/a/b,c.mp4",b.mp4,1798195475.839571\nnext_cursor: 1798193448.336534' }] });
