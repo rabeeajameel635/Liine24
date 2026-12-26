@@ -65,9 +65,9 @@ function maker(kind, part, promptOf, target, locked) {
     if (price !== null && asked !== JSON.stringify(body)) price = null;
     const go = price !== null; b.textContent = go ? 'ببعتها…' : 'بشوف السعر…';
     const d = await call('/higgs/api/make', { ...body, ...(go && { go: true, price }) }).catch(() => ({})); b.disabled = false; price = null; b.textContent = first;
-    if (d.status === 401) { D.hf = false; toast('اوصل هيغسفيلد أول من غرفة هيقس.'); return render(); }
+    if (d.status === 401) { D.hf = false; toast('اوصل هيغسفيلد أول من الاستوديو.'); return render(); }
     if (!go && d.good || d.status === 409) { price = d.price; asked = JSON.stringify(body); b.replaceChildren('دوس ', el('small', '', `${price} كريدت`)); return; }
-    if (!d.good) return toast(d.said ? `هيغسفيلد رفض: ${d.said}` : go ? 'ما وصل رد. شوف غرفة هيقس قبل ما تعيد.' : 'السعر ما وصل. جرّب كمان مرة.');
+    if (!d.good) return toast(d.said ? `هيغسفيلد رفض: ${d.said}` : go ? 'ما وصل رد. شوف الاستوديو قبل ما تعيد.' : 'السعر ما وصل. جرّب كمان مرة.');
     feedAt = 0; const set = { ask: { kind, prompt: prompt.trim(), id: d.ids?.[0] || null } };
     await save(LOOKS[part] ? { op: 'show', part, set } : { op: 'part', part, set }); redraw(); plan(2500);
   });
@@ -77,7 +77,7 @@ let pickFor = null;
 async function choose(kind, part, cursor) {
   if (!cursor) { pickFor = [kind, part]; $('pickname').textContent = kind === 'clip' ? 'اختار لقطة' : 'اختار صورة'; $('picks').replaceChildren(el('p', 'quiet', 'بفتح شغلك…')); $('pmore').hidden = true; if (!$('pick').open) $('pick').showModal(); }
   const d = await feed(kind === 'clip' ? 'video' : 'image', cursor); if (pickFor?.[0] !== kind || pickFor[1] !== part) return;
-  if (!cursor) $('picks').replaceChildren(); if (!d.good) { $('picks').replaceChildren(el('p', 'quiet', d.status === 401 ? 'اوصل هيغسفيلد أول من غرفة هيقس، وارجع هون.' : 'هيغسفيلد ما ردّ. جرّب كمان شوي.')); return; }
+  if (!cursor) $('picks').replaceChildren(); if (!d.good) { $('picks').replaceChildren(el('p', 'quiet', d.status === 401 ? 'اوصل هيغسفيلد أول من الاستوديو، وارجع هون.' : 'هيغسفيلد ما ردّ. جرّب كمان شوي.')); return; }
   for (const it of d.items.filter(i => i.state === 'done' && i.url)) { const c = el('button', 'card'), p = el('span', 'pic'); c.type = 'button'; c.setAttribute('aria-label', it.model); p.append(visual({ [kind]: it }, 640)); c.append(p); c.onclick = async () => { c.disabled = true; const set = { [kind]: { id: it.id, url: it.url }, ask: null }; if (await save(LOOKS[part] ? { op: 'show', part, set } : { op: 'part', part, set })) { $('pick').close(); redraw(); } c.disabled = false; }; $('picks').append(c); }
   $('pmore').hidden = !d.next; $('pmore').onclick = () => choose(kind, part, d.next);
 }

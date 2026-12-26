@@ -239,7 +239,7 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
   function show(f) { if (!f) return; if (F && F !== f && dirty) save(); if (F?.id !== f.id) { undo = []; redo = []; } F = f; opened = null; P9.t = 0; P9.i = -1; halt(); for (const r of rows.values()) r.li.remove(); rows.clear(); if (!D.open) { D.from = null; D.showModal(); document.body.style.overflow = 'hidden'; } D.scrollTop = 0; draw(); look(0); if (F.clips.some(c => c.next)) arrive(); }
   D.addEventListener('close', () => { halt(); clearTimeout(watchIn); if (dirty) save(); shelf(); });
   async function add(it) { let m; try { m = await measure(it.url); } catch { return toast('اللقطة ما فتحت. جرّب كمان مرة.'); } const c = { k: key(), id: it.id, src: it.up ? 'video_input' : 'job', url: it.url, dur: m.dur, in: 0, out: m.dur, model: it.model || '' }; if (!films.length) return fresh([c], m.shape > 1.15 ? '16:9' : m.shape < .87 ? '9:16' : '1:1'); show(D.open && F ? F : films[0]); edit(() => F.clips.push(c)); toast(`انحطت بـ ${F.name}`); }
-  return { load, sent, add, start: async () => { if (!films.length) await load(); if (films.length) show(films[0]); else fresh(); } };
+  return { load, sent, add, start: async want => { if (!films.length) await load(); const f = want === 'new' ? null : films.find(x => x.id === want) || films[0]; if (f) show(f); else fresh(); } };
 }
 
 // Hears the song once: its shape, ten marks a second, and the moments that hit.
