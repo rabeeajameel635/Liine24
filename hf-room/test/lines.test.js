@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SignJWT, exportJWK, generateKeyPair, createLocalJWKSet } from 'jose';
 import { mockHiggsfield } from './mock.js';
 const m = await mockHiggsfield(); process.env.HIGGSFIELD_MCP_URL = process.env.SUNO_MCP_URL = m.url;
-const { serve } = await import('./serve.js'), { setTalk, whyNot } = await import('../lib/crew.js'), { letIn } = await import('../lib/pass.js'), { toRequest } = await import('../lib/ask.js'), { clipPrompt, inspect, left, stage } = await import('../lines/plan.js');
+const { serve } = await import('./serve.js'), { setTalk, whyNot } = await import('../lib/crew.js'), { letIn } = await import('../lib/pass.js'), { toRequest } = await import('../lib/ask.js'), { clipPrompt, flowPrompts, inspect, left, stage } = await import('../lines/plan.js');
 const s = await serve(); after(() => { s.close(); m.close(); });
 const post = async (p, b, o = s.url) => { const r = await fetch(s.url + p, { method: 'POST', headers: { origin: o }, body: JSON.stringify(b) }); return { status: r.status, ...(await r.json()) }; };
 const one = async id => (await (await fetch(`${s.url}/lines/api/lines?id=${id}`)).json()).edition;
@@ -20,7 +20,7 @@ test('an edition goes from news to the final approval, and no gate can be skippe
   assert.equal((await post('/lines/api/crew', { id: e.id, job: 'design' })).why, 'gate');
   assert.equal((await post('/lines/api/crew', { id: e.id, job: 'news' })).status, 202); let d = await settle(e.id); assert.equal(stage(d), 'check'); assert.equal(d.parts.n2.head, 'HEAD 2');
   await post('/lines/api/crew', { id: e.id, job: 'check' }); d = await settle(e.id); assert.equal(stage(d), 'gate1'); assert.equal(d.parts.n3.fact, ''); assert.equal(d.parts.n3.check.verdict, 'weak');
-  await post('/lines/api/lines', { op: 'ok', gate: 'news', id: e.id }); assert.equal(stage(await one(e.id)), 'shots'); assert.equal(left(await one(e.id)), 3);
+  await post('/lines/api/lines', { op: 'ok', gate: 'news', id: e.id }); assert.equal(stage(await one(e.id)), 'shots'); assert.equal(left(await one(e.id)), 3); const two = flowPrompts(d); assert.equal(two.length, 2); assert.ok(two[0].includes('LIGHT LINES') && two[0].includes(`01 ${d.parts.n1.head}`) && two[0].includes(`02 ${d.parts.n2.head}`)); assert.match(two[1], /HOW\?/); assert.equal(flowPrompts(e), null);
   d = (await post('/lines/api/lines', { op: 'part', id: e.id, part: 'n1', set: { head: 'NEW HEAD' } })).edition; assert.equal(stage(d), 'gate1'); assert.equal(d.parts.n1.check.verdict, 'edited');
   await post('/lines/api/lines', { op: 'ok', gate: 'news', id: e.id });
   await Promise.all(['n1', 'n2', 'n3', 'n4'].map(part => post('/lines/api/lines', { op: 'part', id: e.id, part, set: { clip: media, ask: null } })));
@@ -81,4 +81,10 @@ test('Suno signs in on its own, and one press makes one request', async () => {
   const { edition: e } = await post('/lines/api/lines', { op: 'new', slot: 'am', day: '20261229' }), ask = async x => (await go(P, k, { method: 'POST', body: JSON.stringify({ id: e.id, ...x }) })).json(), before = m.st.sent.length;
   const d = await ask({ op: 'make', prompt: 'calm pulse', press: media.id }); assert.equal(d.songs.length, 2); assert.equal(m.st.sent.length, before + 1); assert.deepEqual(m.st.sent.at(-1), { description: 'calm pulse', instrumental: true, duration: 66, idempotency_key: media.id });
   const f = await ask({ op: 'check' }); assert.equal(f.songs[0].title, 'Silver Line'); assert.equal((await ask({ op: 'choose', song: f.songs[1].id })).music.id, f.songs[1].id); assert.equal((await ask({ op: 'choose', song: 'x' })).error, 'bad');
+});
+test('an edition can carry its own two Flow prompts, and a changed fact drops them', async () => {
+  const { edition: e } = await post('/lines/api/lines', { op: 'new', slot: 'pm', day: '20261229' });
+  assert.equal((await post('/lines/api/lines', { op: 'write', id: e.id, parts: {}, flow: ['one'] })).status, 400);
+  const d = (await post('/lines/api/lines', { op: 'write', id: e.id, parts: {}, flow: ['one', 'two'] })).edition; assert.deepEqual(flowPrompts(d), ['one', 'two']);
+  assert.equal(flowPrompts((await post('/lines/api/lines', { op: 'part', id: e.id, part: 'n1', set: { head: 'NEW' } })).edition), null);
 });

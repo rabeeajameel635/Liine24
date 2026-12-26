@@ -1,4 +1,4 @@
-import { CREW, DOES, FACTS, MUSIC, NEWS, SLOTS, caption, clipPrompt, imagePrompt, inspect, left, LENGTH, ready, seconds, stage, STEPS, tracks } from './plan.js';
+import { CREW, DOES, FACTS, MUSIC, NEWS, SLOTS, caption, clipPrompt, flowPrompts, imagePrompt, inspect, left, LENGTH, ready, seconds, stage, STEPS, tracks } from './plan.js';
 import { IDEAS } from './ideas.js';
 import { Film, slotAt } from './stage.js';
 const $ = id => document.getElementById(id);
@@ -100,13 +100,25 @@ const door = who => (!D.door ? ['بفحص…', 0] : D.door.door !== 'open' ? ['�
 let leadMark = '', leadFilm = null, film = null;
 function desk() {
   const e = D.list[0]; $('lead').hidden = !e; $('oldbox').hidden = D.list.length < 2;
-  if (e) { $('lead').href = `#${e.id}`; $('leadwhen').textContent = dayName(e); $('leadname').textContent = `Episode ${e.n}`; $('leadnext').textContent = GO[stage(e)]; steps(e, $('leadleft')); if (!leadFilm) { leadFilm = new Film($('leadfilm')); leadFilm.t = 3.6; } const m = JSON.stringify([e.id, e.rev, e.parts, e.how, D.show.intro]); if (m !== leadMark) { leadMark = m; leadFilm.set(e, D.show); } if (!calm) leadFilm.play(); } // the film runs on the desk, silent
-  $('old').replaceChildren(...D.list.slice(1).map(x => { const a = el('a', 'item'), s = el('span', 'shot'), t = el('span'), b = el('b', '', `Episode ${x.n}`); b.dir = 'ltr'; a.href = `#${x.id}`; s.append(visual(x.parts.n1) || still(x, 10)); t.className = 'txt'; t.append(b, el('span', 'what', dayName(x)), el('span', 'mark2', NEXT[stage(x)])); a.append(s, t); return a; }));
+  if (e) { $('lead').href = `#${e.id}`; $('leadwhen').textContent = dayName(e); $('leadname').textContent = `Episode ${e.n}`; $('leadnext').textContent = flowPrompts(e) ? 'خد البرومبت' : GO[stage(e)]; if (!leadFilm) { leadFilm = new Film($('leadfilm')); leadFilm.t = 3.6; } const m = JSON.stringify([e.id, e.rev, e.parts, e.how, D.show.intro]); if (m !== leadMark) { leadMark = m; leadFilm.set(e, D.show); } if (!calm) leadFilm.play(); } // the film runs on the desk, silent
+  $('old').replaceChildren(...D.list.slice(1).map(x => { const a = el('a', 'item'), s = el('span', 'shot'), t = el('span'), b = el('b', '', `Episode ${x.n}`); b.dir = 'ltr'; a.href = `#${x.id}`; s.append(visual(x.parts.n1) || still(x, 10)); t.className = 'txt'; t.append(b, el('span', 'what', dayName(x)), el('span', `mark2 ${flowPrompts(x) ? 'done' : ''}`, flowPrompts(x) ? 'البرومبت جاهز' : NEXT[stage(x)])); a.append(s, t); return a; }));
   $('once').replaceChildren(...Object.entries(LOOKS).map(([k, l]) => { const p = k === 'intro' ? D.show.intro : D.show.refs[k], b = el('button'), s = el('span', 'shot'), v = visual(p); b.type = 'button'; s.append(...(v ? [v] : stand(p.ask, k))); b.append(s, el('b', '', l.name), el('small', '', l.line)); b.onclick = () => openSheet(k); return b; }));
   const hf = D.hf === false ? ['اوصل هيغسفيلد', 0] : D.hf ? ['جاهز', 1] : ['بفحص…', 0];
   $('crew').replaceChildren(...[['claude', 'مدير التحرير: بيفحص كل رقم وبيكتب الإخراج', door('claude')], ['grok', 'بيجيب الأخبار', door('grok')], ['gpt', 'بيصمّم حركة الفكرة بالكود', door('gpt')], ['muse', 'الصور، من حسابك بهيغسفيلد', hf], ['omni', 'الفيديو، من حسابك بهيغسفيلد', hf], ['suno', 'الموسيقى، من حسابك بسونو', D.suno == null ? ['بفحص…', 0] : D.suno ? ['جاهز', 1] : ['اوصله من الحلقة', 0]]].map(([n, w, [s, ok]]) => { const li = el('li'), off = D.show.off?.[n], st = el('span', ok && !off ? 'yes' : ''), b = el('b', '', CREW[n] || n); b.style.direction = 'ltr'; b.style.textAlign = 'right'; st.append(el('i'), off ? 'مكتوم' : s); li.append(b, el('small', '', w), st); if (CREW[n]) { const t = el('input'); t.type = 'checkbox'; t.setAttribute('role', 'switch'); t.checked = !off; t.setAttribute('aria-label', `${CREW[n]} شغّال`); t.onchange = async () => { t.disabled = true; if (await save({ op: 'mute', who: n, off: !t.checked })) toast(t.checked ? `${CREW[n]} رجع يشتغل` : `${CREW[n]} مكتوم`); else render(); }; li.append(t); } return li; }));
   $('bank').replaceChildren(...IDEAS.map(i => { const li = el('li', '', i.title), u = D.list.find(x => x.how?.idea === i.id); if (u) li.append(el('small', '', `Episode ${u.n}`)); return li; }));
 }
+
+/* the short road: copy, paste into Flow */
+const copy = async t => { try { await navigator.clipboard.writeText(t); return true; } catch { toast('ما قدرت أنسخ. افتح النص وانسخه بإيدك.'); return false; } };
+let flowMark = '';
+function flow(e) {
+  const two = flowPrompts(e), mark = JSON.stringify([e.id, two]); if (mark === flowMark) return; const other = !flowMark.startsWith(`["${e.id}"`); flowMark = mark;
+  $('flow').hidden = !two; if (other) $('full').open = !two; if (!two) return;
+  $('takes').replaceChildren(...two.map((t, i) => { const b = el('div', 'take'), name = `انسخ الفيديو ${i + 1}`, d = el('details'), pre = el('pre', '', t); pre.dir = 'ltr'; d.append(el('summary', '', 'شوف النص'), pre);
+    b.append(btn(name, async x => { if (!await copy(t)) return; x.textContent = 'انسخ ✓ الصقه بفلو'; x.classList.add('did'); setTimeout(() => { x.textContent = name; }, 4000); }, 'btn'), el('p', 'quiet', i ? '15 ثانية: خبر 3، خبر 4، وكلمة HOW بالآخر' : '15 ثانية: الافتتاحية، خبر 1، خبر 2'), d); return b; }));
+  const weak = NEWS.filter(n => !['ok', 'fixed'].includes(e.parts[n].check?.verdict)); $('flowhint').textContent = `بفلو: مقاس 9:16، طول 15 ثانية. وابدأ الثاني بآخر صورة من الأول.${weak.length ? ` انتبه: ${weak.map(n => NAMES[n]).join(' و')} دليله ناقص.` : ''}`;
+}
+$('full').ontoggle = () => { const e = cur(); if (e && film && $('full').open) film.set(e, D.show); else film?.pause(); }; // a hidden film has no width to fit
 
 /* one edition */
 const lockShots = () => (!cur()?.ok?.news ? 'اعتمد الأخبار أول.' : !D.show.refs.slab.image || !D.show.refs.look.image ? 'اعمل القطعة البيضا والمكان أول.' : '');
@@ -135,7 +147,7 @@ const strip = (e, id) => (id === 'how' ? e.how.beats.map(b => still(e, 37.8 + b.
 let drawn = '';
 function edition(e) {
   const mark = JSON.stringify([e, D.show, D.door]); film ||= (() => { const f = new Film($('film'), tickUi); $('film').onclick = () => (f.playing ? f.pause() : f.play()); return f; })();
-  music(e); if (mark === drawn) return; const same = drawn && film.e?.id === e.id; drawn = mark;
+  flow(e); music(e); if (mark === drawn) return; const same = drawn && film.e?.id === e.id; drawn = mark;
   film.set(e, D.show); if (!same) { film.pause(); film.seek(3.6); } // open on the title, not on black
   $('lanes').replaceChildren(...tracks(e, D.show).map(([k, name, blocks]) => { const r = el('div', `track t-${k}`), l = el('div', 'lane'); l.append(...blocks.map(x => { const i = el('i', x.have ? 'have' : ''); if (k === 'pic') i.append(...strip(e, x.id)); i.style.left = `${x.from / LENGTH * 100}%`; i.style.width = `calc(${(x.to - x.from) / LENGTH * 100}% - 2px)`; return i; })); r.append(el('b', '', name), l); return r; }));
   $('line').replaceChildren(...SLOTS.map(s => { const b = el('button'); b.type = 'button'; b.style.flex = `${s.to - s.from} 1 0`; b.dataset.id = s.id; b.setAttribute('aria-label', `${NAMES[s.id]}، من ${clock(s.from)}`); b.onclick = x => { if (!x.detail) { x.stopPropagation(); film.seek(s.from); } }; return b; })); tickUi(film);

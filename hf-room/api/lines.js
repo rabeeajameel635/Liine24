@@ -51,10 +51,11 @@ export async function POST(request) {
         if (!NEWS.includes(b.part)) throw new No('part');
         const p = d.parts[b.part], was = JSON.stringify(FACTS.map(k => p[k] || ''));
         put(p, b.set);
-        if (JSON.stringify(FACTS.map(k => p[k] || '')) !== was) { d.ok = {}; if (p.check) p.check = { verdict: 'edited', why: 'تعدّل بإيدك بعد الفحص.', at: Date.now() }; }
+        if (JSON.stringify(FACTS.map(k => p[k] || '')) !== was) { d.ok = {}; delete d.flow; if (p.check) p.check = { verdict: 'edited', why: 'تعدّل بإيدك بعد الفحص.', at: Date.now() }; }
         if ('clip' in b.set || 'image' in b.set) delete d.ok.final;
       } else if (b.op === 'write') { // Claude, working from the chat, writes its check straight onto the cards
         for (const n of NEWS) if (b.parts?.[n]) { const { check, ...set } = b.parts[n]; put(d.parts[n], set); if (['ok', 'fixed', 'weak'].includes(check?.verdict)) d.parts[n].check = { verdict: check.verdict, why: String(check.why || '').slice(0, 300), at: Date.now() }; }
+        if (b.flow !== undefined) { if (!Array.isArray(b.flow) || b.flow.length !== 2 || !b.flow.every(t => typeof t === 'string' && t.trim() && t.length <= 4000)) throw new No('flow'); d.flow = b.flow.map(t => t.trim()); }
         if (NEWS.every(n => ready(d.parts[n]) && d.parts[n].check)) d.checked = Date.now();
         d.ok = {}; note(d, 'Claude', 'كتب الأخبار والإخراج');
       } else if (b.op === 'idea') {

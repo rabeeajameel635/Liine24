@@ -59,6 +59,28 @@ No dialogue and no voice. No music.
 KEEP OUT
 ${OUT}`;
 }
+// The short road: two prompts, fifteen seconds each, pasted into Google Flow. Written by hand when the edition has its own; otherwise built from its cards.
+export function flowPrompts(e) {
+  if (e.flow?.length === 2) return e.flow;
+  if (!NEWS.every(n => e.parts[n].head && e.parts[n].say)) return null;
+  const card = (n, k) => { const p = e.parts[n]; return `"0${k} ${p.head}". Beside the letters, one gold and silver 3D object shows the idea without words. The text rotates to ${p.fact ? `"${p.fact}"` : 'its second face'}${p.tryit ? ` and below it "${p.tryit}"` : ''}.`; }, say = n => e.parts[n].say;
+  return [`15-second vertical 9:16 premium news opener. Huge real 3D gold letters with silver edges on a black mirror floor, warm light rays from above, floating gold dust, flowing gold light ribbons. Fast, elegant camera. Perfect spelling.
+
+0-3s: gold ribbons race in and explode into the 3D title "LIGHT LINES". It spins once and locks with a flash.
+3-9s: ribbons sweep it away into ${card('n1', 1)}
+9-15s: a ring of gold sparks wipes to ${card('n2', 2)}
+
+Female English voice, soft, elegant, warm, convincing, close to the listener: "This is Light Lines. ${say('n1')} ${say('n2')}"
+Powerful original news sting, deep hit on every title, metallic whoosh on every turn. No other text, no subtitles, no logos.`,
+  `15-second vertical 9:16, continuing the same premium news show: huge real 3D gold letters with silver edges, black mirror floor, warm light rays, gold dust, flowing gold ribbons, same voice and music. Perfect spelling.
+
+0-6s: gold ribbons sweep in ${card('n3', 3)}
+6-12s: a ring of gold sparks wipes to ${card('n4', 4)}
+12-15s: all letters break into gold and silver ribbons and form one giant word "HOW?". The camera flies through the O into black.
+
+Same female English voice: "${say('n3')} ${say('n4')} Now, let me show you how."
+Deep hit on every title, metallic whoosh on every turn, rising hit into HOW, then silence. No other text, no subtitles, no logos.`];
+}
 // Five tracks, in the order editors keep them: picture, words, voice, effects, music. Times are seconds of the finished minute.
 export function tracks(e, show) {
   const at = id => SLOTS.find(s => s.id === id), a = [], b = [], c = [], d = [];

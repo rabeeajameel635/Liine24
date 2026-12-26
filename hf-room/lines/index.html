@@ -25,15 +25,19 @@
   <p class="empty" id="wait">بفتح الغرفة…</p>
 
   <section id="desk" hidden>
-    <a class="room lead" id="lead"><span class="film" id="leadfilm"></span><b id="leadname" dir="ltr"></b><span id="leadwhen"></span><span class="steps" id="leadleft"></span><span class="open btn glow" id="leadnext"></span></a>
+    <a class="room lead" id="lead"><span class="film" id="leadfilm"></span><b id="leadname" dir="ltr"></b><span id="leadwhen"></span><span class="open btn glow" id="leadnext"></span></a>
     <div class="pair"><button class="btn soft" data-new="am">حلقة الصبح</button><button class="btn soft" data-new="pm">حلقة المسا</button></div>
     <section id="oldbox"><h2>الحلقات</h2><div class="rows" id="old"></div></section>
+    <details><summary>إعدادات الغرفة</summary><div>
     <h2>الثوابت</h2><p class="under">بتنعمل مرة وحدة، وبتمشي مع كل خبر.</p><div class="once" id="once"></div>
     <h2>الفريق</h2><p class="under">سكّر أي أداة، وما بتشتغل ولا بتصرف لحد ما تفتحها.</p><ul class="crew" id="crew"></ul>
     <details><summary>مخزون الأفكار</summary><p class="under">الحلقة الجديدة بتاخد أول فكرة ما انعرضت.</p><ol class="bank" id="bank" dir="ltr"></ol></details>
+    </div></details>
   </section>
 
   <section id="edition" hidden>
+    <section class="flow" id="flow" hidden><h2>برومبت فلو</h2><p class="under">30 ثانية، فيديوهين. انسخ والصق، وبس.</p><div class="takes" id="takes"></div><a class="btn soft" href="https://flow.google.com" target="_blank" rel="noopener noreferrer">افتح فلو</a><p class="hint" id="flowhint"></p></section>
+    <details id="full"><summary>الأخبار والتفاصيل</summary><div class="long">
     <div class="room watch">
       <button class="film" id="film" aria-label="شغّل الحلقة"><i class="go-play" aria-hidden="true"></i></button>
       <p class="clock" dir="ltr"><span id="now">0:00</span><span id="which" dir="rtl"></span><span>1:06</span></p>
@@ -47,6 +51,7 @@
       <details><summary>النشر</summary><div id="out"></div></details>
       <details><summary>شو صار</summary><ul class="log" id="log"></ul></details>
     </div>
+    </div></details>
   </section>
 </main>
 <nav class="dock" aria-label="الغرف"><a href="/">اللوحة</a><a href="/higgs">هيقس</a><a href="/lines" aria-current="page" dir="ltr">Light Lines</a></nav>
