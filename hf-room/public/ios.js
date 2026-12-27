@@ -24,6 +24,23 @@ export function zoom(from, dialog, show) {
   morph(at, () => (dialog.shown = show()));
 }
 
+// Two fingers on an open picture: it grows between them, follows them, and springs back to its place when they let go.
+let pinch = null; const between = t => ({ d: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+addEventListener('touchstart', e => {
+  const box = e.touches.length === 2 && !pinch && e.target.closest?.('.frame'); if (!box) return;
+  const at = between(e.touches), r = box.getBoundingClientRect(); box.getAnimations().forEach(a => a.cancel()); pinch = { box, ...at }; box.style.transformOrigin = `${at.x - r.left}px ${at.y - r.top}px`; box.classList.add('held');
+}, { passive: true });
+addEventListener('touchmove', e => {
+  if (!pinch || e.touches.length !== 2) return; if (e.cancelable) e.preventDefault(); const at = between(e.touches);
+  pinch.box.style.scale = Math.max(1, Math.min(5, at.d / pinch.d)); pinch.box.style.translate = `${at.x - pinch.x}px ${at.y - pinch.y}px`;
+}, { passive: false });
+const letGo = e => {
+  if (!pinch || e.touches.length > 1) return; const { box } = pinch, was = { scale: box.style.scale || 1, translate: box.style.translate || '0 0' }; pinch = null; box.style.scale = box.style.translate = '';
+  const rest = () => { if (pinch?.box !== box) box.classList.remove('held'); }; if (calm) rest(); else box.animate([was, { scale: 1, translate: '0 0' }], { duration: 520, easing: SMOOTH }).finished.then(rest, rest);
+};
+addEventListener('touchend', letGo); addEventListener('touchcancel', letGo);
+
 for (const d of document.querySelectorAll('dialog')) {
   const shut = d.close.bind(d), open = d.showModal.bind(d), sheet = d.classList.contains('sheet'); let going = null, y = 0;
   const reset = () => { going = null; y = 0; d.style.translate = d.style.scale = ''; d.style.removeProperty('--dim'); d.classList.remove('leaving'); };
@@ -42,7 +59,7 @@ for (const d of document.querySelectorAll('dialog')) {
   // The finger holds the sheet: it follows down, resists up, and lets go by speed or distance.
   let s = null;
   d.addEventListener('touchstart', e => {
-    if (e.touches.length > 1 || going || d.hasAttribute('data-still') || e.target.closest('input[type=range],select')) { s = null; return; }
+    if (e.touches.length > 1 && s?.on) end(); if (e.touches.length > 1 || going || d.hasAttribute('data-still') || e.target.closest('input[type=range],select')) { s = null; return; }
     let n = e.target, held = false; for (; n && n !== d; n = n.parentElement) if (n.scrollTop > 0 || n.classList.contains('reelrow')) held = true;
     const t = e.touches[0]; s = held || d.scrollTop > 0 ? null : { x: t.clientX, y: t.clientY, on: false, last: t.clientY, at: e.timeStamp, v: 0 };
   }, { passive: true });

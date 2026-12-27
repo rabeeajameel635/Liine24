@@ -40,6 +40,9 @@ dialog:not(.sheet)[style*=translate]{border-radius:36px;overflow:hidden}
 .light.halo>i+i{inset:-9px;padding:12px;border-radius:40px;filter:blur(13px);opacity:.62;animation:breathe 3.6s ease-in-out infinite}
 @keyframes turn{to{rotate:360deg}}@keyframes breathe{50%{opacity:.34}}
 
+/* Two fingers enlarge the picture, never the page: a page that stays a little enlarged loses its edge. */
+*{touch-action:pan-x pan-y}.frame.held{z-index:9}
+
 /* A picture grows out of the place it was touched, and goes back into it. */
 .frame{position:relative;width:min(100% - 28px,var(--h,74vh)*var(--n,1));aspect-ratio:var(--n,1);border-radius:24px;overflow:hidden;background:#f4f4f3}
 .frame>*{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border:0;border-radius:0!important;object-fit:contain}
