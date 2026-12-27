@@ -14,7 +14,7 @@ body,.more{font-family:"LIINE Arabic",-apple-system,"SF Pro Text",Clear,"Segoe U
 .seg{background:#f6f4ef}.seg button{font-weight:600;font-size:16px}.seg button.on{background:#fff;color:var(--live);box-shadow:0 0 0 .5px rgba(20,25,35,.08),0 2px 8px rgba(14,24,40,.08)}
 .fold{border:0;box-shadow:none;background:#f6f4ef;border-radius:22px;align-content:center;min-height:92px}.fold i{display:none}.fold b{font-weight:600;font-size:18px}.fold span{font-size:15px}.fold.add{font-size:16px;font-weight:600}
 .card{border-radius:26px;box-shadow:none!important;border:0}.card:not(.sq){background:#f6f4ef!important}.card .t{font-weight:600}.card .k,.card .act,.card .go{font-weight:600}
-.card.tall .txt,.card .txt{margin:0!important;background:#f6f4ef!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}.card.sq .txt{background:var(--cb)!important}.card .act,.card .mini{background:#fff}.card .act.go{background:var(--ink)}.card.sq .act,.card.sq .mini{background:rgba(255,255,255,.18)}.card.sq .act.go{background:#fff}
+.card.tall .txt,.card:not(.sq):not(.tall) .txt,.card .txt{margin:0!important;background:#f6f4ef!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}.card.sq .txt{background:var(--cb)!important}.card .act,.card .mini{background:#fff}.card .act.go{background:var(--ink)}.card.sq .act,.card.sq .mini{background:rgba(255,255,255,.18)}.card.sq .act.go{background:#fff}
 .top:before{display:none}
 .more{font-family:inherit;color:var(--mute);background:#f6f4ef;box-shadow:none}
 /* The count stands beside the name of the page, and crimson marks only what is chosen */
