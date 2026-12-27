@@ -9,7 +9,7 @@ const STYLE = `<link rel="preload" href="/higgs/fonts/arabic-400.woff2" as="font
 /* One hand with the front page and the rooms */
 :root{--ink:#23272e;--mute:#5c636e}
 body,.more{font-family:"LIINE Arabic",-apple-system,"SF Pro Text",Clear,"Segoe UI",Tahoma,sans-serif}
-.top h1{font-size:34px;font-weight:700;letter-spacing:0}.sec h2,.mh{font-weight:700}.sec h2{font-size:27px}
+.top h1{font-size:34px;font-weight:700;letter-spacing:0}.sec h2,.mh{font-weight:700}.sec h2{font-size:27px}.mh{font-size:27px;margin:24px 22px 12px}.mh span{color:var(--mute);font-size:17px}
 .sz,.pill{background:#f6f4ef;box-shadow:none;font-weight:600;font-size:16px;padding:9px 16px}.sortb{color:var(--ink);font-weight:600;font-size:16px}
 .seg{background:#f6f4ef}.seg button{font-weight:600;font-size:16px}.seg button.on{background:#fff;color:var(--live);box-shadow:0 0 0 .5px rgba(20,25,35,.08),0 2px 8px rgba(14,24,40,.08)}
 .fold{border:0;box-shadow:none;background:#f6f4ef;border-radius:22px;align-content:center;min-height:92px}.fold i{display:none}.fold b{font-weight:600;font-size:18px}.fold span{font-size:15px}.fold.add{font-size:16px;font-weight:600}
@@ -41,6 +41,7 @@ const between = (page, from, to) => { const a = page.indexOf(from), b = page.ind
 const FIX = page => [
   [/, maximum-scale=1, user-scalable=no/, ''],
   ['<h1 id="ttl">كليب</h1><span class="r"><span class="n" id="count"></span>', '<span class="tt"><h1 id="ttl">كليب</h1><span class="n" id="count"></span></span><span class="r">'],
+  ["cnt.textContent=items.length+' '+KN[mk]", "cnt.textContent=items.length+' '+(mk==='image'?'صورة':'ملف صوت')"],
   // The hidden second copy of every picture goes
   [between(page, "const bg=lib!=='0'&&th?", '\n return `<div class="card ${wide'), "const bg='';"],
   // Every picture says what it is
