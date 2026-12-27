@@ -12,6 +12,18 @@ await mkdir(`${out}/mock`, { recursive: true });
 await cp(`${root}/public`, `${out}/higgs`, { recursive: true }); await cp(`${root}/lines`, `${out}/lines`, { recursive: true });
 await cp(`${root}/site/index.html`, `${out}/index.html`); await cp(videos, `${out}/videos.html`);
 execFileSync('node', [`${root}/site/videos.mjs`, `${out}/videos.html`], { stdio: 'inherit' });
+// Its own picture service answers, so every byte can be counted. /gate is the studio before the sign-in.
+for (const f of ['index.html', 'videos.html', 'higgs/room.js', 'higgs/index.html', 'lines/lines.js']) await writeFile(`${out}/${f}`, (await readFile(`${out}/${f}`, 'utf8')).replaceAll('https://liine24-hf-room.vercel.app/_vercel', '/_vercel'));
+await cp(`${out}/higgs/index.html`, `${out}/gate.html`);
+// /phone?p=/videos shows a page at a phone's real width and, ten seconds later, says what it weighed.
+await writeFile(`${out}/phone.html`, `<!doctype html><meta charset="utf-8"><title>phone</title><style>body{margin:0;background:#ddd;display:flex;gap:16px;font:14px/1.5 monospace}iframe{border:0;background:#fff;flex:none}</style><iframe></iframe><pre></pre><script>
+const q = new URLSearchParams(location.search), f = document.querySelector('iframe'), kind = n => /\\.(png|webp|jpe?g)|_vercel.image/.test(n) ? 'pictures' : /\\.mp4/.test(n) ? 'video' : /woff2/.test(n) ? 'fonts' : 'page';
+f.width = q.get('w') || 390; f.height = q.get('h') || 844; f.src = q.get('p') || '/';
+if (q.get('y')) f.onload = () => setTimeout(() => f.contentWindow.scrollTo(0, Number(q.get('y'))), 2500);
+setTimeout(async () => { const w = f.contentWindow, d = w.document, sum = {}, big = []; for (const e of [...w.performance.getEntriesByType('navigation'), ...w.performance.getEntriesByType('resource')]) { let n = e.encodedBodySize; if (!n && !/mp4/.test(e.name)) n = Number((await fetch(e.name, { method: 'HEAD' }).catch(() => null))?.headers.get('content-length')) || 0; const k = kind(e.name), s = sum[k] ??= { files: 0, kb: 0 }; s.files++; s.kb += n / 1024; if (n > 3e5) big.push(Math.round(n / 1024) + ' KB ' + e.name.slice(-46)); }
+for (const s of Object.values(sum)) s.kb = Math.round(s.kb); const c = s => d.querySelectorAll(s).length;
+document.querySelector('pre').textContent = JSON.stringify({ sum, buttons: c('button'), nodes: c('*'), images: c('img'), noalt: c('img[alt=""],img:not([alt])'), wide: d.documentElement.scrollWidth - w.innerWidth, big: big.slice(0, 12) }, null, 1); }, 1e4);
+</script>`);
 await Promise.all(pictures.map(async (u, i) => writeFile(`${out}/mock/s${i}.webp`, Buffer.from(await (await fetch(u.replace(/\.png$/, '_min.webp'))).arrayBuffer()))));
 
 // The studio's answers
