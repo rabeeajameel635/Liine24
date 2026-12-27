@@ -13,7 +13,7 @@ const FREE = ['editing_room_render_timeline', 'editing_room_get_results'];
 const READ = ['show_generations', 'balance', 'estimate_image_cost', 'estimate_video_cost', 'media_upload', 'media_confirm', 'get_presets', 'job_display', 'show_medias', ...FREE];
 const SPEND = ['generate_image', 'generate_video'];
 // Two houses, one way in: the owner signs in there, and the room acts with that sign-in only.
-export const HF = { url: MCP_URL, scope: 'openid email offline_access', at: '__Host-hf_at', rt: '__Host-hf_rt', id: 'hf', back: '/higgs/api/callback', home: e => `/higgs${e ? `?e=${e}` : ''}`, read: READ, spend: SPEND };
+export const HF = { url: MCP_URL, scope: 'openid email offline_access', at: '__Host-hf_at', rt: '__Host-hf_rt', id: 'hf', card: { id: 'https://liine24-hf-room.vercel.app/higgs/app.json', home: 'https://liine24.com' }, back: '/higgs/api/callback', home: e => `/higgs${e ? `?e=${e}` : ''}`, read: READ, spend: SPEND };
 export const SUNO = { url: SUNO_URL, scope: 'api:v0 credits:spend library:read profile:read offline_access', at: '__Host-hf_su_at', rt: '__Host-hf_su_rt', id: 'su', back: '/lines/api/sunoback', home: e => `/lines?suno=${e ? 'no' : 'yes'}`, read: ['account-usage', 'audio-retrieve'], spend: ['audio-create'] };
 export class Refused extends Error {} // Higgsfield answered, and the answer was no
 
@@ -26,7 +26,10 @@ async function server(at) {
 
 export async function beginLogin(redirectUrl, state, at = HF) {
   const s = await server(at), scope = at.scope;
-  const client = await registerClient(s.url, {
+  // From January 1, 2027 Higgsfield knows an app by its public card (public/app.json), not by a registration at each sign-in.
+  // The card is used as soon as Higgsfield says it reads cards, and only for the address written on it.
+  const known = at.card && s.metadata.client_id_metadata_document_supported === true && redirectUrl === at.card.home + at.back;
+  const client = known ? { client_id: at.card.id, token_endpoint_auth_method: 'none' } : await registerClient(s.url, {
     metadata: s.metadata,
     clientMetadata: {
       client_name: 'LIINE24', redirect_uris: [redirectUrl], scope,

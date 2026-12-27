@@ -219,7 +219,7 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
     if (o && o.rev === f.rev && !dirty) return watchOut(o);
     exporting = true; D.classList.add('saving'); $('export').disabled = true; label('عم بحفظ…'); shine($('screen'), V[P9.on], true);
     try {
-      for (let n = 0; dirty || saving; n++) { if (n > 5) throw new Error('save'); await save(); } label('عم بركّب…'); const r = await post({ op: 'export', id: f.id, rev: f.rev }), d = await r.json(); if (!r.ok) { toast(d.said ? 'هيغسفيلد رفض التركيب.' : 'ما زبط التصدير. جرّب كمان مرة.'); return; }
+      for (let n = 0; dirty || saving; n++) { if (n > 5) throw new Error('save'); await save(); } label('عم بركّب…'); const r = await post({ op: 'export', id: f.id, rev: f.rev }), d = await r.json(); if (!r.ok) { toast(d.said ? 'هيغزفيلد رفض التركيب.' : 'ما زبط التصدير. جرّب كمان مرة.'); return; }
       f.out = [{ job: d.job, at: Date.now(), rev: f.rev }, ...(f.out || [])]; for (let n = 0; n < 150; n++) { await new Promise(y => setTimeout(y, 2500)); const s = await ask(`films?job=${d.job}`).then(x => x.json()).catch(() => null); if (s?.state === 'failed') { f.out.shift(); return void toast('التركيب ما زبط. جرّب كمان مرة.'); } if (s?.state === 'done') { if (F === f && D.open) shown(s, f); return; } } toast('التركيب طوّل. افتحه بعد شوي من «آخر نسخة».');
     } catch { toast('ما زبط التصدير. جرّب كمان مرة.'); } finally { exporting = false; D.classList.remove('saving'); label('صدّر'); dim($('screen')); if (F) draw(); }
   };

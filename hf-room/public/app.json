@@ -1,0 +1,18 @@
+{
+  "client_id": "https://liine24-hf-room.vercel.app/higgs/app.json",
+  "client_name": "Lines Room",
+  "client_uri": "https://liine24.com",
+  "redirect_uris": [
+    "http://localhost:8724/callback",
+    "https://liine24.com/higgs/api/callback"
+  ],
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "scope": "openid email offline_access",
+  "token_endpoint_auth_method": "none"
+}

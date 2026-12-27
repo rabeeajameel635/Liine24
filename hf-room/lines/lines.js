@@ -3,11 +3,11 @@ import { IDEAS } from './ideas.js';
 import { Film, slotAt } from './stage.js';
 import { calm, cover } from '/higgs/films.js';
 import '/higgs/ios.js';
+import { picture, small } from '/higgs/picture.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const btn = (text, fn, cls = 'btn') => { const b = el('button', cls, text); b.type = 'button'; b.onclick = () => fn(b); return b; };
 function toast(t) { const n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => n.classList.remove('on'), 3200); }
-const small = (url, w) => `https://liine24-hf-room.vercel.app/_vercel/image?url=${encodeURIComponent(url)}&w=${w}&q=75`;
 const LOOKS = {
   slab: { name: 'القطعة البيضا', line: 'بطلة كل لقطة', prompt: 'One object only, centered on a plain mid-gray background. A smooth upright rectangular slab with softly rounded corners, about as tall as twice its width, pure white glossy porcelain, thin brushed-silver edge. Clean studio light, one long soft reflection down its face. The face is completely blank. Vertical 9:16. No text, no letters, no logo, no other objects.' },
   look: { name: 'المكان', line: 'الليل والضو الذهبي', prompt: 'An empty night space, vertical 9:16. Deep navy blue air, low fog, very light rain, wet black floor with soft reflections. Fine brushed-silver ripples lie on the floor. One narrow beam of warm gold light crosses low in the frame, bright at its core and fading into the fog. Most of the frame is empty. High contrast, controlled highlights, realistic lens. No people, no sun, no moon, no red, no text, no letters, no logo.' },
@@ -48,7 +48,7 @@ async function collect() {
     if (!it || it.state === 'working') continue;
     const to = e ? { op: 'part', id: e.id, part } : { op: 'show', part };
     if (it.state === 'done' && it.url) { if (await save({ ...to, set: { [ask.kind]: { id: it.id, url: it.url }, ask: null } })) toast(`${NAMES[part] || LOOKS[part].name}: ${ask.kind === 'clip' ? 'اللقطة وصلت' : 'الصورة وصلت'}`); }
-    else if (await save({ ...to, set: { ask: null } })) toast('هيغسفيلد ما قدر يعملها. جرّب وصف أبسط.');
+    else if (await save({ ...to, set: { ask: null } })) toast('هيغزفيلد ما قدر يعملها. جرّب وصف أبسط.');
   }
 }
 const request = (kind, part, prompt, image) => {
@@ -65,9 +65,9 @@ function maker(kind, part, promptOf, target, locked) {
     if (price !== null && asked !== JSON.stringify(body)) price = null;
     const go = price !== null; b.textContent = go ? 'ببعتها…' : 'بشوف السعر…';
     const d = await call('/higgs/api/make', { ...body, ...(go && { go: true, price }) }).catch(() => ({})); b.disabled = false; price = null; b.textContent = first;
-    if (d.status === 401) { D.hf = false; toast('اوصل هيغسفيلد أول من الاستوديو.'); return render(); }
+    if (d.status === 401) { D.hf = false; toast('اوصل هيغزفيلد أول من الاستوديو.'); return render(); }
     if (!go && d.good || d.status === 409) { price = d.price; asked = JSON.stringify(body); b.replaceChildren('دوس ', el('small', '', `${price} كريدت`)); return; }
-    if (!d.good) return toast(d.said ? `هيغسفيلد رفض: ${d.said}` : go ? 'ما وصل رد. شوف الاستوديو قبل ما تعيد.' : 'السعر ما وصل. جرّب كمان مرة.');
+    if (!d.good) return toast(d.said ? `هيغزفيلد رفض: ${d.said}` : go ? 'ما وصل رد. شوف الاستوديو قبل ما تعيد.' : 'السعر ما وصل. جرّب كمان مرة.');
     feedAt = 0; const set = { ask: { kind, prompt: prompt.trim(), id: d.ids?.[0] || null } };
     await save(LOOKS[part] ? { op: 'show', part, set } : { op: 'part', part, set }); redraw(); plan(2500);
   });
@@ -77,13 +77,13 @@ let pickFor = null;
 async function choose(kind, part, cursor) {
   if (!cursor) { pickFor = [kind, part]; $('pickname').textContent = kind === 'clip' ? 'اختار لقطة' : 'اختار صورة'; $('picks').replaceChildren(el('p', 'quiet', 'بفتح شغلك…')); $('pmore').hidden = true; if (!$('pick').open) $('pick').showModal(); }
   const d = await feed(kind === 'clip' ? 'video' : 'image', cursor); if (pickFor?.[0] !== kind || pickFor[1] !== part) return;
-  if (!cursor) $('picks').replaceChildren(); if (!d.good) { $('picks').replaceChildren(el('p', 'quiet', d.status === 401 ? 'اوصل هيغسفيلد أول من الاستوديو، وارجع هون.' : 'هيغسفيلد ما ردّ. جرّب كمان شوي.')); return; }
+  if (!cursor) $('picks').replaceChildren(); if (!d.good) { $('picks').replaceChildren(el('p', 'quiet', d.status === 401 ? 'اوصل هيغزفيلد أول من الاستوديو، وارجع هون.' : 'هيغزفيلد ما ردّ. جرّب كمان شوي.')); return; }
   for (const it of d.items.filter(i => i.state === 'done' && i.url)) { const c = el('button', 'card'), p = el('span', 'pic'); c.type = 'button'; c.setAttribute('aria-label', it.model); p.append(visual({ [kind]: it }, 640)); c.append(p); c.onclick = async () => { c.disabled = true; const set = { [kind]: { id: it.id, url: it.url }, ask: null }; if (await save(LOOKS[part] ? { op: 'show', part, set } : { op: 'part', part, set })) { $('pick').close(); redraw(); } c.disabled = false; }; $('picks').append(c); }
   $('pmore').hidden = !d.next; $('pmore').onclick = () => choose(kind, part, d.next);
 }
 function visual(p, w = 640) {
   if (p?.clip?.url) { const v = el('video'); v.muted = v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; v.src = `${p.clip.url}#t=2.5`; return v; }
-  if (p?.image?.url) { const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.src = small(p.image.url, w); i.onerror = () => { i.onerror = null; i.src = p.image.url; }; return i; }
+  if (p?.image?.url) return picture([small(p.image.url, w), p.image.url], p.head ? `لقطة الخبر: ${p.head}` : 'صورة من الحلقة');
   return '';
 }
 const still = (e, at) => { const f = el('span', 'film'), m = new Film(f); m.set({ ...e, parts: Object.fromEntries(NEWS.map(n => [n, { ...e.parts[n], clip: null, image: null }])), how: { ...e.how, html: null } }, { intro: {} }); m.seek(at); return m.cv; };
@@ -106,8 +106,8 @@ function desk() {
   if (e) { $('lead').href = `#${e.id}`; $('leadwhen').textContent = dayName(e); $('leadname').textContent = `Episode ${e.n}`; $('leadnext').textContent = flowPrompts(e) ? 'خد البرومبت' : GO[stage(e)]; const m = JSON.stringify([e.id, NEWS.map(n => [e.parts[n].clip, e.parts[n].image])]); if (m !== leadMark) { leadMark = m; $('leadfilm').replaceChildren(face(e)); } }
   const om = JSON.stringify(D.list.slice(1).map(x => [x.id, x.rev, x.job?.state])); if (om !== $('old').dataset.m) { $('old').dataset.m = om; $('old').replaceChildren(...D.list.slice(1).map(x => { const a = el('a', 'tool'), c = el('span', 'cover'), b = el('b', '', `Episode ${x.n}`); b.dir = 'ltr'; a.href = `#${x.id}`; c.append(face(x)); a.append(c, b, el('small', '', dayName(x)), el('small', '', flowPrompts(x) ? 'البرومبت جاهز' : NEXT[stage(x)])); return a; })); }
   $('once').replaceChildren(...Object.entries(LOOKS).map(([k, l]) => { const p = k === 'intro' ? D.show.intro : D.show.refs[k], b = el('button'), s = el('span', 'shot'), v = visual(p); b.type = 'button'; s.append(...(v ? [v] : stand(p.ask))); b.append(s, el('b', '', l.name), el('small', '', l.line)); b.onclick = () => openSheet(k); return b; }));
-  const hf = D.hf === false ? ['اوصل هيغسفيلد', 0] : D.hf ? ['جاهز', 1] : ['بفحص…', 0];
-  $('crew').replaceChildren(...[['claude', 'مدير التحرير: بيفحص كل رقم وبيكتب الإخراج', door('claude')], ['grok', 'بيجيب الأخبار', door('grok')], ['gpt', 'بيصمّم حركة الفكرة بالكود', door('gpt')], ['muse', 'الصور، من حسابك بهيغسفيلد', hf], ['omni', 'الفيديو، من حسابك بهيغسفيلد', hf], ['suno', 'الموسيقى، من حسابك بسونو', D.suno == null ? ['بفحص…', 0] : D.suno ? ['جاهز', 1] : ['اوصله من الحلقة', 0]]].map(([n, w, [s, ok]]) => { const li = el('li'), off = D.show.off?.[n], st = el('span', ok && !off ? 'yes' : ''), b = el('b', '', CREW[n] || n); b.style.direction = 'ltr'; b.style.textAlign = 'right'; st.append(el('i'), off ? 'مكتوم' : s); li.append(b, el('small', '', w), st); if (CREW[n]) { const t = el('input'); t.type = 'checkbox'; t.setAttribute('role', 'switch'); t.checked = !off; t.setAttribute('aria-label', `${CREW[n]} شغّال`); t.onchange = async () => { t.disabled = true; if (await save({ op: 'mute', who: n, off: !t.checked })) toast(t.checked ? `${CREW[n]} رجع يشتغل` : `${CREW[n]} مكتوم`); else render(); }; li.append(t); } return li; }));
+  const hf = D.hf === false ? ['اوصل هيغزفيلد', 0] : D.hf ? ['جاهز', 1] : ['بفحص…', 0];
+  $('crew').replaceChildren(...[['claude', 'مدير التحرير: بيفحص كل رقم وبيكتب الإخراج', door('claude')], ['grok', 'بيجيب الأخبار', door('grok')], ['gpt', 'بيصمّم حركة الفكرة بالكود', door('gpt')], ['muse', 'الصور، من حسابك بهيغزفيلد', hf], ['omni', 'الفيديو، من حسابك بهيغزفيلد', hf], ['suno', 'الموسيقى، من حسابك بسونو', D.suno == null ? ['بفحص…', 0] : D.suno ? ['جاهز', 1] : ['اوصله من الحلقة', 0]]].map(([n, w, [s, ok]]) => { const li = el('li'), off = D.show.off?.[n], st = el('span', ok && !off ? 'yes' : ''), b = el('b', '', CREW[n] || n); b.style.direction = 'ltr'; b.style.textAlign = 'right'; st.append(el('i'), off ? 'مكتوم' : s); li.append(b, el('small', '', w), st); if (CREW[n]) { const t = el('input'); t.type = 'checkbox'; t.setAttribute('role', 'switch'); t.checked = !off; t.setAttribute('aria-label', `${CREW[n]} شغّال`); t.onchange = async () => { t.disabled = true; if (await save({ op: 'mute', who: n, off: !t.checked })) toast(t.checked ? `${CREW[n]} رجع يشتغل` : `${CREW[n]} مكتوم`); else render(); }; li.append(t); } return li; }));
   $('bank').replaceChildren(...IDEAS.map(i => { const li = el('li', '', i.title), u = D.list.find(x => x.how?.idea === i.id); if (u) li.append(el('small', '', `Episode ${u.n}`)); return li; }));
 }
 
@@ -228,7 +228,7 @@ function render() {
   $('title').textContent = e ? `Episode ${e.n}` : 'Light Lines'; $('back').href = e ? '#' : '/'; if (e) edition(e); else { film?.pause(); desk(); }
 }
 async function load() {
-  try { const d = await call('/lines/api/lines'); if (!d.good) throw 0; D.list = d.editions; D.show = d.show; render(); await collect(); const e = cur(); if (e?.songs?.some(x => x.state === 'working') && D.suno !== false) { await sound({ op: 'check' }); render(); } } catch { if (!D.show) { $('wait').textContent = 'الغرفة ما فتحت. حدّث الصفحة.'; } }
+  try { const d = await call('/lines/api/lines'); if (!d.good) throw 0; D.list = d.editions; D.show = d.show; render(); await collect(); const e = cur(); if (e?.songs?.some(x => x.state === 'working') && D.suno !== false) { await sound({ op: 'check' }); render(); } } catch { if (!D.show) { Object.assign($('wait'), { className: 'empty', textContent: 'الغرفة ما فتحت. حدّث الصفحة.' }); } }
   plan();
 }
 function plan(ms) { clearTimeout(timer); if (document.hidden) return; if (ms || waiting().length || cur()?.songs?.some(x => x.state === 'working') || D.list.some(e => e.job?.state === 'working')) timer = setTimeout(load, ms || 6000); }
@@ -237,7 +237,7 @@ addEventListener('hashchange', route); document.addEventListener('visibilitychan
 for (const d of document.querySelectorAll('dialog')) { d.addEventListener('close', () => { if (d.id === 'sheet') { sheet = null; $('sheetbody').replaceChildren(); } else { pickFor = null; $('picks').replaceChildren(); } document.body.style.overflow = document.querySelector('dialog[open]') ? 'hidden' : ''; }); d.querySelector('[data-close]').onclick = () => d.close(); }
 for (const b of document.querySelectorAll('[data-new]')) b.onclick = async () => { b.disabled = true; const n = new Date(), day = `${n.getFullYear()}${String(n.getMonth() + 1).padStart(2, '0')}${String(n.getDate()).padStart(2, '0')}`, d = await save({ op: 'new', slot: b.dataset.new, day }); b.disabled = false; if (d) location.hash = d.edition.id; };
 $('check').onclick = () => test();
-$('menu').onclick = async () => { const e = cur(); if (!e || !confirm(`بتحذف Episode ${e.n}؟ الصور واللقطات بتضل بهيغسفيلد.`)) return; const d = await call('/lines/api/lines', { op: 'delete', id: e.id }).catch(() => ({})); if (!d.good) return toast('ما انحذفت.'); D.list = D.list.filter(x => x !== e); location.hash = ''; };
+$('menu').onclick = async () => { const e = cur(); if (!e || !confirm(`بتحذف Episode ${e.n}؟ الصور واللقطات بتضل بهيغزفيلد.`)) return; const d = await call('/lines/api/lines', { op: 'delete', id: e.id }).catch(() => ({})); if (!d.good) return toast('ما انحذفت.'); D.list = D.list.filter(x => x !== e); location.hash = ''; };
 await load(); route();
 call('/lines/api/crew').then(d => { D.door = d.good ? d : { door: 'shut' }; render(); }).catch(() => {}); feed('image').then(render); sound().then(render);
 const came = new URLSearchParams(location.search).get('suno'); if (came) { history.replaceState(null, '', '/lines' + location.hash); toast(came === 'yes' ? 'سونو موصول.' : 'سونو ما وصل. جرّب كمان مرة.'); }

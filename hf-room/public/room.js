@@ -3,6 +3,7 @@ import { calm, cover, film, roll } from './films.js';
 import { frame, zoom } from './ios.js';
 import { filmRoom } from './film.js';
 import { dim, shine } from './light.js';
+import { picture, said, small, still } from './picture.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
@@ -15,8 +16,8 @@ const seen = Number(store.get('hf-seen')) || Infinity;
 const day = at => { if (!at) return 'بدون تاريخ'; const d = new Date(at), n = new Date(), gap = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
   return gap === 0 ? 'اليوم' : gap === 1 ? 'مبارح' : d.toLocaleDateString('ar-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }); };
 const clock = at => (at ? new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
-const pretty = m => (m || 'هيغسفيلد').replace(/_(\d+)_(\d+)/g, ' $1.$2').replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase());
-const small = (url, w) => (/^https:\/\/(d8j0ntlcm91z4|d2ol7oe51mr4n9)\.cloudfront\.net\//.test(url) ? `https://liine24-hf-room.vercel.app/_vercel/image?url=${encodeURIComponent(url)}&w=${w}&q=75` : url);
+const pretty = m => (m || 'هيغزفيلد').replace(/_(\d+)_(\d+)/g, ' $1.$2').replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase());
+const title = it => `${{ video: 'فيديو', image: 'صورة', audio: 'صوت' }[it.type] || 'ملف'} ${pretty(it.model)}، ${day(it.at)} ${clock(it.at)}`;
 function toast(t) { const n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => n.classList.remove('on'), 2200); }
 
 // Videos load their first frame only when their card comes near the screen.
@@ -28,9 +29,7 @@ function card(it, tap = open) {
   if (it.state === 'working') { pic.append(el('span', '', 'عم يشتغل…')); tap = remake; }
   else if (it.state === 'failed' || !it.url) { pic.append(el('span', '', 'ما زبطت')); b.disabled = true; }
   else if (it.type === 'image') {
-    const i = new Image(); i.loading = 'lazy'; i.alt = ''; i.src = it.thumb || small(it.url, 640);
-    i.onerror = () => { i.onerror = () => i.replaceWith(el('span', '', 'الصورة ما فتحت')); i.src = it.url; };
-    pic.append(i);
+    pic.append(still(it, title(it), 640, { gone: i => i.replaceWith(el('span', '', 'الصورة ما فتحت')) }));
   } else if (it.type === 'video') {
     const v = el('video'); v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; v.dataset.src = `${it.url}#t=0.1`;
     if (it.thumb) v.poster = it.thumb;
@@ -75,6 +74,9 @@ function gateShow() {
   const films = ['frozen', 'blue', 'tea', 'castle'].map(film);
   const show = n => { at = n % films.length; films.forEach((f, i) => f.classList.toggle('on', i === at)); if (!wide.matches) { roll(films[at]); setTimeout(() => films.forEach((f, i) => i !== at && !wide.matches && f.pause()), 1200); } };
   reel = { go() { clearInterval(clock); show(at); if (wide.matches) films.forEach(roll); else if (!calm) clock = setInterval(() => $('gate').hidden || document.hidden || show(at + 1), 5500); }, stop() { clearInterval(clock); films.forEach(f => f.pause()); } };
+  // Shown only when all four first pictures are here, or after three seconds with the ones that came.
+  const here = f => new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = f.poster; });
+  Promise.race([Promise.all(films.map(here)), new Promise(ok => setTimeout(ok, 3000))]).then(() => $('reel').classList.add('in'));
   $('reel').replaceChildren(...films); wide.onchange = () => $('gate').hidden || reel.go(); reel.go();
 }
 function gate(message) {
@@ -84,7 +86,7 @@ function gate(message) {
 }
 function status() {
   $('live').hidden = !ok || !$('credits').textContent; $('live').classList.toggle('off', failing);
-  $('warn').hidden = !failing; $('warn').textContent = failing ? 'هيغسفيلد ما ردّ. بجرّب كمان مرة لحالي.' : '';
+  $('warn').hidden = !failing; $('warn').textContent = failing ? 'هيغزفيلد ما ردّ. بجرّب كمان مرة لحالي.' : '';
 }
 const ask = (url, body) => { const go = () => fetch(`/higgs/api/${url}`, body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return navigator.locks ? navigator.locks.request('hf-feed', go) : go(); }; // one tab at a time renews the sign-in
 
@@ -109,7 +111,7 @@ async function load(older = false) {
     const [ask4, which] = location.hash.slice(1).split('='); if (ask4 === 'film') { history.replaceState(null, '', location.pathname); cut.start(which); } else if (ask4 === 'see') { history.replaceState(null, '', location.pathname); if (items.has(which)) open(items.get(which)); } else if (Object.hasOwn(TOOLS, ask4)) { history.replaceState(null, '', location.pathname); studio(ask4); }
     draw();
     store.set('hf-seen', Math.max(Number(store.get('hf-seen')) || 0, ...d.items.map(i => i.at || 0)));
-  } catch { if (mine !== round) return; failing = true; if (!ok) { gate('ما قدرت أوصل لهيغسفيلد هلقيت. جرّب كمان شوي.'); return; } }
+  } catch { if (mine !== round) return; failing = true; if (!ok) { gate('ما قدرت أوصل لهيغزفيلد هلقيت. جرّب كمان شوي.'); return; } }
   finally { if (mine === round) busy = false; }
   status(); plan();
   tail.disconnect(); if (next && !failing) tail.observe($('more')); // asks again when the end is still on screen
@@ -159,7 +161,7 @@ const seenBig = it => it.type === 'image' || it.type === 'video';
 let row = []; // what the strip on top walks through: the work around the one that was opened
 function fill(it, from) {
   current = it; let m;
-  if (it.type === 'image') { m = new Image(); m.alt = ''; m.src = small(it.url, 1200); m.onerror = () => { m.onerror = null; m.src = it.url; }; }
+  if (it.type === 'image') { m = picture([small(it.url, 1200), it.thumb, it.url], said(it) || title(it), { lazy: false }); m.classList.remove('soon'); }
   else if (it.type === '3d') m = el('p', '', 'ملف 3D: افتحه من الأصل');
   else { m = el(it.type); m.controls = true; m.autoplay = true; m.playsInline = true; m.src = it.url; m.onerror = () => m.replaceWith(el('p', '', 'الملف ما فتح. جرّب «الأصل».')); m.play().catch(() => {}); }
   $('vmodel').textContent = pretty(it.model); $('vtime').textContent = `${day(it.at)} ${clock(it.at)}`; tell(it);
@@ -198,7 +200,7 @@ function remake(it) {
 async function again(it) {
   const p = $('prompt'), mine = again.at = {}; p.value = it.prompt || ''; price(); if (it.prompt) return;
   const was = p.placeholder; p.placeholder = 'بجيب نفس البرومبت…'; const t = await words(it); if (again.at !== mine) return; p.placeholder = was;
-  if (t && !p.value) { p.value = t; price(); } else if (!t) $('say').textContent = 'هالملف ما إله برومبت محفوظ بهيغسفيلد. اكتب واحد.';
+  if (t && !p.value) { p.value = t; price(); } else if (!t) $('say').textContent = 'هالملف ما إله برومبت محفوظ بهيغزفيلد. اكتب واحد.';
 }
 for (const d of document.querySelectorAll('dialog')) { d.addEventListener('close', () => { if (d.id === 'demo') $('dstage').replaceChildren(); if (d.id === 'view') { $('stage').replaceChildren(); K?.stop.abort(); K = null; } document.body.style.overflow = document.querySelector('dialog[open]') ? 'hidden' : ''; }); d.querySelector('[data-close]').onclick = () => d.close(); }
 document.querySelector('.seg').onclick = e => {
@@ -206,18 +208,18 @@ document.querySelector('.seg').onclick = e => {
   for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b);
   type = b.dataset.type; round++; busy = false; next = null; items.clear(); cards.clear(); $('days').replaceChildren(); $('empty').hidden = true; load();
 };
-$('connect').onclick = e => { e.currentTarget.classList.add('busy'); e.currentTarget.textContent = 'عم بفتح هيغسفيلد…'; };
+$('connect').onclick = e => { e.currentTarget.classList.add('busy'); e.currentTarget.textContent = 'عم بفتح هيغزفيلد…'; };
 $('out').onclick = async () => { const r = await fetch('/higgs/api/logout', { method: 'POST' }).catch(() => null); if (r?.ok) { ok = 0; gate(); } else toast('ما انفصل. جرّب كمان مرة.'); };
 // Coming back to the tab always asks again: the sign-in may have been made elsewhere meanwhile.
 document.addEventListener('visibilitychange', () => (document.hidden ? clearTimeout(timer) : load()));
 window.addEventListener('focus', () => $('gate').hidden || load());
-window.addEventListener('pageshow', e => { if (e.persisted) { $('connect').classList.remove('busy'); $('connect').textContent = 'اوصل هيغسفيلد'; load(); } });
+window.addEventListener('pageshow', e => { if (e.persisted) { $('connect').classList.remove('busy'); $('connect').textContent = 'اوصل هيغزفيلد'; load(); } });
 const tail = new IntersectionObserver(l => { if (l[0].isIntersecting && next && !busy) load(true); }, { rootMargin: '700px' });
 
 /* covers: the owner's latest work on top, a demo film on each tool */
 let worn = '';
-function thumb(it) {
-  if (it.type === 'image') { const i = new Image(); i.alt = ''; i.src = it.thumb || small(it.url, 640); i.onerror = () => { i.onerror = () => i.remove(); i.src = it.url; }; return i; }
+function thumb(it, w = 640) {
+  if (it.type === 'image') return still(it, title(it), w, { lazy: w === 640 });
   const v = el('video'); v.muted = v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; if (it.thumb) v.poster = it.thumb; v.src = `${it.url}#t=0.1`; return v;
 }
 const FACE = { video: 'self', image: 'slide', camera: 'cutout', extend: 'arch' };
@@ -229,7 +231,7 @@ const ends = new IntersectionObserver(l => { for (const e of l) if (e.isIntersec
 async function shows() {
   const at = showNext; showNext = null; const r = await ask(`shows?cursor=${at}`).catch(() => null), d = r?.ok ? await r.json() : null, box = $('shows'); if (!d?.items) { showNext = at; return; }
   box.querySelector('.end')?.remove();
-  for (const s of d.items) { const b = el('button'), pic = el('span', 'pic'); b.type = 'button'; if (s.pic) { const i = new Image(); i.loading = 'lazy'; i.alt = ''; i.src = s.pic; pic.append(i); } pic.append(el('span', 'play')); b.append(pic, el('b', '', s.name)); b.onclick = () => demo(s, b); box.append(b); }
+  for (const s of d.items) { const b = el('button'), pic = el('span', 'pic'); b.type = 'button'; if (s.pic) pic.append(picture([s.pic], s.name)); pic.append(el('span', 'play')); b.append(pic, el('b', '', s.name)); b.onclick = () => demo(s, b); box.append(b); }
   showNext = d.next; if (d.next) { const m = el('i', 'end'); box.append(m); ends.observe(m); }
   $('showbox').hidden = !box.children.length;
 }
@@ -261,7 +263,7 @@ function covers() {
   const done = [...items.values()].filter(i => i.state === 'done' && i.url).sort((a, b) => b.at - a.at);
   const key = done.slice(0, 8).map(i => i.id).join(); if (key === worn) return; worn = key;
   const top = done.find(i => i.type !== 'audio' && i.type !== '3d'); $('hero').hidden = !top;
-  if (top) { const h = thumb(top); if (h.tagName === 'VIDEO' && !calm) { h.loop = h.autoplay = true; h.setAttribute('muted', ''); } $('heropic').replaceChildren(h); $('heroname').textContent = pretty(top.model); $('hero').onclick = () => open(top, $('heropic')); }
+  if (top) { const h = thumb(top, 1200); if (h.tagName === 'VIDEO' && !calm) { h.loop = h.autoplay = true; h.setAttribute('muted', ''); } $('heropic').replaceChildren(h); $('heroname').textContent = pretty(top.model); $('hero').onclick = () => open(top, $('heropic')); }
 }
 
 /* the studio */
@@ -339,8 +341,8 @@ function price() {
   quoting = setTimeout(async () => {
     const r = await ask('make', body()).catch(() => null), d = await r?.json().catch(() => null); if (mine !== stamp) return;
     if (r?.status === 401) { $('studio').close(); ok = 0; return gate('انتهى الدخول. اوصل من جديد.'); }
-    if (!r?.ok || !d) { button('ما زبط السعر'); $('say').textContent = d?.said ? `هيغسفيلد رفض: ${d.said}` : 'هيغسفيلد ما ردّ. غيّر إشي أو جرّب كمان شوي.'; return; }
-    S.price = d.price; $('say').textContent = d.changed?.length ? `هيغسفيلد رح يعدّل: ${d.changed.join('، ')}` : ''; button(S.sent ? 'ولّد كمان مرة' : 'دوس', `${d.price} كريدت`, true);
+    if (!r?.ok || !d) { button('ما زبط السعر'); $('say').textContent = d?.said ? `هيغزفيلد رفض: ${d.said}` : 'هيغزفيلد ما ردّ. غيّر إشي أو جرّب كمان شوي.'; return; }
+    S.price = d.price; $('say').textContent = d.changed?.length ? `هيغزفيلد رح يعدّل: ${d.changed.join('، ')}` : ''; button(S.sent ? 'ولّد كمان مرة' : 'دوس', `${d.price} كريدت`, true);
   }, 700);
 }
 $('prompt').oninput = price; $('audio').onchange = e => { S.audio = e.target.checked; form(); };
@@ -358,7 +360,7 @@ $('form').onsubmit = async e => {
     pend = Date.now(); button('انبعتت'); $('say').textContent = ''; follow(); $('studio').scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); setTimeout(() => S.sent && price(), 2500); return load();
   }
   if (r?.status === 409) { S.price = d.price; $('say').textContent = 'السعر تغيّر، وما انبعت إشي. شوف السعر الجديد.'; return button('دوس', `${d.price} كريدت`, true); }
-  if (r?.status === 422 || r?.status === 400) { $('say').textContent = `هيغسفيلد رفض، وما انبعت إشي. ${d?.said || ''}`; return button('عدّل وجرّب'); }
+  if (r?.status === 422 || r?.status === 400) { $('say').textContent = `هيغزفيلد رفض، وما انبعت إشي. ${d?.said || ''}`; return button('عدّل وجرّب'); }
   if (r?.status === 401) { $('studio').close(); ok = 0; return gate('انتهى الدخول، وما انبعت إشي. اوصل من جديد.'); }
   // No clear answer: it may be running already, so nothing is sent again by itself.
   $('say').textContent = 'ما وصلني رد أكيد. سكّر وشوف «شغلك» قبل ما تدوس كمان مرة، ممكن تكون اشتغلت.'; button('شوف شغلك أول');
@@ -395,6 +397,6 @@ $('file').onchange = async e => {
 };
 const cut = filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio, again, open, send });
 
-const why = { login: 'الدخول ما كمل. جرّب كمان مرة.', refused: 'هيغسفيلد ما وافق على الدخول. جرّب كمان مرة واضغط موافقة.', expired: 'صفحة الدخول طوّلت وانتهت. جرّب كمان مرة.' }[new URLSearchParams(location.search).get('e')];
+const why = { login: 'الدخول ما كمل. جرّب كمان مرة.', refused: 'هيغزفيلد ما وافق على الدخول. جرّب كمان مرة واضغط موافقة.', expired: 'صفحة الدخول طوّلت وانتهت. جرّب كمان مرة.' }[new URLSearchParams(location.search).get('e')];
 if (location.search) history.replaceState(null, '', '/higgs');
 load(); // a failed way in matters only when there is no sign-in at all

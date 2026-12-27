@@ -2,7 +2,9 @@
 .room .film{box-shadow:none;border-radius:26px}
 .room{display:grid;justify-items:center;margin-inline:calc(50% - 50vw);padding:20px 22px 40px;text-decoration:none}
 .under{margin:-10px 0 22px;color:var(--mute);font-size:18px}
-#wait{padding-top:20vh}
+#wait.empty{padding-top:20vh}
+/* While the room opens, its own shapes stand where the pictures and the names will be. */
+#wait:not(.empty){display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}#wait .soon{height:22px;border-radius:9px;grid-column:1/-1}#wait .soon:first-child{height:min(52svh,520px);border-radius:28px}#wait .soon:nth-child(2){height:44px;width:58%;border-radius:14px}#wait .soon:nth-child(3){width:38%}#wait .tile0{grid-column:auto!important;height:auto!important;aspect-ratio:1;border-radius:var(--R)!important;margin-top:34px}
 .film{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;background:#07142b;border:0;padding:0;container-type:inline-size;color:#fff;direction:ltr;text-align:left}
 .film canvas,.fm,.fm video,.fm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .fm:empty{display:none}

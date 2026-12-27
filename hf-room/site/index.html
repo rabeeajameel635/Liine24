@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,17 +11,16 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/higgs/fonts/arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higgs/fonts/arabic-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/higgs/ios.css">
 <title>LIINE24</title>
 <style>
-/* An iPhone uses its own typeface, San Francisco. These two stand in for it everywhere else. */
-@font-face{font-family:Clear;font-weight:100 900;font-display:swap;src:url(/higgs/fonts/vazirmatn-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:Clear;font-weight:100 900;font-display:swap;src:url(/higgs/fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+2010-206F,U+20AC,U+2122,U+2190-2193}
 /* The first page is the studio itself: everything on it is read live from the studio, and nothing on it is written by hand. */
-:root{color-scheme:light;--ink:#1f232a;--mute:#5c636e;--line:#e6e7ea;--soft:#f4f4f3;--R:24px;--pad:22px}
+:root{color-scheme:light;--ink:#1f232a;--mute:#5c636e;--line:#e6e7ea;--soft:#f6f4ef;--R:24px;--pad:22px}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;position:relative;background:#fff;color:var(--ink);overflow-x:clip;font:400 17px/1.6 -apple-system,"SF Pro Text",Clear,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
+body{margin:0;position:relative;background:#fff;color:var(--ink);overflow-x:clip;font:400 17px/1.6 "LIINE Arabic",-apple-system,"SF Pro Text",Clear,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
 a,button{font:inherit;color:inherit;text-decoration:none}button{border:0;background:none;padding:0;cursor:pointer;text-align:start}
 :focus-visible{outline:2px solid #2f6fb3;outline-offset:3px}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -42,22 +41,22 @@ h2{margin:0;font-size:28px;font-weight:700;line-height:1.3}
 .slide .say{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;min-height:78px;padding:14px 6px 0}
 .say small{font-size:17px;color:var(--mute);line-height:1.4}.say b{grid-column:1;font-size:32px;font-weight:700;line-height:1.25}
 .say em{grid-area:1/2/span 2;font-style:normal;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;border-radius:99px;background:var(--ink);color:#fff;font-size:18px;font-weight:600}
-.wait{background:linear-gradient(100deg,#f1f1f0 35%,#fafafa 50%,#f1f1f0 65%) 0 0/300% 100%;animation:sweep 1.8s linear infinite}@keyframes sweep{from{background-position:100% 0}to{background-position:-50% 0}}
-.dots{display:flex;justify-content:center;gap:7px;height:8px;margin:16px 0 20px}.dots i{width:8px;border-radius:9px;background:rgba(20,25,35,.2);transition:width .7s var(--snappy),background .3s}.dots .on{width:28px;background:var(--ink)}
+
+.dots{display:flex;justify-content:center;gap:7px;height:8px;margin:16px 0 20px}.dots i{width:8px;border-radius:9px;background:rgba(20,25,35,.2);transition:width .7s var(--snappy),background .3s}.dots .on{width:28px;background:var(--live)}
 .strip{scroll-snap-type:x proximity}
 .strip a{flex:none;width:150px;scroll-snap-align:start}.strip .pic{position:relative;display:grid;place-items:center;aspect-ratio:4/5;border-radius:var(--R);overflow:hidden;background:var(--soft)}.strip b,.strip small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}.strip b{font-size:19px;font-weight:600;padding-top:10px;line-height:1.35}.strip small{font-size:16px;color:var(--mute);line-height:1.45}
 .films a{width:200px}.films .pic{aspect-ratio:4/3}.films .pic svg{width:36px;height:36px}.films.none a{width:100%}.films.none .pic{aspect-ratio:auto;height:128px}
 .now .pic{overflow:visible;background:#fff}.now .light{border-radius:calc(var(--R) + 2px)}.now .pic span{font-size:17px;font-weight:600}
-.news{display:grid;grid-template-columns:60px minmax(0,1fr) 20px;gap:14px;align-items:center;background:var(--soft);border-radius:28px;padding:14px 16px}.news i{width:60px;height:60px;border-radius:15px;background:#fff;display:grid;place-items:center}.news b{display:block;font-size:20px;font-weight:600;line-height:1.35}.news small{font-size:16px;color:var(--mute)}.news>svg{width:20px;color:#9aa0a8}
+.news{display:grid;grid-template-columns:60px minmax(0,1fr) 20px;gap:14px;align-items:center;background:var(--soft);border-radius:28px;padding:14px 16px}.news i{width:60px;height:60px;border-radius:15px;background:#fff;display:grid;place-items:center}.news b{display:block;text-align:right;font-size:20px;font-weight:600;line-height:1.35}.news small{font-size:16px;color:var(--mute)}.news>svg{width:20px;color:#9aa0a8}
 .note{background:rgba(255,255,255,.7);border-radius:var(--R);padding:22px;color:var(--mute);margin:4px 0 24px}.note a{display:block;color:var(--ink);font-weight:600;margin-top:6px}
-@media(prefers-reduced-motion:reduce){.wait{animation:none}.dots i{transition:none}}
+@media(prefers-reduced-motion:reduce){.dots i{transition:none}}
 @media(min-width:800px){.slide{width:min(860px,72vw)}.slide>:is(img,video),.slide.wait{height:min(58vh,500px)}.say b{font-size:40px}.strip a{width:190px}.films a{width:260px}.run{margin-inline:calc((100vw - min(100vw,1240px))/-2 - var(--pad));padding-inline:calc((100vw - min(100vw,1240px))/2 + var(--pad));scroll-padding-inline:calc((100vw - min(100vw,1240px))/2 + var(--pad))}}
 </style>
 </head>
 <body>
 <header class="top"><h1 dir="ltr">LIINE24</h1><a class="round" href="/__lock" aria-label="اقفل الموقع"><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></svg></a></header>
 <main>
-  <section id="hero" aria-label="آخر شغلك"><div class="run stagebox" id="slides"><div class="slide wait"></div></div><div class="dots" id="dots" aria-hidden="true"></div></section>
+  <section id="hero" aria-label="آخر شغلك"><div class="run stagebox" id="slides"><div class="slide wait soon"></div></div><div class="dots" id="dots" aria-hidden="true"></div></section>
   <nav class="run chips" aria-label="ابدأ شغل جديد"><a class="chip" href="/higgs#film"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h16v4H4zM8 19h12"/></svg></i>تايم لاين</a><a class="chip" href="/higgs#video"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11v12H4zM15 10l5-3v10l-5-3"/></svg></i>فيديو</a><a class="chip" href="/higgs#image"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg></i>صورة</a><a class="chip" href="/higgs#camera"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v10H4zM4 9l15-4M9 9l3-3M15 9l3-4"/></svg></i>حركة كاميرا</a><a class="chip" href="/lines"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM8 9h8M8 12.500h8M8 16h5"/></svg></i>حلقة أخبار</a></nav>
   <div class="head"><h2>الاستوديو</h2><a class="chip" href="/higgs">ادخل</a></div>
   <div class="run strip films none" id="films"><a href="/higgs#film=new"><span class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><b>تايم لاين جديد</b></a></div>
@@ -78,7 +77,9 @@ const small = (url, w) => (/^https:\/\/(d8j0ntlcm91z4|d2ol7oe51mr4n9)\.cloudfron
 function film(src, at, poster) { const v = el('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; if (poster) v.poster = poster; v.src = `${src}#t=${at}`; return v; }
 function face(it, big) {
   if (it.type === 'video') return film(it.url, .1, it.thumb);
-  const i = new Image(); i.alt = ''; i.decoding = 'async'; i.draggable = false; i.src = big ? small(it.url, 1080) : it.thumb || small(it.url, 640); i.onerror = () => { i.onerror = null; i.src = it.url; }; return i;
+  // The picture service knows two widths only, 640 and 1200, and refuses any other. The original can weigh 20 MB, so it is never the way out.
+  const i = new Image(), left = [small(it.thumb || it.url, big ? 1200 : 640), it.thumb].filter(Boolean), next = () => { const u = left.shift(); if (u) i.src = u; else i.classList.remove('soon'); };
+  i.className = 'soon'; i.alt = (it.prompt || '').replace(/\s+/g, ' ').trim().slice(0, 140) || `صورة من شغلك، ${day(it.at)} ${clock(it.at)}`; i.decoding = 'async'; i.draggable = false; if (big !== 1) i.loading = 'lazy'; i.addEventListener('load', () => i.classList.remove('soon')); i.onerror = next; next(); return i;
 }
 // Draws a part of the page only when what it shows has changed, so nothing jumps while it is being looked at.
 const last = {}, fresh = (k, v) => { const m = JSON.stringify(v); if (last[k] === m) return false; last[k] = m; return true; };
@@ -86,12 +87,12 @@ const eye = new IntersectionObserver(l => { for (const e of l) { const n = e.tar
 function slides(list) {
   if (!fresh('slides', list.map(i => [i.id, day(i.at)]))) return;
   $('dots').replaceChildren(...(list.length > 1 ? list.map((_, i) => el('i', i ? '' : 'on')) : []));
-  $('slides').replaceChildren(...list.map((it, i) => { const a = link(`/higgs#see=${it.id}`, 'slide'), s = el('span', 'say'); a.at = i; s.append(el('small', '', i ? clock(it.at) : `آخر شغلك، ${clock(it.at)}`), el('b', '', day(it.at)), el('em', '', 'افتح')); a.append(face(it, true), s); eye.observe(a); return a; })); $('slides').scrollLeft = 0;
+  $('slides').replaceChildren(...list.map((it, i) => { const a = link(`/higgs#see=${it.id}`, 'slide'), s = el('span', 'say'); a.at = i; s.append(el('small', '', i ? clock(it.at) : `آخر شغلك، ${clock(it.at)}`), el('b', '', day(it.at)), el('em', '', 'افتح')); a.append(face(it, i + 1), s); eye.observe(a); return a; })); $('slides').scrollLeft = 0;
 }
 function strip(list, busy) {
   $('mine').hidden = !list.length && !busy; if (!fresh('strip', [busy, list.map(i => [i.id, day(i.at)])])) return;
   const now = busy ? [link('/higgs', 'now')] : []; for (const a of now) { const p = el('span', 'pic'); p.append(el('span', '', 'عم تنعمل')); a.append(p, el('b', '', busy === 1 ? 'لقطة جديدة' : `${busy} لقطات`)); lamp.then(m => m?.shine(p)); }
-  $('strip').replaceChildren(...now, ...list.map(it => { const a = link(`/higgs#see=${it.id}`), p = el('span', 'pic'); const f = face(it); if (f.tagName === 'IMG') f.loading = 'lazy'; p.append(f); a.append(p, el('b', '', day(it.at)), el('small', '', clock(it.at))); return a; }));
+  $('strip').replaceChildren(...now, ...list.map(it => { const a = link(`/higgs#see=${it.id}`), p = el('span', 'pic'); p.append(face(it)); a.append(p, el('b', '', day(it.at)), el('small', '', clock(it.at))); return a; }));
 }
 const plus = $('films').firstElementChild;
 function films(list) {

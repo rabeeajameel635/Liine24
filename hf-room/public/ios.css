@@ -1,12 +1,18 @@
 /* The layer that floats over every page: the bar, the sheets and the way they move.
    Follows Apple's rule: glass belongs to the controls, never to the content under them. The two curves are Apple's own default springs. */
-:root{--smooth:linear(0,0.045,0.147,0.268,0.39,0.501,0.599,0.682,0.75,0.805,0.849,0.884,0.911,0.932,0.949,0.961,0.971,0.978,0.984,0.988,0.991,0.993,0.995,0.996,0.997,0.998,0.998,0.999,1);--snappy:linear(0,0.047,0.158,0.295,0.436,0.568,0.682,0.776,0.851,0.907,0.948,0.976,0.995,1.006,1.012,1.015,1.015,1.014,1.012,1.01,1.008,1.006,1.004,1.003,1.002,1.001,1.001,1,1);--glass:rgba(255,255,255,.72);--rim:inset 0 1.5px 1px -.5px #fff,inset 0 -1px 1.500px -.5px rgba(20,25,35,.1),0 0 0 .5px rgba(20,25,35,.24),0 6px 22px -8px rgba(14,24,40,.2)}
+/* One Arabic letter shape on every device: IBM Plex Sans Arabic, cut down to the letters used here. Latin letters and numbers stay the phone's own, with Inter where there is none. */
+@font-face{font-family:"LIINE Arabic";font-weight:400 500;font-display:swap;src:url(/higgs/fonts/arabic-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+200C-200F}
+@font-face{font-family:"LIINE Arabic";font-weight:600 900;font-display:swap;src:url(/higgs/fonts/arabic-600.woff2) format("woff2");unicode-range:U+0600-06FF,U+200C-200F}
+@font-face{font-family:Clear;font-weight:100 900;font-display:swap;src:url(/higgs/fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+2010-206F,U+20AC,U+2122,U+2190-2193}
+/* --live is the one crimson, and it means one thing: you are here, or this one is chosen. --sky is the ground a picture lands on. */
+:root{--live:#c8213a;--sky:#eef1f4;--smooth:linear(0,0.045,0.147,0.268,0.39,0.501,0.599,0.682,0.75,0.805,0.849,0.884,0.911,0.932,0.949,0.961,0.971,0.978,0.984,0.988,0.991,0.993,0.995,0.996,0.997,0.998,0.998,0.999,1);--snappy:linear(0,0.047,0.158,0.295,0.436,0.568,0.682,0.776,0.851,0.907,0.948,0.976,0.995,1.006,1.012,1.015,1.015,1.014,1.012,1.01,1.008,1.006,1.004,1.003,1.002,1.001,1.001,1,1);--glass:rgba(255,255,255,.72);--rim:inset 0 1.5px 1px -.5px #fff,inset 0 -1px 1.500px -.5px rgba(20,25,35,.1),0 0 0 .5px rgba(20,25,35,.24),0 6px 22px -8px rgba(14,24,40,.2)}
 @view-transition{navigation:auto}
 
 .dock{position:fixed;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);display:flex;padding:5px;border-radius:99px;background:var(--glass);-webkit-backdrop-filter:blur(32px) saturate(180%);backdrop-filter:blur(32px) saturate(180%);box-shadow:var(--rim);view-transition-name:dock;-webkit-user-select:none;user-select:none}
 .dock a{position:relative;display:grid;justify-items:center;gap:1px;width:82px;padding:8px 0 7px;border-radius:99px;color:#23272e;text-decoration:none;font-size:14px;font-weight:600;line-height:20px;white-space:nowrap;-webkit-touch-callout:none;transition:scale .7s var(--snappy)}
 .dock svg{width:27px;height:27px;fill:currentColor;stroke:none;fill-rule:evenodd}
-.dock [aria-current]:before{content:"";position:absolute;inset:0;border-radius:99px;background:rgba(20,25,35,.085);view-transition-name:tab}
+.dock [aria-current]:before{content:"";position:absolute;inset:0;border-radius:99px;background:rgba(200,33,58,.075);view-transition-name:tab}
+.dock [aria-current]{color:var(--live)}
 @media(max-width:369px){.dock a{width:74px;font-size:13px}}
 .zooming .dock,.zooming .dock [aria-current]:before{view-transition-name:none}
 
@@ -14,6 +20,9 @@
 .top{background:none!important}
 .top:before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:linear-gradient(rgba(255,255,255,.94) 50%,rgba(255,255,255,0));-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent);pointer-events:none}
 .top .round{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--rim)}
+
+/* A picture on its way: its place breathes softly, in its own shape, until it lands. */
+.soon{color:transparent;background:linear-gradient(100deg,var(--sky) 35%,#fafbfc 50%,var(--sky) 65%) 0 0/300% 100%!important;animation:soon 1.8s linear infinite}@keyframes soon{from{background-position:100% 0}to{background-position:-50% 0}}
 
 /* Everything that takes a finger gives a little, and comes back on a spring. */
 :is(.btn,.round,.card,.tool,.item,.chip,.strip button,.folders button,.slot button,.hero,.slide,.roomcard,.take>.btn){transition:scale .7s var(--snappy)}
@@ -52,4 +61,4 @@ dialog:not(.sheet)[style*=translate]{border-radius:36px;overflow:hidden}
 ::view-transition-old(zoom),::view-transition-new(zoom){width:100%;height:100%;object-fit:cover;animation-duration:.3s}
 
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.dock,.top .round{--glass:#fff}.top:before{background:linear-gradient(#fff 70%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media(prefers-reduced-motion:reduce){.light canvas,.light.halo>i+i{animation:none}@view-transition{navigation:none}dialog.sheet[open],dialog::backdrop{animation:none!important}:is(.btn,.round,.card,.tool,.item,.chip,.strip button,.slide,.roomcard,.dock a):active{scale:1}}
+@media(prefers-reduced-motion:reduce){.light canvas,.light.halo>i+i,.soon{animation:none}@view-transition{navigation:none}dialog.sheet[open],dialog::backdrop{animation:none!important}:is(.btn,.round,.card,.tool,.item,.chip,.strip button,.slide,.roomcard,.dock a):active{scale:1}}

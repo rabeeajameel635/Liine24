@@ -1,19 +1,20 @@
 // Builds the whole site as still files with stand-in data, so its look and weight can be judged on a phone before anything goes live.
 // Nothing in it can reach the owner's library, his sign-ins or his credits. Real picture addresses never live in this public repository:
 //   node hf-room/test/preview.mjs <out> <samples.json> <videos.html> <site.js>
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { IDEAS } from '../lines/ideas.js';
 const [out, samples, videos, site] = process.argv.slice(2), root = new URL('..', import.meta.url).pathname;
 const { pictures, films } = JSON.parse(await readFile(samples)), at = Date.now(), H = 36e5, uid = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const there = async l => (await Promise.all(l.map(f => access(`${out}/${f}`).then(() => f, () => null)))).filter(Boolean);
 const put = (name, x) => writeFile(`${out}/mock/${name}.json`, JSON.stringify(x));
 await mkdir(`${out}/mock`, { recursive: true });
 await cp(`${root}/public`, `${out}/higgs`, { recursive: true }); await cp(`${root}/lines`, `${out}/lines`, { recursive: true });
 await cp(`${root}/site/index.html`, `${out}/index.html`); await cp(videos, `${out}/videos.html`);
 execFileSync('node', [`${root}/site/videos.mjs`, `${out}/videos.html`], { stdio: 'inherit' });
 // Its own picture service answers, so every byte can be counted. /gate is the studio before the sign-in.
-for (const f of ['index.html', 'videos.html', 'higgs/room.js', 'higgs/index.html', 'lines/lines.js']) await writeFile(`${out}/${f}`, (await readFile(`${out}/${f}`, 'utf8')).replaceAll('https://liine24-hf-room.vercel.app/_vercel', '/_vercel'));
+for (const f of await there(['index.html', 'videos.html', 'higgs/room.js', 'higgs/picture.js', 'higgs/index.html', 'lines/lines.js'])) await writeFile(`${out}/${f}`, (await readFile(`${out}/${f}`, 'utf8')).replaceAll('https://liine24-hf-room.vercel.app/_vercel', '/_vercel'));
 await cp(`${out}/higgs/index.html`, `${out}/gate.html`);
 // /phone?p=/videos shows a page at a phone's real width and, ten seconds later, says what it weighed.
 await writeFile(`${out}/phone.html`, `<!doctype html><meta charset="utf-8"><title>phone</title><style>body{margin:0;background:#ddd;display:flex;gap:16px;font:14px/1.5 monospace}iframe{border:0;background:#fff;flex:none}</style><iframe></iframe><pre></pre><script>
@@ -46,7 +47,8 @@ await put('lib', { ok: true, lib: { projects: [{ id: 'aaaaaaaaaaaa', name: 'عا
 
 // The lock, drawn by its own code. Here any number opens, and what is pressed is sent nowhere.
 if (site) {
-  const code = (await readFile(site, 'utf8')).replace(/import\{next as (\w+)\}from"@vercel\/functions";import\{get as (\w+),put as (\w+),head as (\w+),del as (\w+)\}from"@vercel\/blob";/, (_, n, g, p, h, d) => `const ${n}=()=>null,${g}=async()=>({statusCode:200,stream:new Response('{"v":1,"salt":"00","iter":1,"hash":"x"}').body}),${p}=async()=>{},${h}=${p},${d}=${p};`);
+  await writeFile(`${out}/../site-tmp.js`, await readFile(site)); if (await access(`${root}/site/lock.mjs`).then(() => true, () => false)) execFileSync('node', [`${root}/site/lock.mjs`, `${out}/../site-tmp.js`], { stdio: 'inherit' });
+  const code = (await readFile(`${out}/../site-tmp.js`, 'utf8')).replace(/import\{next as (\w+)\}from"@vercel\/functions";import\{get as (\w+),put as (\w+),head as (\w+),del as (\w+)\}from"@vercel\/blob";/, (_, n, g, p, h, d) => `const ${n}=()=>null,${g}=async()=>({statusCode:200,stream:new Response('{"v":1,"salt":"00","iter":1,"hash":"x"}').body}),${p}=async()=>{},${h}=${p},${d}=${p};`);
   await writeFile(`${out}/../lock-tmp.mjs`, code); const r = await (await import(pathToFileURL(`${out}/../lock-tmp.mjs`).href)).default(new Request('https://preview.invalid/')), html = await r.text();
   if (r.status !== 401 || !html.includes('id="pad"')) throw new Error('The lock did not draw');
   await writeFile(`${out}/lock.html`, html.replace("document.getElementById('pin').value=first||v;document.getElementById('pin2').value=v;setTimeout(()=>document.getElementById('f').submit(),120)", "setTimeout(()=>{location.href='/'},120)"));
