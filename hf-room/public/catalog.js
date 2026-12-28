@@ -27,7 +27,7 @@ export const LOOK = {
     ['full', 'الجسم كامل', 'full body shot', 'Full shot'],
     ['cowboy', 'من الركبة', 'medium wide cowboy shot', 'Cowboy shot'],
     ['medium', 'متوسطة', 'medium shot', 'Medium'],
-    ['mclose', 'من الصدر', 'medium close-up', 'Medium close-up'],
+    ['mclose', 'من الصدر', 'medium close-up', 'Medium close'],
     ['close', 'قريبة', 'close-up', 'Close-up'],
     ['xclose', 'قريبة جدًا', 'extreme close-up', 'Extreme close'],
     ['macro', 'ماكرو', 'macro detail shot', 'Macro'],
