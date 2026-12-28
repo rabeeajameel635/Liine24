@@ -12,11 +12,11 @@ const put = (name, x) => writeFile(`${out}/mock/${name}.json`, JSON.stringify(x)
 await mkdir(`${out}/mock`, { recursive: true });
 await cp(`${root}/public`, `${out}/higgs`, { recursive: true }); await cp(`${root}/lines`, `${out}/lines`, { recursive: true });
 await cp(`${root}/site/index.html`, `${out}/index.html`); await cp(videos, `${out}/videos.html`);
-execFileSync('node', [`${root}/site/videos.mjs`, `${out}/videos.html`], { stdio: 'inherit' });
+execFileSync('node', [`${root}/site/videos.mjs`, `${out}/videos.html`], { stdio: 'inherit' }); await cp(`${out}/videos.html`, `${out}/badclips.html`);
 // Its own picture service answers, so every byte can be counted. /gate is the studio before the sign-in.
 for (const f of await there(['index.html', 'videos.html', 'higgs/room.js', 'higgs/picture.js', 'higgs/index.html', 'lines/lines.js'])) await writeFile(`${out}/${f}`, (await readFile(`${out}/${f}`, 'utf8')).replaceAll('https://liine24-hf-room.vercel.app/_vercel', '/_vercel'));
 await cp(`${out}/higgs/index.html`, `${out}/gate.html`);
-// /bad and /slow are the front page when no picture arrives, and when the line is slow. /badroom and /slowroom are the studio.
+// /bad and /slow are the front page when no picture arrives, and when the line is slow. /badroom and /slowroom are the studio, /badclips the clips.
 for (const k of ['bad', 'slow']) { await cp(`${out}/index.html`, `${out}/${k}.html`); await cp(`${out}/higgs/index.html`, `${out}/${k}room.html`); }
 // /phone?p=/videos shows a page at a phone's real width and, ten seconds later, says what it weighed.
 await writeFile(`${out}/phone.html`, `<!doctype html><meta charset="utf-8"><title>phone</title><style>body{margin:0;background:#ddd;display:flex;gap:16px;font:14px/1.5 monospace}iframe{border:0;background:#fff;flex:none}</style><iframe></iframe><pre></pre><script>

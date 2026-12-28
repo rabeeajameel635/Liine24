@@ -20,6 +20,8 @@ body,.more{font-family:"LIINE Arabic",-apple-system,"SF Pro Text",Clear,"Segoe U
 /* The count stands beside the name of the page, and crimson marks only what is chosen */
 .tt{display:flex;align-items:baseline;gap:10px;min-width:0}.top .n{font-size:17px;white-space:nowrap}.top .r{flex:none}.top h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .back,.pill.blue{color:var(--ink)}.pill.blue{background:var(--ink);color:#fff}.card.on{outline-color:var(--live)}.card.on .chk{background:var(--live);border-color:var(--live)}
+/* While a picture is on its way, or if it never comes, a drawn sign stands in its place */
+.card .pic:not(:has(.glyph,.ph)){background:#f6f4ef url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2080%2068'%20fill='none'%20stroke='%23a7a59f'%20stroke-width='3.5'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='6'%20y='6'%20width='68'%20height='56'%20rx='13'/%3E%3Cpath%20d='M8%2051l18-17%2014%2013%2011-10%2021%2019'/%3E%3Ccircle%20cx='55'%20cy='24'%20r='5'/%3E%3C/svg%3E") center/80px no-repeat!important}
 /* A card that is far from the screen costs nothing until it comes near */
 .card{content-visibility:auto;contain-intrinsic-size:auto 520px}
 </style>`;
