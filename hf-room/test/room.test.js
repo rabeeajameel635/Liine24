@@ -149,5 +149,6 @@ test('Claude writes the request again in both languages, sees only our own pictu
   const go = (b, o) => send('/lines/api/write', {}, { ...clip, pictures: [url, 'https://evil.example/x.png'], ...b }, o), r = await go({});
   assert.deepEqual(await r.json(), { ar: 'امرأة تلتفت نحو الضوء', en: 'A woman turns toward the light' }); assert.equal(seen[0].images.length, 1); assert.match(seen[0].images[0], /^https:\/\/liine24-hf-room\.vercel\.app\/_vercel\/image/); assert.match(seen[0].prompt, /هي بتلف/); assert.match(seen[0].prompt, /wide shot, slow dolly in/);
   for (const bad of [{ prompt: ' ' }, { prompt: 'a'.repeat(4001) }, { tool: 'constructor' }, { model: 'gpt_image_2_6' }]) assert.equal((await go(bad)).status, 400); assert.equal((await go({}, 'https://evil.example')).status, 403);
+  const same = await (await go({ prompt: 'امرأة تجلس', english: 'A woman stands' })).json(); assert.equal(same.ar, 'امرأة تجلس'); assert.equal(same.en, 'A woman turns toward the light'); assert.match(seen.at(-1).prompt, /امرأة تجلس[\s\S]*A woman stands/);
   fail = Object.assign(new Error('Insufficient funds'), { statusCode: 402 }); const no = await go({}); assert.equal(no.status, 502); assert.equal((await no.json()).why, 'credit');
 });

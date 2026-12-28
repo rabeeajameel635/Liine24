@@ -361,8 +361,8 @@ function form() {
   store.set('hf-studio', JSON.stringify(Object.assign(saved, { [S.tool]: S.model, ratio: S.ratio, look: S.look, audio: S.audio })));
   price();
 }
-const body = () => ({ tool: S.tool, model: S.model, prompt: $('prompt').value, look: S.look, frames: S.frames.map(i => i.id), refs: S.refs.map(i => i.id), clip: S.clip.map(i => i.id), ratio: S.ratio, res: S.res, sec: S.sec, count: S.count, audio: S.audio });
-function missing() { const t = TOOLS[S.tool]; if (t.clip && !S.clip.length) return 'حط الفيديو'; if (!$('prompt').value.trim() && !(t.clip && Object.values(S.look).some(Boolean))) return t.clip ? 'اختار كاميرا أو اكتب' : 'اكتب الوصف'; return ''; }
+const body = () => ({ tool: S.tool, model: S.model, prompt: said(), look: S.look, frames: S.frames.map(i => i.id), refs: S.refs.map(i => i.id), clip: S.clip.map(i => i.id), ratio: S.ratio, res: S.res, sec: S.sec, count: S.count, audio: S.audio });
+function missing() { const t = TOOLS[S.tool]; if (t.clip && !S.clip.length) return 'حط الفيديو'; if (!said().trim() && !(t.clip && Object.values(S.look).some(Boolean))) return t.clip ? 'اختار كاميرا أو اكتب' : 'اكتب الوصف'; return ''; }
 function button(label, note = '', on = false) { $('golabel').textContent = label; $('price').textContent = note; $('go').disabled = !on; }
 const cost = p => `${S.count > 1 ? `${NUM[S.count - 1]}، ` : ''}${p} كريدت`;
 // The price follows every change. The button wakes only when the price on it is the price of what is on the screen.
@@ -377,26 +377,28 @@ function price() {
     S.price = d.price; $('say').textContent = d.changed?.length ? `هيغسفيلد رح يعدّل: ${d.changed.join('، ')}` : ''; button(S.sent ? 'ولّد كمان مرة' : 'دوس', cost(d.price), true);
   }, 700);
 }
-$('prompt').oninput = () => { if (pen.l) pen[pen.l] = $('prompt').value; $('pensay').textContent = ''; price(); }; $('audio').onchange = e => { S.audio = e.target.checked; form(); };
-$('tool').onclick = () => menu('tool', 'الأداة', PAINT[S.tool], Object.entries(TOOLS).map(([k, v]) => [k, v.name, , , , k, PAINT[k]]), S.tool, to => { const a = TOOLS[to], text = $('prompt').value; studio(to, a.clip ? { clip: S.clip } : { refs: S.refs, frames: a.frames ? S.frames : [] }); $('prompt').value = text; price(); });
+$('prompt').oninput = () => { if (pen.send) pen.send = 'en'; $('pensay').textContent = ''; price(); }; $('audio').onchange = e => { S.audio = e.target.checked; form(); };
+$('tool').onclick = () => menu('tool', 'الأداة', PAINT[S.tool], Object.entries(TOOLS).map(([k, v]) => [k, v.name, , , , k, PAINT[k]]), S.tool, to => { const a = TOOLS[to], text = said(); studio(to, a.clip ? { clip: S.clip } : { refs: S.refs, frames: a.frames ? S.frames : [] }); $('prompt').value = text; price(); });
 
-/* Claude beside the request: it studies the words and writes them again in both languages, in the same box. What is in the box is what is sent. */
-const pen = { busy: null, l: '', ar: '', en: '', old: null };
-function forget() { pen.busy?.abort(); Object.assign(pen, { busy: null, l: '', ar: '', en: '', old: null }); $('pensay').textContent = ''; tools2(); }
+/* Claude beside the request: it studies the words and writes them again in both languages: English on top, his Arabic under it.
+   After he changes the Arabic, one press makes the English say the same. The language he touched last is the one that is sent, and it says so. */
+const pen = { busy: null, send: '', old: null };
+function said() { return $(pen.send === 'ar' ? 'arab' : 'prompt').value; }
+function forget() { pen.busy?.abort(); Object.assign(pen, { busy: null, send: '', old: null }); $('arab').value = ''; $('pensay').textContent = ''; tools2(); }
 function tools2() {
-  const has = !!$('prompt').value.trim(); $('claude').disabled = !pen.busy && !has; $('claudesay').textContent = pen.busy ? 'كلود بيدرسها… وقّف' : pen.l ? 'رتّبها كمان مرة' : 'كلود يرتّبها'; $('tongue').hidden = !pen.l || !!pen.busy; for (const b of $('tongue').children) b.setAttribute('aria-pressed', b.dataset.l === pen.l);
-  $('unpen').hidden = pen.old == null || !!pen.busy; $('wipe').hidden = !has || !!pen.busy; $('prompt').readOnly = !!pen.busy; if (pen.busy) shine(document.querySelector('.panel'), document.querySelector('#slots img')); else dim(document.querySelector('.panel'));
+  const has = !!said().trim(), both = !!pen.send; $('claude').disabled = !pen.busy && !has; $('claudesay').textContent = pen.busy ? 'كلود بيدرسها… وقّف' : pen.send === 'ar' ? 'خلّي الإنجليزي زيه' : both ? 'رتّبها كمان مرة' : 'كلود يرتّبها'; $('pair').hidden = $('enline').hidden = !both; $('enline').classList.toggle('on', pen.send === 'en'); $('arline').classList.toggle('on', pen.send === 'ar');
+  $('unpen').hidden = pen.old == null || !!pen.busy; $('wipe').hidden = !has || !!pen.busy; $('prompt').readOnly = $('arab').readOnly = !!pen.busy; if (pen.busy) shine(document.querySelector('.panel'), document.querySelector('#slots img')); else dim(document.querySelector('.panel'));
 }
 const WHYPEN = { credit: 'كلود واقف: رصيده بحساب Vercel فاضي. كلامك زي ما هو.', door: 'كلود واقف: باب Vercel ما فتح. كلامك زي ما هو.', busy: 'كلود مشغول هلقيت. جرّب كمان شوي.', slow: 'كلود طوّل وما ردّ. جرّب كمان مرة.' };
 $('claude').onclick = async () => {
-  if (pen.busy) { pen.busy.abort(); pen.busy = null; return price(); } const text = $('prompt').value; if (!text.trim()) return; const stop = pen.busy = new AbortController(); $('pensay').textContent = ''; $('prompt').blur(); button('كلود بيكتب…'); price();
-  const r = await fetch('/lines/api/write', { method: 'POST', signal: AbortSignal.any ? AbortSignal.any([stop.signal, AbortSignal.timeout(90000)]) : stop.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body(), pictures: [...S.frames, ...S.refs].map(i => i.url) }) }).catch(() => null), d = await r?.json().catch(() => null);
+  if (pen.busy) { pen.busy.abort(); pen.busy = null; return price(); } const text = said(), match = pen.send === 'ar'; if (!text.trim()) return; const stop = pen.busy = new AbortController(); $('pensay').textContent = ''; document.activeElement?.blur(); button('كلود بيكتب…'); price();
+  const r = await fetch('/lines/api/write', { method: 'POST', signal: AbortSignal.any ? AbortSignal.any([stop.signal, AbortSignal.timeout(90000)]) : stop.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body(), ...(match && { english: $('prompt').value }), pictures: [...S.frames, ...S.refs].map(i => i.url) }) }).catch(() => null), d = await r?.json().catch(() => null);
   if (pen.busy !== stop) return; pen.busy = null; // stopped, or the studio moved on to something else
-  if (r?.ok && d?.ar && d?.en) { Object.assign(pen, { old: text, ar: d.ar, en: d.en, l: 'ar' }); $('prompt').value = d.ar; $('pensay').textContent = 'اللغة اللي قدامك هي اللي بتنبعت. عدّل براحتك.'; } else $('pensay').textContent = WHYPEN[d?.why] || 'كلود ما كمّل. كلامك زي ما هو، جرّب كمان مرة.';
+  if (r?.ok && d?.ar && d?.en) { if (!match) pen.old = pen.send ? pen.old : text; pen.send = 'en'; $('prompt').value = d.en; $('arab').value = d.ar; $('pensay').textContent = match ? 'صار الإنجليزي زي العربي.' : 'غيّر بالعربي زي ما بدك، واكبس كلود، والإنجليزي بيصير زيه.'; } else $('pensay').textContent = WHYPEN[d?.why] || 'كلود ما كمّل. كلامك زي ما هو، جرّب كمان مرة.';
   price();
 };
-$('tongue').onclick = e => { const l = e.target.closest('button')?.dataset.l; if (!l || l === pen.l) return; pen.l = l; $('prompt').value = pen[l]; price(); };
-$('wipe').onclick = () => { const old = $('prompt').value; forget(); pen.old = old; $('prompt').value = ''; price(); };
+$('arab').oninput = () => { pen.send = 'ar'; $('pensay').textContent = ''; price(); };
+$('wipe').onclick = () => { const old = said(); forget(); pen.old = old; $('prompt').value = ''; price(); };
 $('unpen').onclick = () => { const old = pen.old; forget(); $('prompt').value = old; price(); };
 $('claudesign').append(sign('claude')); $('wipe').append(sign('trash')); $('unpen').append(sign('back'));
 $('form').onsubmit = async e => {
@@ -406,7 +408,7 @@ $('form').onsubmit = async e => {
   S.sending = false; S.price = null;
   if (r?.ok && d?.ok) {
     const { tool, model, frames, refs, clip, look, ratio, res, sec, count, audio } = S; S.sent = d.ids || []; if (S.into) cut.sent(S.sent[0]);
-    letters.unshift({ ids: S.sent, prompt: $('prompt').value, S: { tool, model, frames, refs, clip, look, ratio, res, sec, count, audio } }); letters.length = Math.min(letters.length, 30); store.set('hf-sent', JSON.stringify(letters));
+    letters.unshift({ ids: S.sent, prompt: said(), S: { tool, model, frames, refs, clip, look, ratio, res, sec, count, audio } }); letters.length = Math.min(letters.length, 30); store.set('hf-sent', JSON.stringify(letters));
     // The form stays as it is. The button sleeps a moment, so one press can never become two.
     pend = Date.now(); button('انبعتت'); $('say').textContent = ''; follow(); $('studio').scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); setTimeout(() => S.sent && price(), 2500); return load();
   }

@@ -52,9 +52,9 @@
     <button type="button" class="pill" id="tool"><span class="badge" id="toolsign"></span><span id="sname"></span><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></button></div>
   <div class="body">
     <button type="button" class="sent" id="sent" hidden><span id="sentpic"></span><div><b id="sentname" role="status"></b><small id="sentnote"></small></div><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="panel"><div id="slots"></div><div class="quick" id="quick" hidden><small id="quickname"></small><div class="reelrow" id="quicks"></div></div><label class="hide" for="prompt">الوصف</label><textarea id="prompt" rows="5" maxlength="4000" dir="auto"></textarea>
+    <div class="panel"><div id="slots"></div><div class="quick" id="quick" hidden><small id="quickname"></small><div class="reelrow" id="quicks"></div></div><label class="hide" for="prompt">الوصف</label><p class="lang" id="enline" hidden><b>English</b><span>هاد اللي بينبعت</span></p><textarea id="prompt" rows="5" maxlength="4000" dir="auto"></textarea>
+      <div id="pair" hidden><p class="lang" id="arline"><b>عربي</b><span>هاد اللي بينبعت</span></p><textarea id="arab" rows="3" maxlength="4000" dir="auto" aria-label="الوصف بالعربي"></textarea></div>
       <div class="pen"><button type="button" class="tint clay" id="claude"><span class="badge" id="claudesign"></span><b id="claudesay">كلود يرتّبها</b></button>
-        <nav class="seg two" id="tongue" aria-label="اللغة اللي بتنبعت" hidden><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">English</button></nav>
         <button type="button" class="mini" id="unpen" aria-label="رجّع كلامي" hidden></button><button type="button" class="mini" id="wipe" aria-label="امسح الكلام" hidden></button></div></div>
     <p class="say" id="pensay" role="status"></p>
     <div class="fields" id="fields"></div>
