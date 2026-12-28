@@ -12,6 +12,7 @@ export const MODELS = {
   seedance_2_5: { name: 'Seedance 2.5', kind: 'video', res: ['720p', '1080p'], ratios: VID, sec: [4, 30], refs: 10, audio: true, edits: true },
   gemini_omni_flash_1_2: { name: 'Gemini Omni 1.2', kind: 'video', res: ['720p', '1080p'], ratios: ['16:9', '9:16'], sec: [3, 15], refs: 7, refSec: 10, omni: true },
 };
+export const COPIES = 4; // the most Higgsfield makes from one request
 export const TOOLS = {
   video: { name: 'استوديو الفيديو', line: 'من فكرة أو صورة للقطة', models: ['magi_2', 'kling_4_5_preview', 'seedance_2_6', 'seedance_2_5', 'gemini_omni_flash_1_2'], frames: 2, ask: 'احكي شو بيصير باللقطة' },
   image: { name: 'استوديو الصور', line: 'كادر واحد، لحد 4K', models: ['nano_banana_3', 'nano_banana_pro', 'seedream_5_5', 'flux_3_1_image', 'muse_image_2_0'], ask: 'احكي شو بالكادر' },

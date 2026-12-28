@@ -49,17 +49,22 @@
 
 <dialog id="studio" class="page sheet" aria-labelledby="sname"><form id="form">
   <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <label class="pill"><span id="sname"></span><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg><select id="tool" aria-label="الأداة"></select></label></div>
+    <button type="button" class="pill" id="tool"><span class="badge" id="toolsign"></span><span id="sname"></span><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></button></div>
   <div class="body">
     <button type="button" class="sent" id="sent" hidden><span id="sentpic"></span><div><b id="sentname" role="status"></b><small id="sentnote"></small></div><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="panel"><div id="slots"></div><div class="quick" id="quick" hidden><small id="quickname"></small><div class="reelrow" id="quicks"></div></div><label class="hide" for="prompt">الوصف</label><textarea id="prompt" rows="5" maxlength="4000" dir="auto"></textarea></div>
+    <div class="panel"><div id="slots"></div><div class="quick" id="quick" hidden><small id="quickname"></small><div class="reelrow" id="quicks"></div></div><label class="hide" for="prompt">الوصف</label><textarea id="prompt" rows="5" maxlength="4000" dir="auto"></textarea>
+      <div class="pen"><button type="button" class="tint clay" id="claude"><span class="badge" id="claudesign"></span><b id="claudesay">كلود يرتّبها</b></button>
+        <nav class="seg two" id="tongue" aria-label="اللغة اللي بتنبعت" hidden><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">English</button></nav>
+        <button type="button" class="mini" id="unpen" aria-label="رجّع كلامي" hidden></button><button type="button" class="mini" id="wipe" aria-label="امسح الكلام" hidden></button></div></div>
+    <p class="say" id="pensay" role="status"></p>
     <div class="fields" id="fields"></div>
     <label class="field wide" id="audiorow"><span><b>صوت مع الفيديو</b><small id="audionote"></small></span><input type="checkbox" role="switch" id="audio"></label>
-    <label class="field wide model"><span><small>الموديل</small><b id="mname" dir="ltr"></b></span><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg><select id="model" aria-label="الموديل"></select></label>
     <p class="say" id="say" role="alert"></p>
   </div>
   <div class="foot"><button class="btn go" id="go" disabled><span id="golabel"></span><small id="price"></small></button></div>
 </form></dialog>
+
+<dialog id="menu" class="page sheet half" aria-labelledby="menuname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="menuname"></h2></div><div class="body" id="menulist"></div></dialog>
 
 <dialog id="pick" class="page sheet" aria-labelledby="pname">
   <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="pname"></h2><label class="up"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg><span id="filelabel">من جوالك</span><input type="file" id="file"></label></div>
@@ -109,6 +114,6 @@
     <div id="songlist"></div></div>
   <audio id="songtry" preload="none"></audio>
 </dialog>
-<p class="toast" id="toast" role="status"></p>
+<div class="toast" id="toast" role="status"></div>
 </body>
 </html>

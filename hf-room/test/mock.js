@@ -34,8 +34,8 @@ export async function mockHiggsfield({ port = 0, table = false } = {}) {
       if (m.method === 'tools/call') {
         const { name, arguments: a } = m.params; st.calls.push(name);
         if (st.fail && name === st.fail) return ok({ isError: true, content: [{ type: 'text', text: 'Invalid request: duration is not supported.\nmore' }] });
-        if (name.startsWith('estimate_')) { st.sent.push(a.params); return ok({ content: [{ type: 'text', text: JSON.stringify({ cost: { credits: Math.ceil(st.cost), credits_exact: st.cost }, quote_ref: 'q' }) }] }); }
-        if (name.startsWith('generate_')) { st.sent.push(a.params); const id = randomUUID(); st.items.unshift({ id, type: name.slice(9), model: a.params.model, status: 'in_progress', url: null, createdAt: Date.now() / 1000, params: a.params }); return ok({ content: [{ type: 'text', text: JSON.stringify({ jobs: [{ id }] }) }] }); }
+        if (name.startsWith('estimate_')) { st.sent.push(a.params); return ok({ content: [{ type: 'text', text: JSON.stringify({ cost: { credits: Math.ceil(st.cost * (a.params.count || 1)), credits_exact: st.cost * (a.params.count || 1) }, quote_ref: 'q' }) }] }); }
+        if (name.startsWith('generate_')) { st.sent.push(a.params); const jobs = Array.from({ length: a.params.count || 1 }, () => ({ id: randomUUID() })); for (const { id } of jobs) st.items.unshift({ id, type: name.slice(9), model: a.params.model, status: 'in_progress', url: null, createdAt: Date.now() / 1000, params: a.params }); return ok({ content: [{ type: 'text', text: JSON.stringify({ jobs }) }] }); }
         if (name === 'media_upload') { const id = randomUUID(); return ok({ content: [{ type: 'text', text: JSON.stringify({ uploads: [{ upload_url: `https://upload.higgsfield.ai/u/${id}?s=1`, media_id: id, url: `https://d2ol7oe51mr4n9.cloudfront.net/u/${id}.jpg` }] }) }] }); }
         if (name === 'media_confirm') return ok({ content: [{ type: 'text', text: '{}' }] });
         if (name === 'account-usage') return ok({ content: [{ type: 'text', text: '{"suno_account":{"credits_remaining":900}}' }] });

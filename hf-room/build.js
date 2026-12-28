@@ -7,7 +7,7 @@ await rm(out, { recursive: true, force: true });
 await cp('public', `${out}/static/higgs`, { recursive: true });
 await build(songs(`${out}/static/higgs/song.js`));
 await cp('lines', `${out}/static/lines`, { recursive: true });
-const rooms = { higgs: ['login', 'callback', 'feed', 'logout', 'upload', 'make', 'shows', 'folders', 'job', 'films'], lines: ['lines', 'crew', 'how', 'sound', 'sunoin', 'sunoback'] };
+const rooms = { higgs: ['login', 'callback', 'feed', 'logout', 'upload', 'make', 'shows', 'folders', 'job', 'films'], lines: ['lines', 'crew', 'how', 'write', 'sound', 'sunoin', 'sunoback'] };
 // The host counts functions, so each room is one function and every address in it is a link to that one.
 for (const [room, names] of Object.entries(rooms)) {
   const base = `${out}/functions/${room}/api`, dir = `${base}/${names[0]}.func`;

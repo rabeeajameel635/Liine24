@@ -131,3 +131,23 @@ test('a timeline is kept whole, refuses an older copy, and is exported exactly a
   assert.equal((await get('/higgs/api/films', {}, { method: 'POST', headers: { origin: 'https://evil.example' }, body: '{"op":"delete"}' })).status, 403); assert.equal((await post({ op: 'delete', id: f.id }))[1].list.length, 0);
   assert.ok(!m.st.calls.slice(-30).some(c => /^generate_/.test(c)));
 });
+test('copies are priced together and made by one press', async () => {
+  const { cookies } = await login(); m.st.calls.length = 0;
+  assert.equal((await (await send('/higgs/api/make', cookies, { ...clip, count: 3 })).json()).price, 37.5);
+  for (const count of [0, 5, 1.5, '2']) assert.equal((await send('/higgs/api/make', cookies, { ...clip, count })).status, 400);
+  const d = await (await send('/higgs/api/make', cookies, { ...clip, count: 3, go: true, price: 37.5 })).json(); assert.equal(d.ids.length, 3); assert.equal(m.st.calls.filter(c => c === 'generate_video').length, 1);
+});
+test('a deleted file leaves every page and can come back', async () => {
+  const { cookies } = await login(), feed = async () => (await (await get('/higgs/api/feed', cookies)).json()).items, it = (await feed()).find(i => i.url);
+  assert.equal((await send('/higgs/api/folders', cookies, { op: 'bin', item: { ...it, url: 'https://evil.example/a.png' } })).status, 400);
+  const d = await (await send('/higgs/api/folders', cookies, { op: 'bin', item: it })).json(); assert.equal(d.bin[0].id, it.id); assert.ok(!(await feed()).some(i => i.id === it.id));
+  assert.deepEqual((await (await send('/higgs/api/folders', cookies, { op: 'back', item: it.id })).json()).bin, []); assert.ok((await feed()).some(i => i.id === it.id));
+});
+test('Claude writes the request again in both languages, sees only our own pictures, and says why when it cannot', async () => {
+  const { setTalk } = await import('../lib/crew.js'), seen = []; let fail = null; const url = 'https://d8j0ntlcm91z4.cloudfront.net/u/a.png';
+  setTalk(async a => { seen.push(a); if (fail) throw fail; return 'Sure: {"ar":"امرأة تلتفت نحو الضوء","en":"A woman turns toward the light"}'; });
+  const go = (b, o) => send('/lines/api/write', {}, { ...clip, pictures: [url, 'https://evil.example/x.png'], ...b }, o), r = await go({});
+  assert.deepEqual(await r.json(), { ar: 'امرأة تلتفت نحو الضوء', en: 'A woman turns toward the light' }); assert.equal(seen[0].images.length, 1); assert.match(seen[0].images[0], /^https:\/\/liine24-hf-room\.vercel\.app\/_vercel\/image/); assert.match(seen[0].prompt, /هي بتلف/); assert.match(seen[0].prompt, /wide shot, slow dolly in/);
+  for (const bad of [{ prompt: ' ' }, { prompt: 'a'.repeat(4001) }, { tool: 'constructor' }, { model: 'gpt_image_2_6' }]) assert.equal((await go(bad)).status, 400); assert.equal((await go({}, 'https://evil.example')).status, 403);
+  fail = Object.assign(new Error('Insufficient funds'), { statusCode: 402 }); const no = await go({}); assert.equal(no.status, 502); assert.equal((await no.json()).why, 'credit');
+});
