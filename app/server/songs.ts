@@ -7,6 +7,7 @@ import { createReadStream, createWriteStream, existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile, copyFile, rm } from 'node:fs/promises';
 import { pipeline } from 'node:stream/promises';
 import { join, extname } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import type { DB } from './db.ts';
 import { importFile } from './media.ts';
 import { decode, peaks, tempo, beatOffset, parseSrt, sectionsFromCues, makeGrid, trackBeats, type Cue } from './audio.ts';
@@ -274,17 +275,18 @@ export async function songRoutes(app: FastifyInstance, db: DB, dataDir: string) 
 
   // FCPXML for Final Cut: finished segments on the song timeline, audio underneath
   app.get('/api/songs/:id/fcpxml', async (req, reply) => {
-    const { id } = req.params as { id: string }; const s = song(id)!;
+    const { id } = req.params as { id: string }; const s = song(id);
+    if (!s) return reply.code(404).send({ what: 'الأغنية مش موجودة' });
     const fps = 25, fr = (t: number) => `${Math.round(t * fps)}/${fps}s`;
     const done = segs(id).filter(g => (g.status === 'done' || g.status === 'editing') && g.video_asset_id);
     const assets: string[] = [], clips: string[] = [];
     const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
     const ap = audioPath(s);
-    if (ap) assets.push(`<asset id="a0" name="${esc(String(s.title))}" start="0s" duration="${fr(Number(s.duration))}" hasAudio="1" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file://${esc(ap)}"/></asset>`);
+    if (ap) assets.push(`<asset id="a0" name="${esc(String(s.title))}" start="0s" duration="${fr(Number(s.duration))}" hasAudio="1" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="${esc(pathToFileURL(ap).href)}"/></asset>`);
     done.forEach((g, i) => {
       const a = db.prepare('SELECT work_path, duration FROM asset WHERE id = ?').get(String(g.video_asset_id)) as { work_path: string; duration: number };
       const len = Math.min(Number(g.end_s) - Number(g.start_s), Number(a.duration ?? 0) || 999);
-      assets.push(`<asset id="v${i + 1}" name="${esc(`${g.idx}`)}" start="0s" duration="${fr(Number(a.duration ?? len))}" hasVideo="1" format="r1"><media-rep kind="original-media" src="file://${esc(a.work_path)}"/></asset>`);
+      assets.push(`<asset id="v${i + 1}" name="${esc(`${g.idx}`)}" start="0s" duration="${fr(Number(a.duration ?? len))}" hasVideo="1" format="r1"><media-rep kind="original-media" src="${esc(pathToFileURL(a.work_path).href)}"/></asset>`);
       clips.push(`<asset-clip ref="v${i + 1}" lane="1" offset="${fr(Number(g.start_s))}" start="0s" duration="${fr(len)}" name="مقطع ${g.idx}"/>`);
     });
     const dur = fr(Number(s.duration ?? 0));

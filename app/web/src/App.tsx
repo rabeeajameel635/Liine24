@@ -125,11 +125,11 @@ function Inspector({ a }: { a: Asset }) {
 function Redirect({ to }: { to: string }) { useEffect(() => { location.replace(to); }, [to]); return null; }
 
 function Studio({ go }: { go: (v: Route['view']) => void }) {
-  const [d, setD] = useState<{ poster: string | null; title: string; donia: string | null; waiting: number; inspo: string | null; inspoN: number; gallery: string | null; galleryN: number } | null>(null);
+  const [d, setD] = useState<{ poster: string | null; title: string; donia: string | null; doniaOk: boolean; waiting: number; inspo: string | null; inspoN: number; gallery: string | null; galleryN: number } | null>(null);
   useEffect(() => {
     Promise.all([fetch('/api/songs').then(r => r.json()), fetch('/api/characters/donia').then(r => r.json()).catch(() => null), fetch('/api/connections').then(r => r.json()).catch(() => null), fetch('/api/inspiration').then(r => r.json()).catch(() => null), fetch('/api/gallery').then(r => r.json()).catch(() => null)]).then(([s, c, k, ins, gal]) => {
       const song = s.songs?.[0]; const hair = c?.refs?.find((r: { label?: string }) => r.label?.includes('المشبك'));
-      setD({ poster: song?.poster ?? null, title: song?.title ?? '', donia: hair?.thumb ?? c?.refs?.[0]?.thumb ?? null, waiting: (k?.services ?? []).filter((x: { kind: string; status: string }) => x.kind === 'mcp' && x.status !== 'connected').length,
+      setD({ poster: song?.poster ?? null, title: song?.title ?? '', donia: hair?.thumb ?? c?.refs?.[0]?.thumb ?? null, doniaOk: !!c?.approved, waiting: (k?.services ?? []).filter((x: { kind: string; status: string }) => x.kind === 'mcp' && x.status !== 'connected').length,
         inspo: ins?.items?.find((x: { thumb: string | null }) => x.thumb?.startsWith('/'))?.thumb ?? null, inspoN: ins?.items?.length ?? 0,
         gallery: gal?.items?.find((x: { thumb: string | null }) => x.thumb)?.thumb ?? null, galleryN: gal?.items?.length ?? 0 });
     });
@@ -139,7 +139,7 @@ function Studio({ go }: { go: (v: Route['view']) => void }) {
       <PageHead title="الاستوديو" line="كل أدوات الكليب" />
       <div className="studio-grid">
         <Card img={d?.poster} title="الأغنية" line="الكليب الحالي" onClick={() => { location.hash = '/board/iatw-v44'; }} />
-        <Card img={d?.donia} title="الشخصيات" line="دنيا معتمدة" onClick={() => go('characters')} />
+        <Card img={d?.donia} title="الشخصيات" line={d ? (d.doniaOk ? 'دنيا معتمدة' : 'دنيا مستنية اعتمادك') : ' '} onClick={() => go('characters')} />
       </div>
       <Row icon={At} title="الثوابت" line="@دنيا · @الممر · @اللوفر" onClick={() => go('constants')} />
       <Row icon={Lightbulb} img={d?.inspo} title="الإلهام" line={d ? `${arNum(d.inspoN)} عمل من المصادر` : ' '} onClick={() => go('inspiration')} />
