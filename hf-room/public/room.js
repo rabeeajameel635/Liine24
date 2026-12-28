@@ -3,7 +3,7 @@ import { calm, cover, film, roll } from './films.js';
 import { frame, zoom } from './ios.js';
 import { filmRoom } from './film.js';
 import { dim, shine } from './light.js';
-import { picture, still } from './picture.js';
+import { filmed, picture, still } from './picture.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
@@ -32,8 +32,7 @@ function card(it, tap = open) {
     pic.append(still(it, title(it)));
   } else if (it.type === 'video') {
     const v = el('video'); v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; v.dataset.src = `${it.url}#t=0.1`;
-    if (it.thumb) v.poster = it.thumb;
-    near.observe(v); pic.append(v, el('span', 'play'));
+    near.observe(filmed(v, it.thumb, title(it))); pic.append(v, el('span', 'play'));
   } else pic.append(it.type === 'audio' ? '' : el('span', '', '3D'), el('span', 'play'));
   if (it.state === 'done' && it.at > seen) pic.append(el('span', 'new', 'جديد'));
   if (it.type === 'audio' && it.state === 'done') { b.classList.add('sound'); const model = el('b', '', pretty(it.model)); model.dir = 'ltr'; name.append(model); pic.append(name); }
@@ -161,7 +160,7 @@ const seenBig = it => it.type === 'image' || it.type === 'video';
 let row = []; // what the strip on top walks through: the work around the one that was opened
 function fill(it, from) {
   current = it; let m;
-  if (it.type === 'image') { m = still(it, title(it), 1200, { lazy: false }); m.classList.remove('soon'); }
+  if (it.type === 'image') { m = still(it, title(it), 1200, { lazy: false }); }
   else if (it.type === '3d') m = el('p', '', 'ملف 3D: افتحه من الأصل');
   else { m = el(it.type); m.controls = true; m.autoplay = true; m.playsInline = true; m.src = it.url; m.onerror = () => m.replaceWith(el('p', '', 'الملف ما فتح. جرّب «الأصل».')); m.play().catch(() => {}); }
   $('vmodel').textContent = pretty(it.model); $('vtime').textContent = `${day(it.at)} ${clock(it.at)}`; tell(it);
@@ -220,7 +219,7 @@ const tail = new IntersectionObserver(l => { if (l[0].isIntersecting && next && 
 let worn = '';
 function thumb(it, w = 640) {
   if (it.type === 'image') return still(it, title(it), w, { lazy: w === 640 });
-  const v = el('video'); v.muted = v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; if (it.thumb) v.poster = it.thumb; v.src = `${it.url}#t=0.1`; return v;
+  const v = el('video'); v.muted = v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; filmed(v, it.thumb, title(it)); v.src = `${it.url}#t=0.1`; return v;
 }
 const FACE = { video: 'self', image: 'slide', camera: 'cutout', extend: 'arch' };
 const ICON = { video: 'M4 6h11v12H4zM15 10l5-3v10l-5-3', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4', camera: 'M4 9h16v10H4zM4 9l15-4M9 9l3-3M15 9l3-4', extend: 'M4 7h9v10H4zM16 12h5M18 9l3 3-3 3' };
