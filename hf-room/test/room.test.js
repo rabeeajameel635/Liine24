@@ -152,3 +152,8 @@ test('Claude writes the request again in both languages, sees only our own pictu
   const same = await (await go({ prompt: 'امرأة تجلس', english: 'A woman stands' })).json(); assert.equal(same.ar, 'امرأة تجلس'); assert.equal(same.en, 'A woman turns toward the light'); assert.match(seen.at(-1).prompt, /امرأة تجلس[\s\S]*A woman stands/);
   fail = Object.assign(new Error('Insufficient funds'), { statusCode: 402 }); const no = await go({}); assert.equal(no.status, 502); assert.equal((await no.json()).why, 'credit');
 });
+
+test('the only script written inside a page is the one the policy names', async () => {
+  const { createHash } = await import('node:crypto'), { readFile } = await import('node:fs/promises'), policy = await readFile(new URL('../vercel.json', import.meta.url), 'utf8');
+  for (const page of ['public', 'lines']) { const html = await readFile(new URL(`../${page}/index.html`, import.meta.url), 'utf8'), inside = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]; assert.equal(inside.length, 1); assert.ok(policy.includes(`'sha256-${createHash('sha256').update(inside[0][1]).digest('base64')}'`)); }
+});
