@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { IDEAS } from '../lines/ideas.js';
 const [out, samples, videos, site] = process.argv.slice(2), root = new URL('..', import.meta.url).pathname;
-const { pictures, films } = JSON.parse(await readFile(samples)), at = Date.now(), H = 36e5, uid = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const { pictures, films, items: own } = JSON.parse(await readFile(samples)), at = Date.now(), H = 36e5, uid = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const there = async l => (await Promise.all(l.map(f => access(`${out}/${f}`).then(() => f, () => null)))).filter(Boolean);
 const put = (name, x) => writeFile(`${out}/mock/${name}.json`, JSON.stringify(x));
 await mkdir(`${out}/mock`, { recursive: true });
@@ -16,6 +16,8 @@ execFileSync('node', [`${root}/site/videos.mjs`, `${out}/videos.html`], { stdio:
 // Its own picture service answers, so every byte can be counted. /gate is the studio before the sign-in.
 for (const f of await there(['index.html', 'videos.html', 'higgs/room.js', 'higgs/picture.js', 'higgs/index.html', 'lines/lines.js'])) await writeFile(`${out}/${f}`, (await readFile(`${out}/${f}`, 'utf8')).replaceAll('https://liine24-hf-room.vercel.app/_vercel', '/_vercel'));
 await cp(`${out}/higgs/index.html`, `${out}/gate.html`);
+// /bad and /slow are the front page when no picture arrives, and when the line is slow. /badroom and /slowroom are the studio.
+for (const k of ['bad', 'slow']) { await cp(`${out}/index.html`, `${out}/${k}.html`); await cp(`${out}/higgs/index.html`, `${out}/${k}room.html`); }
 // /phone?p=/videos shows a page at a phone's real width and, ten seconds later, says what it weighed.
 await writeFile(`${out}/phone.html`, `<!doctype html><meta charset="utf-8"><title>phone</title><style>body{margin:0;background:#ddd;display:flex;gap:16px;font:14px/1.5 monospace}iframe{border:0;background:#fff;flex:none}</style><iframe></iframe><pre></pre><script>
 const q = new URLSearchParams(location.search), f = document.querySelector('iframe'), kind = n => /\\.(png|webp|jpe?g)|_vercel.image/.test(n) ? 'pictures' : /\\.mp4/.test(n) ? 'video' : /woff2/.test(n) ? 'fonts' : 'page';
@@ -29,8 +31,10 @@ await Promise.all(pictures.map(async (u, i) => writeFile(`${out}/mock/s${i}.webp
 
 // The studio's answers
 const TEXT = ['بنت ماشية بممر غامق وراها خط قرمزي على الأرض', 'لقطة واسعة لمكان فاضي وضو دافي من جنب', 'وجه قريب، ضو ناعم، ونظرة هادية'];
-const items = [...pictures.map((u, i) => ({ id: uid(i), type: 'image', url: u, at: at - i * 5 * H, thumb: u.replace(/\.png$/, '_min.webp'), state: 'done', model: ['nano_banana_3', 'muse_image_2_0', 'seedream_5_5'][i % 3], prompt: TEXT[i % 3] })), ...films.map((u, i) => ({ id: uid(90 + i), type: 'video', url: u, at: at - (7 + i * 20) * H, thumb: null, state: 'done', model: 'kling_4_5', prompt: TEXT[1] }))];
+const items = own ? own.map((x, i) => ({ id: uid(i), state: 'done', ...x })) : [...pictures.map((u, i) => ({ id: uid(i), type: 'image', url: u, at: at - i * 5 * H, thumb: u.replace(/\.png$/, '_min.webp'), state: 'done', model: ['nano_banana_3', 'muse_image_2_0', 'seedream_5_5'][i % 3], prompt: TEXT[i % 3] })), ...films.map((u, i) => ({ id: uid(90 + i), type: 'video', url: u, at: at - (7 + i * 20) * H, thumb: null, state: 'done', model: 'kling_4_5', prompt: TEXT[1] }))];
 await put('feed', { items, next: null, credits: 2748 });
+await put('bad', { items: items.map((x, i) => ({ ...x, url: `https://d8j0ntlcm91z4.cloudfront.net/gone-${i}.png`, thumb: `/mock/gone-${i}.webp` })), next: null, credits: 2748 });
+await put('slow', { items: items.map((x, i) => ({ ...x, type: 'image', url: `/api/slow?s=20&n=${i % pictures.length}`, thumb: `/api/slow?s=6&n=${i % pictures.length}` })), next: null, credits: 2748 });
 const clip = (u, i) => ({ k: `c${i}aaa`, id: uid(90 + i), src: 'job', url: u, dur: 10000, in: 0, out: 5000, n: i + 1, model: 'kling_4_5' });
 await put('films', { list: [{ id: 'f1', name: 'فيلم تجربة', at, rev: 1, ratio: '16:9', clips: films.map(clip), song: null, out: [] }] });
 await put('folders', { list: [{ id: 'a1', name: 'لقطات تجربة', items: items.slice(0, 4) }] }); await put('shows', { items: [], next: null, total: 0 });

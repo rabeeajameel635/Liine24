@@ -83,7 +83,7 @@ async function choose(kind, part, cursor) {
 }
 function visual(p, w = 640) {
   if (p?.clip?.url) { const v = el('video'); v.muted = v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; v.src = `${p.clip.url}#t=2.5`; return v; }
-  if (p?.image?.url) return picture([small(p.image.url, w), p.image.url], p.head ? `لقطة الخبر: ${p.head}` : 'صورة من الحلقة');
+  if (p?.image?.url) return picture([small(p.image.url, w)], p.head ? `لقطة الخبر: ${p.head}` : 'صورة من الحلقة');
   return '';
 }
 const still = (e, at) => { const f = el('span', 'film'), m = new Film(f); m.set({ ...e, parts: Object.fromEntries(NEWS.map(n => [n, { ...e.parts[n], clip: null, image: null }])), how: { ...e.how, html: null } }, { intro: {} }); m.seek(at); return m.cv; };

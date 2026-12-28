@@ -3,7 +3,7 @@ import { calm, cover, film, roll } from './films.js';
 import { frame, zoom } from './ios.js';
 import { filmRoom } from './film.js';
 import { dim, shine } from './light.js';
-import { picture, said, small, still } from './picture.js';
+import { picture, still } from './picture.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
@@ -29,7 +29,7 @@ function card(it, tap = open) {
   if (it.state === 'working') { pic.append(el('span', '', 'عم يشتغل…')); tap = remake; }
   else if (it.state === 'failed' || !it.url) { pic.append(el('span', '', 'ما زبطت')); b.disabled = true; }
   else if (it.type === 'image') {
-    pic.append(still(it, title(it), 640, { gone: i => i.replaceWith(el('span', '', 'الصورة ما فتحت')) }));
+    pic.append(still(it, title(it)));
   } else if (it.type === 'video') {
     const v = el('video'); v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; v.dataset.src = `${it.url}#t=0.1`;
     if (it.thumb) v.poster = it.thumb;
@@ -161,7 +161,7 @@ const seenBig = it => it.type === 'image' || it.type === 'video';
 let row = []; // what the strip on top walks through: the work around the one that was opened
 function fill(it, from) {
   current = it; let m;
-  if (it.type === 'image') { m = picture([small(it.url, 1200), it.thumb, it.url], said(it) || title(it), { lazy: false }); m.classList.remove('soon'); }
+  if (it.type === 'image') { m = still(it, title(it), 1200, { lazy: false }); m.classList.remove('soon'); }
   else if (it.type === '3d') m = el('p', '', 'ملف 3D: افتحه من الأصل');
   else { m = el(it.type); m.controls = true; m.autoplay = true; m.playsInline = true; m.src = it.url; m.onerror = () => m.replaceWith(el('p', '', 'الملف ما فتح. جرّب «الأصل».')); m.play().catch(() => {}); }
   $('vmodel').textContent = pretty(it.model); $('vtime').textContent = `${day(it.at)} ${clock(it.at)}`; tell(it);
