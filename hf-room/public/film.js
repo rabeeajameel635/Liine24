@@ -23,7 +23,7 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
   }
   const back = (from, to) => { if (!from.length) return; to.push(copy()); Object.assign(F, JSON.parse(from.pop())); if (!F.clips.some(c => c.k === opened)) opened = null; halt(); draw(); later(); };
   $('undo').onclick = () => back(undo, redo); $('redo').onclick = () => back(redo, undo);
-  async function load() { const r = await post().catch(() => null), d = r?.ok ? await r.json() : null; if (d) { films = d.list; shelf(); } return !!d; }
+  async function load() { let r; for (let n = 0; n < 3; n++) { r = await post().catch(() => null); if (r?.ok) break; await new Promise(go => setTimeout(go, 900 * (n + 1))); } const d = r?.ok ? await r.json() : null; if (d) { films = d.list; shelf(); } return !!d; }
 
   /* still frames, taken one after the other by a single hidden player */
   const eye = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }), kept = new Map(); let line = Promise.resolve();

@@ -245,7 +245,8 @@ function demo(s, from) {
 /* folders */
 let folders = [], inside = null, dropped = [];
 const gone = new Set(), HUES = ['mint', 'violet', 'sky', 'gold', 'rose', 'steel'];
-const folderCall = async b => { const r = await fetch('/higgs/api/folders', b && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).catch(() => null), d = await r?.json().catch(() => null); if (r?.ok) { folders = d.list; dropped = d.bin || []; gone.clear(); for (const i of dropped) { gone.add(i.id); items.delete(i.id); } drawFolders(); return true; } if (b) toast(d?.why === 'same' ? 'في مجلد بنفس الاسم.' : 'ما انحفظ. جرّب كمان مرة.'); return false; };
+const folderCall = async b => { const r = await fetch('/higgs/api/folders', b && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).catch(() => null), d = await r?.json().catch(() => null); if (!r?.ok && !b && ++folderCall.n < 3) { await new Promise(go => setTimeout(go, 900 * folderCall.n)); return folderCall(); } if (r?.ok) { folders = d.list; dropped = d.bin || []; gone.clear(); for (const i of dropped) { gone.add(i.id); items.delete(i.id); } drawFolders(); return true; } if (b) toast(d?.why === 'same' ? 'في مجلد بنفس الاسم.' : 'ما انحفظ. جرّب كمان مرة.'); return false; };
+folderCall.n = 0; // a list that did not come is asked for again by itself
 async function newFolder() { const name = prompt('اسم المجلد')?.trim(); return name && await folderCall({ op: 'new', name }) ? folders.at(-1) : null; }
 function drawFolders() {
   const trash = inside === 'bin' && dropped.length ? { id: 'bin', name: 'المحذوف', items: dropped.map(i => ({ ...i, bin: true })) } : null, held = x => x.items.filter(i => !gone.has(i.id)), f = trash || folders.find(x => x.id === inside); if (!f) inside = null;
