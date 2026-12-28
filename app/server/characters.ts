@@ -39,7 +39,7 @@ export async function characterRoutes(app: FastifyInstance, db: DB) {
       id: c.id, name: c.name, brand: c.brand, line: c.line, version: c.version, approved,
       locked_text: c.locked_text, modesty: c.modesty, voice: c.voice,
       wardrobe: JSON.parse(String(c.wardrobe || '{}')), forbidden: JSON.parse(String(c.forbidden || '[]')),
-      identity: { baseline: c.identity_baseline, threshold: c.identity_threshold, model: null },
+      identity: { baseline: !!db.prepare('SELECT 1 FROM asset WHERE character_id = ? AND face_baseline = 1').get(id), threshold: c.identity_threshold },
       refs: refs.map(r => ({ id: r.id, label: r.label, role: r.role, locked: !!r.locked, approved: !!r.approved, thumb: `/media/${r.id}/thumb`, src: `/media/${r.id}/work`, palette: pal[String(r.id)] ?? null }))
     };
   });
@@ -55,7 +55,10 @@ export async function characterRoutes(app: FastifyInstance, db: DB) {
 /** Seed Donia's card text from the decisions recorded in projects/i-am-the-world/README.md (4 Nov 2026). Draft until approved. */
 export function seedDonia(db: DB) {
   const c = db.prepare(`SELECT locked_text FROM character WHERE id = 'donia'`).get() as { locked_text: string } | undefined;
-  if (!c || c.locked_text) return;
+  if (c?.locked_text) return;
+  // The Mac starts empty and never runs import-higgsfield.ts, so the row has to be made here: @دنيا takes its fixed text from it.
+  db.prepare(`INSERT OR IGNORE INTO character (id, brand_id, name, modesty) VALUES ('donia', 'liine24', 'دنيا', ?)`)
+    .run('الصدر والضهر مغطيين، ومفيش شفافية زيادة. القصّات الضيقة والكتف الواحد مسموحين.');
   const wardrobe = {
     reference: 'Donia-Final (Higgsfield): Head sheet 2K + شيت الأربع زوايا + turnaround',
     sheet: 'DONIA_WARDROBE_LOCK_v2',
@@ -138,8 +141,11 @@ export async function pieceRoutes(app: FastifyInstance, db: DB, dataDir: string)
     reply.type('image/jpeg'); const { createReadStream } = await import('node:fs'); return reply.send(createReadStream(out));
   });
 
-  app.post('/api/pieces/:id/approve', async req => {
+  app.post('/api/pieces/:id/approve', async (req, reply) => {
     const { id } = req.params as { id: string };
+    const p = db.prepare('SELECT hex FROM wardrobe_piece WHERE id = ?').get(id) as { hex: string | null } | undefined;
+    if (!p) return reply.code(404).send({ what: 'مش موجود' });
+    if (!(JSON.parse(p.hex ?? '[]') as string[]).length) return reply.code(409).send({ what: 'الألوان لسه ما اتقاستش', fix: 'لازم صورة المرجع تنزل الأول.' });
     db.prepare(`UPDATE wardrobe_piece SET approved_at = datetime('now') WHERE id = ?`).run(id);
     return { approved: true };
   });

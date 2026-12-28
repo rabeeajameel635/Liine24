@@ -9,7 +9,7 @@ type Piece = { id: string; name: string; hex: string[]; approved: boolean; crop:
 type Card = {
   id: string; name: string; brand: string; line: string; version: number; approved: boolean; locked_text: string; modesty: string; voice: string | null;
   wardrobe: { reference?: string; sheet?: string; looks?: string[]; constants?: string[] }; forbidden: string[];
-  identity: { baseline: number | null; threshold: number; model: string | null }; refs: Ref[];
+  identity: { baseline: boolean; threshold: number }; refs: Ref[];
 };
 
 const LOOK: Record<string, string> = { Departure: 'الرحيل', Fame: 'الشهرة', Love: 'الحب' };
@@ -17,9 +17,11 @@ const LOOK: Record<string, string> = { Departure: 'الرحيل', Fame: 'الش�
 export function CharacterScreen({ id = 'donia' }: { id?: string }) {
   const [c, setC] = useState<Card | null>(null);
   const [pieces, setPieces] = useState<Piece[]>([]);
+  const [err, setErr] = useState(false);
   const [zoom, setZoom] = useState<Piece | null>(null);
-  useEffect(() => { fetch(`/api/characters/${id}`).then(r => r.json()).then(setC); fetch(`/api/characters/${id}/pieces`).then(r => r.json()).then(d => setPieces(d.pieces)); }, [id]);
-  const approvePiece = async (p: Piece) => { await fetch(`/api/pieces/${p.id}/approve`, { method: 'POST' }); setPieces(ps => ps.map(x => x.id === p.id ? { ...x, approved: true } : x)); toast('الألوان اتقفلت'); };
+  useEffect(() => { fetch(`/api/characters/${id}`).then(r => r.ok ? r.json() : Promise.reject()).then(setC).catch(() => setErr(true)); fetch(`/api/characters/${id}/pieces`).then(r => r.json()).then(d => setPieces(d.pieces ?? [])).catch(() => {}); }, [id]);
+  const approvePiece = async (p: Piece) => { const r = await fetch(`/api/pieces/${p.id}/approve`, { method: 'POST' }); if (!r.ok) { toast('ما اتقفلتش'); return; } setPieces(ps => ps.map(x => x.id === p.id ? { ...x, approved: true } : x)); toast('الألوان اتقفلت'); };
+  if (err) return <div className="work"><div className="scroll"><div className="stack"><PageHead title="الشخصيات" line="البطاقة ما اتفتحتش" /></div></div></div>;
   if (!c) return <div className="work" />;
 
   const hair = c.refs.find(r => r.label?.includes('المشبك'));
@@ -49,11 +51,11 @@ export function CharacterScreen({ id = 'donia' }: { id?: string }) {
 
       <div className="section-h"><h2>الألوان</h2></div>
       {pieces.map(p => (
-        <Card key={p.id} title={p.name} line={p.approved ? 'مقفولة' : 'مستنية اعتمادك'} onClick={() => setZoom(p)}
-          action={p.approved ? <span className="swatches">{p.hex.map((h, i) => <i key={h + i} style={{ background: h }} />)}</span> : <button className="gbtn secondary" onClick={() => approvePiece(p)}>اعتمد</button>} />
+        <Card key={p.id} title={p.name} line={p.approved ? 'مقفولة' : p.hex.length ? 'مستنية اعتمادك' : 'مستنية صورة المرجع'} onClick={p.hex.length ? () => setZoom(p) : undefined}
+          action={p.approved ? <span className="swatches">{p.hex.map((h, i) => <i key={h + i} style={{ background: h }} />)}</span> : p.hex.length ? <button className="gbtn secondary" onClick={() => approvePiece(p)}>اعتمد</button> : undefined} />
       ))}
 
-      <Card title="تطابق الوش" line="٩٥٪ · خط الأساس جاهز" />
+      <Card title="تطابق الوش" line={`الحد ${arNum(Math.round(c.identity.threshold * 100))}٪ · خط الأساس ${c.identity.baseline ? 'جاهز' : 'ناقص'}`} />
       <Card title="الاحتشام" line="الصدر والضهر مغطيين">
         <div className="card-more"><Details><p>{c.modesty}</p></Details></div>
       </Card>

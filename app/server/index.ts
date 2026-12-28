@@ -29,8 +29,20 @@ const HOST = process.env.HOST ?? '127.0.0.1'; // LAN access for the phone PWA co
 
 const app = Fastify({ logger: false });
 
+// The server has no login, so only this Mac's own pages may use it: a foreign Host (DNS rebinding) or a write from another site's page is refused.
+const LOCAL = new Set(['127.0.0.1', 'localhost', '[::1]']);
+const hostOf = (url: string) => { try { return new URL(url).hostname; } catch { return ''; } };
+app.addHook('onRequest', async (req, reply) => {
+  const refuse = () => reply.code(403).send({ what: 'الطلب جاي من موقع تاني', fix: `افتح البرنامج من http://127.0.0.1:${PORT}` });
+  if (LOCAL.has(HOST) && !LOCAL.has(hostOf(`http://${req.headers.host}`))) return refuse();
+  const origin = req.headers.origin;
+  if (origin && req.method !== 'GET' && req.method !== 'HEAD' && !LOCAL.has(hostOf(origin)) && hostOf(origin) !== hostOf(`http://${req.headers.host}`)) return refuse();
+});
+
 app.setErrorHandler((err, _req, reply) => {
   if (err instanceof NotApprovedError) return reply.code(409).send({ what: err.message, fix: 'افتح الورقة ودوس «اعتمد».' });
+  const status = (err as { statusCode?: number }).statusCode;
+  if (status && status >= 400 && status < 500) return reply.code(status).send({ what: 'الطلب مش مظبوط', detail: (err as Error).message });
   reply.code(500).send({ what: 'حصل خطأ في السيرفر', fix: 'جرّب تاني. لو اتكرر، ابعت السطر ده للمساعد.', detail: err instanceof Error ? err.message : String(err) });
 });
 
