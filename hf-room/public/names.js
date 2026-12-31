@@ -24,7 +24,7 @@ export const measure = it => (ratio(it) ? Promise.resolve(ratio(it)) : new Promi
 /* The name: the first words that say what is in the picture. Technical openings are passed over. */
 const KIND = 'photograph|photo|picture|image|shot|frame|still|film still|video|clip|drawing|render|portrait', SIZE = 'single|vertical|horizontal|wide|professional|cinematic|realistic|photorealistic|high-end|4k';
 const DULL = /^(start(s|ing)? (exactly )?(on|from)|one (single )?continuous|continuous shot|what (each|every)|@?(image|video|reference|ref)\s?\d|use (the|image)|keep |camera|lens|sound|audio|music|rules?|avoid|style|locked|physics|layout|the layout|format|aspect|no |light(ing)?:|performance|quality|resolution|\d+ ?(seconds?|s)\b\.?$)/i;
-const OPEN = new RegExp(`^(create|generate|make|draw|design)?\\s*((an?|one|the)\\s+)?((${SIZE}),?\\s+)*((${KIND})s?\\s+(of|showing)\\s+)?((an?|one|the)\\s+)?`, 'i');
+const OPEN = new RegExp(`^(create|generate|make|draw|design)?\\s*((an?|one|the)\\s+)?((${SIZE}),?\\s+)*((${KIND})s?\\s*(:|\\s(of|showing)\\s)\\s*)?((an?|one|the)\\s+)?`, 'i');
 export function nameOf(words) {
   const text = String(words || '').replace(/<<<[^>]*>>>|[*_#`"“”«»]/g, '').trim(); if (!text) return '';
   // «The moment: …» and the first timed beat say what happens better than the opening does.
@@ -33,7 +33,7 @@ export function nameOf(words) {
   let s = told || (DULL.test(lines[0] || '') ? beat || said : said || beat) || lines[0] || text;
   s = s.replace(/^\d+(\.\d+)?\s*(seconds|sec|s)\s+of\s+/i, '').replace(/^(one|two|three|four|five|six|seven|eight|ten|twelve|fifteen|sixteen|thirty)\s+seconds\s+of\s+/i, '').replace(OPEN, m => (m.length < s.length - 4 ? '' : m));
   // One thought is enough: the name stops at the first pause that leaves at least two words.
-  const cut = [...s.matchAll(/[,،:;.؛!?؟(]|\s[-–]\s|\s(?:and|with|while)\s/gi)].find(m => s.slice(0, m.index).trim().split(/\s+/).length > 1); if (cut) s = s.slice(0, cut.index);
+  const cut = [...s.matchAll(/[,،:;.؛!?؟(]|\s[-–]\s|\s(?:and|with|while)\s/gi)].find(m => s.slice(0, m.index).trim().split(/\s+/).length > (/[,،]/.test(m[0]) ? 2 : 1)); if (cut) s = s.slice(0, cut.index);
   const list = s.trim().split(/\s+/); let out = ''; for (const w of list) { if (out && (out + ' ' + w).length > 34) break; out += (out ? ' ' : '') + w; }
   if (out.length < s.trim().length) out = out.replace(/(\s+(a|an|the|of|in|on|at|to|is|are|for|from|by|as|into|over|behind|her|his|their|و|في|من|على|مع|عن))+$/i, '');
   return out && out[0].toUpperCase() + out.slice(1);

@@ -7,6 +7,7 @@ import { dim, shine } from './light.js';
 import { filmed, picture, still } from './picture.js';
 import { call, known, shape as fit } from './names.js';
 import { wall } from './wall.js';
+import { bricks } from './bricks.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
@@ -122,6 +123,7 @@ async function load(older = false) {
 // Quick while something is being made, calm otherwise, silent when the page is hidden.
 function plan() { clearTimeout(timer); if (document.hidden || !ok) return; const working = Date.now() - pend < 9e4 || [...items.values()].some(i => i.state === 'working' && Date.now() - i.at < 36e5); timer = setTimeout(load, failing ? 30000 : working ? 8000 : 25000); }
 
+bricks($('room'), $('picks'), $('adds'));
 let current = null;
 /* Saving to the phone's photos. A web page cannot write there by itself: the phone's own sheet does it, and it opens
    only straight from a press. So the file is made ready while the owner is looking, and one press is enough. */

@@ -15,14 +15,14 @@ body,.more{font-family:"LIINE Arabic",-apple-system,"SF Pro Text",Clear,"Segoe U
 .top{padding-bottom:4px;max-width:1240px;margin-inline:auto}.top:before{display:none}.top h1{font-size:28px;font-weight:700;letter-spacing:0;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tt{display:flex;align-items:baseline;gap:10px;min-width:0}.top .n{font-size:16px;white-space:nowrap}.top .r{flex:none;gap:6px}
 .sz,.pill{background:#f6f4ef;box-shadow:none;font-weight:600;font-size:15px;padding:7px 14px;line-height:1.6}.sortb{color:var(--mute);font-weight:600;font-size:15px}
-.sec{margin-top:16px}.sec h2,.mh{font-size:21px;font-weight:700;margin:22px 22px 10px}.mh span{color:var(--mute);font-size:16px}
+.sec{margin-top:6px}.sec h2,.mh{font-size:21px;font-weight:700;margin:14px 22px 10px}.mh span{color:var(--mute);font-size:16px}
 .sec:has(.folders){margin-top:4px!important}.sec:has(.folders) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .folders{gap:8px;padding-block:4px;scroll-padding-inline:22px}.fold{border:0;box-shadow:none;background:#f6f4ef;border-radius:99px;min-width:0;max-width:230px;padding:9px 16px;display:flex;align-items:baseline;gap:8px;min-height:0}.fold i{display:none}.fold b{font-weight:600;font-size:16px;line-height:1.6}.fold span{font-size:14px;white-space:nowrap}.fold.add{min-width:0;font-size:16px;line-height:1.6;color:var(--ink);background:none;box-shadow:inset 0 0 0 1px #dfe1e4;padding:9px 16px}
 .seg{background:#f6f4ef;margin:6px 22px 8px}.seg button{font-weight:600;font-size:16px;padding:8px 0}.seg button.on{background:#fff;color:var(--live);box-shadow:0 0 0 .5px rgba(20,25,35,.08),0 2px 8px rgba(14,24,40,.08)}
 .tools{gap:8px 14px;padding-bottom:6px;align-items:center}.bar{padding-bottom:2px}
 .back{color:var(--ink)}.pill.blue{background:var(--live);color:#fff}.btn{background:var(--live)}
 /* The clips, laid like bricks: every one whole in its own shape, small, with one round button that opens all its presses */
-.grid{--H:176px;display:flex!important;flex-wrap:wrap;gap:12px 8px;zoom:1!important}.grid:after{content:"";flex:.6 1 0}body.compact .grid{--H:104px}
+.grid{--H:120px;--max:190px;display:flex!important;flex-wrap:wrap;gap:12px 8px;zoom:1!important}.grid:after{content:"";flex:.6 1 0}body.compact .grid{--H:80px;--max:118px}
 .grid .card{--n:.75;position:relative;flex:var(--n) 1 calc(var(--n)*var(--H));width:auto;max-width:100%;border:0;border-radius:0;overflow:visible;box-shadow:none!important;background:none!important}
 .card .pic,.card.wide .pic{aspect-ratio:var(--n)!important;max-height:none;border-radius:16px;background:var(--sky)!important}
 .card .txt,.card.tall .txt,.card:not(.sq):not(.tall) .txt{margin:0!important;padding:6px 2px 0;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;gap:0;color:var(--ink)!important}
@@ -31,7 +31,7 @@ body.compact .card .txt{display:none}
 .card .dot{all:unset;position:absolute;z-index:2;top:6px;left:6px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.86);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:scale .5s var(--snappy)}.card .dot:active{scale:.9}.card .dot:before{content:"";position:absolute;inset:-7px}.card .dot svg{width:18px;height:18px;fill:currentColor}
 .card .len{position:absolute;z-index:1;bottom:6px;right:6px;background:rgba(255,255,255,.86);color:var(--ink);border-radius:99px;padding:0 9px;font-size:13px;font-weight:600;line-height:22px;font-variant-numeric:tabular-nums}
 body.compact .card .dot{width:26px;height:26px;top:4px;left:4px}body.compact .card .len{display:none}
-body.ord .grid{--H:176px}body.ord .card .txt{display:flex}body.ord .card .row2.ordb{display:flex!important;gap:4px;margin-top:4px}body.ord .card .mini{background:#f6f4ef;font-size:13px;color:var(--ink)}body.ord .dot,body.sel .dot{display:none}
+body.ord .card .txt{display:flex}body.ord .card .row2.ordb{display:flex!important;gap:4px;margin-top:4px}body.ord .card .mini{background:#f6f4ef;font-size:13px;color:var(--ink)}body.ord .dot,body.sel .dot{display:none}
 .card .chk{top:6px;right:6px;border-color:#fff;background:rgba(20,25,35,.18)}.card.on{outline:0}.card.on .pic{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--live)}.card.on .chk{background:var(--live);border-color:var(--live)}
 /* A song is a line, not a card: its cover, its name, its length */
 .grid .card.sq{flex:1 1 320px;max-width:none;display:grid;grid-template-columns:60px minmax(0,1fr) 40px;align-items:center;gap:12px;background:#f6f4ef!important;border-radius:20px;padding:8px}
@@ -43,7 +43,7 @@ body.ord .grid{--H:176px}body.ord .card .txt{display:flex}body.ord .card .row2.o
 .acts-sheet h2{margin:0;font-size:21px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}.acts-sheet h2 small{display:block;font-size:15px;font-weight:400;color:var(--mute)}
 .acts-sheet .set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.acts-sheet .set button,.acts-sheet .bye{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:54px;line-height:54px;border-radius:99px;background:#f6f4ef;font-size:17px;font-weight:600}.acts-sheet .set button:first-child{background:var(--live);color:#fff}.acts-sheet .set .red{color:var(--live)}.acts-sheet .set button:first-child:nth-last-child(even)~button:last-child{grid-column:auto}.acts-sheet .bye{color:var(--mute);background:none;min-height:44px;line-height:44px}
 @keyframes rise{from{translate:0 100%}}
-@media(min-width:800px){.grid{--H:250px;gap:16px 10px}body.compact .grid{--H:150px}.sec,.folders,.seg,.tools,.grid,.mh,.bar{max-width:1240px;margin-inline:auto}.sec h2,.mh{padding-inline:22px;margin-inline:auto;max-width:1240px}.seg{max-width:560px;margin-inline:max(22px,50vw - 598px)}.acts-sheet{align-items:center}.acts-sheet>div{border-radius:32px}}
+@media(min-width:800px){.grid{--H:210px;--max:250px;row-gap:16px}body.compact .grid{--H:120px;--max:150px}.sec,.folders,.seg,.tools,.grid,.mh,.bar{max-width:1240px;margin-inline:auto}.sec h2,.mh{padding-inline:22px;margin-inline:auto;max-width:1240px}.seg{max-width:560px;margin-inline:max(22px,50vw - 598px)}.acts-sheet{align-items:center}.acts-sheet>div{border-radius:32px}}
 @media(prefers-reduced-motion:reduce){.acts-sheet>div{animation:none}}
 /* White where black used to be: the player, the choosing bar and the small notices */
 .sheet{background:rgba(255,255,255,.97)}.sheet .x{background:#f6f4ef;color:var(--ink)}.sheet .fr{border-radius:22px;overflow:hidden;background:var(--sky)}.sheet .fr:has(.big){background:none}
@@ -109,4 +109,4 @@ const FIX = page => [
 const file = process.argv[2]; let page = await readFile(file, 'utf8'); const old = /<nav class="tabs".*?<\/nav>/;
 if (!old.test(page) || !page.includes('</head>')) throw new Error('The clips page has changed: nothing was written');
 for (const [from, to] of FIX(page)) { const n = page.split(from).length - 1; if (n !== 1) throw new Error(`The clips page has changed (${n}): ${String(from).slice(0, 60)}`); page = page.replace(from, () => to); }
-await writeFile(file, page.replace(old, () => NAV).replace('</head>', () => `${STYLE}\n</head>`));
+await writeFile(file, page.replace(old, () => NAV).replace('</body>', () => `<script type="module">import('/higgs/bricks.js').then(m => m.bricks(document.getElementById('list')), () => {})</script>\n</body>`).replace('</head>', () => `${STYLE}\n</head>`));
