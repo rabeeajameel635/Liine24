@@ -36,6 +36,7 @@ await put('feed', { items, next: null, credits: 2748 });
 await put('bad', { items: items.map((x, i) => ({ ...x, url: `https://d8j0ntlcm91z4.cloudfront.net/gone-${i}.png`, thumb: `/mock/gone-${i}.webp` })), next: null, credits: 2748 });
 await put('slow', { items: items.map((x, i) => ({ ...x, type: 'image', url: `/api/slow?s=20&n=${i % pictures.length}`, thumb: `/api/slow?s=6&n=${i % pictures.length}` })), next: null, credits: 2748 });
 const clip = (u, i) => ({ k: `c${i}aaa`, id: uid(90 + i), src: 'job', url: u, dur: 10000, in: 0, out: 5000, n: i + 1, model: 'kling_4_5' });
+await put('job', { id: uid(0), prompt: 'وجه قريب، ضو ناعم، ونظرة هادية' }); await put('write', { why: 'door' });
 await put('films', { list: [{ id: 'f1', name: 'فيلم تجربة', at, rev: 1, ratio: '16:9', clips: films.map(clip), song: null, out: [] }] });
 await put('folders', { list: [{ id: 'a1', name: 'لقطات تجربة', items: items.slice(0, 4) }] }); await put('shows', { items: [], next: null, total: 0 });
 const pic = i => ({ id: uid(i), url: pictures[i % pictures.length], at }), HEAD = ['Sample headline, one line long', 'A second sample headline here', 'Third sample, a little longer than the rest', 'Fourth sample headline'];

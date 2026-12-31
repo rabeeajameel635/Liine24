@@ -14,6 +14,7 @@
 <link rel="preload" href="/higgs/fonts/arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/higgs/fonts/arabic-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/higgs/ios.css">
+<link rel="stylesheet" href="/higgs/white.css">
 <title>LIINE24</title>
 <style>
 /* The first page is the studio itself: everything on it is read live from the studio, and nothing on it is written by hand. */
@@ -29,37 +30,29 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 h1{grid-column:2;margin:0;text-align:center;font-size:21px;font-weight:700;letter-spacing:.02em}
 .round{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--soft)}
 h2{margin:0;font-size:28px;font-weight:700;line-height:1.3}
-.head{display:flex;justify-content:space-between;align-items:center;margin:48px 0 16px}
+.head{display:flex;justify-content:space-between;align-items:center;margin:36px 0 14px}
 .chip{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 18px;border-radius:99px;background:#fff;font-size:18px;font-weight:600;white-space:nowrap;flex:none}
 .head .chip{background:var(--soft);min-height:44px;font-size:17px}
-.chips .chip{padding-inline-start:9px;box-shadow:0 0 0 .5px rgba(20,25,35,.1),0 2px 8px rgba(14,24,40,.05)}.chips i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff}.chips svg{width:19px;height:19px}
+.chips .chip{padding-inline-start:9px;box-shadow:0 0 0 .5px rgba(20,25,35,.1),0 2px 8px rgba(14,24,40,.05)}.chips i{--h:#5d7391;--s:#a8bbd3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(150deg,var(--s),var(--h) 72%);color:#fff}.chips svg{width:19px;height:19px}
+.gold i,.films .new i{--h:#cf8a1f;--s:#f3c676}.mint i{--h:#2f9f78;--s:#83d3ae}.sky i{--h:#3d8fe0;--s:#7cc0f7}.violet i{--h:#7a63d8;--s:#b3a2f3}.rose i{--h:#d1597f;--s:#f3a6bd}
 .run{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;margin:-10px calc(var(--pad)*-1);padding:10px var(--pad);scroll-padding-inline:var(--pad);scrollbar-width:none}.run::-webkit-scrollbar{display:none}
-.stagebox{scroll-snap-type:x mandatory;gap:12px;margin-block:0;padding-block:4px}
-.slide{position:relative;flex:none;width:calc(100vw - var(--pad)*2 - 14px);scroll-snap-align:start}.slide>:is(img,video){display:block;width:100%;object-fit:cover;-webkit-user-drag:none}.slide>:is(img,video),.slide.wait{height:min(54svh,520px);border-radius:32px;background:var(--soft)}
 .strip :is(img,video){width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
-/* Words stand under a picture, on the page. Nothing is laid over it and nothing falls below it. */
-.slide .say{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;min-height:78px;padding:14px 6px 0}
-.say small{font-size:17px;color:var(--mute);line-height:1.4}.say b{grid-column:1;font-size:32px;font-weight:700;line-height:1.25}
-.say em{grid-area:1/2/span 2;font-style:normal;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;border-radius:99px;background:var(--ink);color:#fff;font-size:18px;font-weight:600}
-
-.dots{display:flex;justify-content:center;gap:7px;height:8px;margin:16px 0 20px}.dots i{width:8px;border-radius:9px;background:rgba(20,25,35,.2);transition:width .7s var(--snappy),background .3s}.dots .on{width:28px;background:var(--live)}
 .strip{scroll-snap-type:x proximity}
-.strip a{flex:none;width:150px;scroll-snap-align:start}.strip .pic{position:relative;display:grid;place-items:center;aspect-ratio:4/5;border-radius:var(--R);overflow:hidden;background:var(--soft)}.strip b,.strip small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}.strip b{font-size:19px;font-weight:600;padding-top:10px;line-height:1.35}.strip small{font-size:16px;color:var(--mute);line-height:1.45}
-.films a{width:200px}.films .pic{aspect-ratio:4/3}.films .pic svg{width:36px;height:36px}.films.none a{width:100%}.films.none .pic{aspect-ratio:auto;height:128px}
+.strip a{--n:.8;flex:none;width:clamp(112px,196px*var(--n),320px);scroll-snap-align:start}.strip .pic{position:relative;display:grid;place-items:center;height:196px;border-radius:var(--R);overflow:hidden;background:var(--soft)}.strip b,.strip small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}.strip b{font-size:19px;font-weight:600;padding-top:10px;line-height:1.35}.strip small{font-size:16px;color:var(--mute);line-height:1.45}
+.films a{width:236px}.films .pic{height:auto;aspect-ratio:16/9}.films .new .pic{background:radial-gradient(120% 130% at 100% 0,#fdf0d6,transparent 72%),#fffaf1;box-shadow:inset 0 0 0 1px rgba(207,138,31,.2)}.films .new i{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;color:#fff;background:linear-gradient(150deg,var(--s),var(--h) 72%)}.films.none a{width:100%}.films.none .pic{aspect-ratio:auto;height:112px}
 .now .pic{overflow:visible;background:#fff}.now .light{border-radius:calc(var(--R) + 2px)}.now .pic span{font-size:17px;font-weight:600}
 .news{display:grid;grid-template-columns:60px minmax(0,1fr) 20px;gap:14px;align-items:center;background:var(--soft);border-radius:28px;padding:14px 16px}.news i{width:60px;height:60px;border-radius:15px;background:#fff;display:grid;place-items:center}.news b{display:block;text-align:right;font-size:20px;font-weight:600;line-height:1.35}.news small{font-size:16px;color:var(--mute)}.news>svg{width:20px;color:#9aa0a8}
 .note{background:rgba(255,255,255,.7);border-radius:var(--R);padding:22px;color:var(--mute);margin:4px 0 24px}.note a{display:block;color:var(--ink);font-weight:600;margin-top:6px}
-@media(prefers-reduced-motion:reduce){.dots i{transition:none}}
-@media(min-width:800px){.slide{width:min(860px,72vw)}.slide>:is(img,video),.slide.wait{height:min(58vh,500px)}.say b{font-size:40px}.strip a{width:190px}.films a{width:260px}.run{margin-inline:calc((100vw - min(100vw,1240px))/-2 - var(--pad));padding-inline:calc((100vw - min(100vw,1240px))/2 + var(--pad));scroll-padding-inline:calc((100vw - min(100vw,1240px))/2 + var(--pad))}}
+@media(min-width:800px){.strip a{width:clamp(130px,230px*var(--n),400px)}.strip .pic{height:230px}.films a{width:280px}.films .pic{height:auto}.run{margin-inline:calc((100vw - min(100vw,1240px))/-2 - var(--pad));padding-inline:calc((100vw - min(100vw,1240px))/2 + var(--pad));scroll-padding-inline:calc((100vw - min(100vw,1240px))/2 + var(--pad))}}
 </style>
 </head>
 <body>
 <header class="top"><h1 dir="ltr">LIINE24</h1><a class="round" href="/__lock" aria-label="اقفل الموقع"><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></svg></a></header>
 <main>
-  <section id="hero" aria-label="آخر شغلك"><div class="run stagebox" id="slides"><div class="slide wait soon"></div></div><div class="dots" id="dots" aria-hidden="true"></div></section>
-  <nav class="run chips" aria-label="ابدأ شغل جديد"><a class="chip" href="/higgs#film"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h16v4H4zM8 19h12"/></svg></i>تايم لاين</a><a class="chip" href="/higgs#video"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11v12H4zM15 10l5-3v10l-5-3"/></svg></i>فيديو</a><a class="chip" href="/higgs#image"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg></i>صورة</a><a class="chip" href="/higgs#camera"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v10H4zM4 9l15-4M9 9l3-3M15 9l3-4"/></svg></i>حركة كاميرا</a><a class="chip" href="/lines"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM8 9h8M8 12.500h8M8 16h5"/></svg></i>حلقة أخبار</a></nav>
+  <section id="hero" aria-label="آخر شغلك"></section>
+  <nav class="run chips" aria-label="ابدأ شغل جديد"><a class="chip gold" href="/higgs#film"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h16v4H4zM8 19h12"/></svg></i>تايم لاين</a><a class="chip mint" href="/higgs#video"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11v12H4zM15 10l5-3v10l-5-3"/></svg></i>فيديو</a><a class="chip sky" href="/higgs#image"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg></i>صورة</a><a class="chip violet" href="/higgs#camera"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v10H4zM4 9l15-4M9 9l3-3M15 9l3-4"/></svg></i>حركة كاميرا</a><a class="chip rose" href="/lines"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM8 9h8M8 12.500h8M8 16h5"/></svg></i>حلقة أخبار</a></nav>
   <div class="head"><h2>الاستوديو</h2><a class="chip" href="/higgs">ادخل</a></div>
-  <div class="run strip films none" id="films"><a href="/higgs#film=new"><span class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><b>تايم لاين جديد</b></a></div>
+  <div class="run strip films none" id="films"><a class="new" href="/higgs#film=new"><span class="pic"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></span><b>تايم لاين جديد</b></a></div>
   <section id="mine" hidden><div class="head"><h2>شغلك</h2><a class="chip" href="/higgs">الكل</a></div><div class="run strip" id="strip"></div></section>
   <div class="head"><h2>الأخبار</h2></div>
   <a class="news" href="/lines"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM8 9h8M8 12.500h8M8 16h5"/></svg></i><span><b id="newsname" dir="ltr">Light Lines</b><small id="newsday"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
@@ -67,6 +60,8 @@ h2{margin:0;font-size:28px;font-weight:700;line-height:1.3}
 <nav class="dock" aria-label="الصفحات"><a href="/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3h3.6A2.2 2.2 0 0 1 11 5.2v3.6A2.2 2.2 0 0 1 8.800 11H5.200A2.2 2.2 0 0 1 3 8.800V5.200A2.2 2.2 0 0 1 5.200 3zM15.200 3h3.600A2.2 2.2 0 0 1 21 5.200v3.600A2.2 2.2 0 0 1 18.800 11h-3.600A2.2 2.2 0 0 1 13 8.800V5.200A2.2 2.2 0 0 1 15.200 3zM5.200 13h3.600A2.2 2.2 0 0 1 11 15.200v3.600A2.2 2.2 0 0 1 8.800 21H5.200A2.2 2.2 0 0 1 3 18.800v-3.600A2.2 2.2 0 0 1 5.200 13zM15.200 13h3.600a2.200 2.200 0 0 1 2.200 2.200v3.600a2.200 2.200 0 0 1-2.200 2.200h-3.600a2.200 2.200 0 0 1-2.200-2.200v-3.600a2.200 2.200 0 0 1 2.200-2.200z"/></svg><span>اللوحة</span></a><a href="/videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 4.500h13A3.500 3.500 0 0 1 22 8v8a3.500 3.500 0 0 1-3.500 3.500h-13A3.500 3.500 0 0 1 2 16V8a3.500 3.500 0 0 1 3.500-3.500zM10 8.700v6.600a.6.6 0 0 0 .92.500l5.100-3.300a.6.6 0 0 0 0-1L10.920 8.200A.6.6 0 0 0 10 8.700z"/></svg><span>كليب</span></a><a href="/higgs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.500c.9 5 2.500 6.600 7.500 7.500-5 .9-6.600 2.500-7.500 7.500-.9-5-2.500-6.600-7.500-7.500 5-.9 6.600-2.500 7.500-7.500zM18.500 14.500c.45 2.300 1.200 3.050 3.500 3.500-2.300.45-3.050 1.200-3.500 3.500-.45-2.300-1.200-3.050-3.500-3.500 2.300-.45 3.050-1.200 3.500-3.500zM18.500 2.500c.3 1.600.9 2.200 2.500 2.500-1.600.3-2.200.9-2.500 2.500-.3-1.600-.9-2.200-2.500-2.500 1.600-.3 2.200-.9 2.500-2.500z"/></svg><span>الاستوديو</span></a><a href="/lines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM7 6.500v4.500h10V6.500zM7 13.500V15h10v-1.500zM7 16.700v1.500h6v-1.500z"/></svg><span dir="ltr">Light Lines</span></a></nav>
 <script type="module">
 import { filmed, still } from '/higgs/picture.js';
+import { call, known, shape } from '/higgs/names.js';
+import { wall } from '/higgs/wall.js';
 // The moving layer and the light are shared with the studio. If they cannot be reached the page still opens.
 import('/higgs/ios.js').catch(() => {}); const lamp = import('/higgs/light.js').catch(() => null);
 const $ = id => document.getElementById(id), el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; }, link = (href, c) => Object.assign(el('a', c), { href });
@@ -77,20 +72,16 @@ const clock = at => (at ? new Date(at).toLocaleTimeString('en-GB', { hour: '2-di
 function film(src, at, poster) { const v = el('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; filmed(v, poster, 'لقطة من شغلك'); v.src = `${src}#t=${at}`; return v; }
 function face(it, big) {
   if (it.type === 'video') return film(it.url, .1, it.thumb);
-  return still(it, `صورة من شغلك، ${day(it.at)} ${clock(it.at)}`, big ? 1200 : 640, { lazy: big !== 1 });
+  return still(it, `${known(it) || 'صورة من شغلك'}، ${day(it.at)} ${clock(it.at)}`, big ? 1200 : 640, { lazy: big !== 1 });
 }
 // Draws a part of the page only when what it shows has changed, so nothing jumps while it is being looked at.
 const last = {}, fresh = (k, v) => { const m = JSON.stringify(v); if (last[k] === m) return false; last[k] = m; return true; };
-const eye = new IntersectionObserver(l => { for (const e of l) { const n = e.target, v = n.querySelector('video'); if (e.isIntersecting) { [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === n.at)); if (!calm) v?.play().catch(() => {}); } else v?.pause(); } }, { root: $('slides'), threshold: .6 });
-function slides(list) {
-  if (!fresh('slides', list.map(i => [i.id, day(i.at)]))) return;
-  $('dots').replaceChildren(...(list.length > 1 ? list.map((_, i) => el('i', i ? '' : 'on')) : []));
-  $('slides').replaceChildren(...list.map((it, i) => { const a = link(`/higgs#see=${it.id}`, 'slide'), s = el('span', 'say'); a.at = i; s.append(el('small', '', i ? clock(it.at) : `آخر شغلك، ${clock(it.at)}`), el('b', '', day(it.at)), el('em', '', 'افتح')); a.append(face(it, i + 1), s); eye.observe(a); return a; })); $('slides').scrollLeft = 0;
-}
+// The latest work on top, whole and by its name. What stands there is not repeated in the row under it.
+const top = wall($('hero'), { make: it => link(`/higgs#see=${it.id}`), face: (it, first) => face(it, first ? 1 : 2), when: (it, first) => `${first ? 'آخر شغلك، ' : ''}${day(it.at)} ${clock(it.at)}` });
 function strip(list, busy) {
   $('mine').hidden = !list.length && !busy; if (!fresh('strip', [busy, list.map(i => [i.id, day(i.at)])])) return;
   const now = busy ? [link('/higgs', 'now')] : []; for (const a of now) { const p = el('span', 'pic'); p.append(el('span', '', 'عم تنعمل')); a.append(p, el('b', '', busy === 1 ? 'لقطة جديدة' : `${busy} لقطات`)); lamp.then(m => m?.shine(p)); }
-  $('strip').replaceChildren(...now, ...list.map(it => { const a = link(`/higgs#see=${it.id}`), p = el('span', 'pic'); p.append(face(it)); a.append(p, el('b', '', day(it.at)), el('small', '', clock(it.at))); return a; }));
+  $('strip').replaceChildren(...now, ...list.map(it => { const a = link(`/higgs#see=${it.id}`), p = el('span', 'pic'); p.append(face(it)); shape(a, it, p.firstChild); a.append(p, call(el('b'), it), el('small', '', `${day(it.at)} ${clock(it.at)}`)); return a; }));
 }
 const plus = $('films').firstElementChild;
 function films(list) {
@@ -99,14 +90,15 @@ function films(list) {
 }
 function news(e) { if (!e) return; $('newsname').textContent = `Episode ${e.n}`; $('newsday').textContent = `${e.slot === 'am' ? 'الصبح' : 'المسا'}، ${day(`${e.id.slice(0, 4)}-${e.id.slice(4, 6)}-${e.id.slice(6, 8)}T12:00`)}`; }
 function note(text, go) { document.querySelector('.note')?.remove(); if (!text) return; const n = el('p', 'note', text); n.append(Object.assign(link('/higgs'), { textContent: go })); $('hero').after(n); }
-let busy = false;
+let busy = false, shown = new Set();
 async function load() {
   if (busy || document.hidden) return; busy = true;
   get('/higgs/api/films').then(d => d.list && films(d.list)); get('/lines/api/lines').then(d => news(d.editions?.[0]));
   const d = await get('/higgs/api/feed'); busy = false;
-  if (!d?.items) { if (last.slides) return; $('hero').hidden = true; note(d?.off === 401 ? 'الاستوديو بده وصلة.' : 'الاستوديو ما ردّ هلقيت، وبجرّب لحالي.', d?.off === 401 ? 'اوصل' : 'افتح الاستوديو'); return; }
+  if (!d?.items) { if (last.top) return; $('hero').hidden = true; note(d?.off === 401 ? 'الاستوديو بده وصلة.' : 'الاستوديو ما ردّ هلقيت، وبجرّب لحالي.', d?.off === 401 ? 'اوصل' : 'افتح الاستوديو'); return; }
   const done = d.items.filter(i => i.state === 'done' && i.url && (i.type === 'image' || i.type === 'video')); note(''); $('hero').hidden = !done.length;
-  slides(done.slice(0, 5)); strip(done.slice(5, 20), d.items.filter(i => i.state === 'working').length);
+  if (fresh('top', done.slice(0, 10).map(i => [i.id, day(i.at)]))) shown = await top(done) || shown;
+  strip(done.filter(i => !shown.has(i.id)).slice(0, 15), d.items.filter(i => i.state === 'working').length);
 }
 load(); setInterval(load, 45e3); document.addEventListener('visibilitychange', load); addEventListener('pageshow', e => e.persisted && load());
 navigator.serviceWorker?.register('/sw.js').catch(() => {});

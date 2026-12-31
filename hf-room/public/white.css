@@ -1,0 +1,49 @@
+/* The white look of the front page and the studio. Crimson does two things only: it carries the one main press, and it says where you are. Nothing is black but the words.
+   It is loaded by these two pages alone, so the Light Lines room keeps its own look. */
+.dock a{color:#5c636e}.dock [aria-current]{color:var(--live)}
+
+/* The latest work, whole, in its own shape */
+.wall{--h:min(52svh,470px);--w:calc(100vw - 58px)}
+.wallrow{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(50% - 50vw);padding:4px 22px;scroll-padding-inline:22px}.wallrow::-webkit-scrollbar{display:none}
+.work{--n:.75;display:block;flex:none;width:min(var(--h)*var(--n),var(--w));scroll-snap-align:start;border:0;background:none;padding:0;color:var(--ink);text-align:start;cursor:pointer;text-decoration:none;transition:scale .7s var(--snappy)}.work:active{scale:.98}
+.work .face{position:relative;display:block;aspect-ratio:var(--n);border-radius:26px;overflow:hidden;background:var(--sky)}.work .face :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.work b,.work small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:4px;text-align:right}.work b{padding-top:12px;font-size:23px;font-weight:700;line-height:1.35}.work small{font-size:16px;line-height:1.5;color:var(--mute)}
+.work.wait{width:var(--w);height:var(--h);border-radius:26px}
+.duo{flex:none;display:grid;gap:14px;width:var(--w);scroll-snap-align:start}.duo .work{width:100%}.duo b{font-size:19px;padding-top:8px}
+.dots{display:flex;justify-content:center;gap:7px;height:8px;margin:14px 0 18px}.dots i{width:8px;border-radius:9px;background:rgba(20,25,35,.16);transition:width .7s var(--snappy),background .3s}.dots .on{width:28px;background:var(--live)}
+@media(min-width:800px){.wall{--h:min(56vh,460px);--w:72vw}.wallrow{padding-inline:max(22px,50vw - 598px);scroll-padding-inline:max(22px,50vw - 598px);scroll-snap-type:x proximity}.dots:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.dots i,.work{transition:none}}
+
+/* The studio: one main press on a page, in crimson */
+:is(#room,#showbox)>h2{margin:40px 0 16px}
+.btn:not(.soft),.fdo #export:not(:disabled),.composer .dark:not(:disabled),.sound .play,.trimnote b,.songsay,#adds .got,.end{background:var(--live)}
+.go:disabled{background:var(--soft)}
+#view .save{background:var(--soft)}
+.shot.now{box-shadow:inset 0 0 0 2px var(--live)}.keep{border-color:var(--live)}.panel:focus-within{box-shadow:inset 0 0 0 1.5px rgba(200,33,58,.45)}
+.seek input::-webkit-slider-runnable-track,.length input::-webkit-slider-runnable-track{background:linear-gradient(to left,var(--live) var(--at),#e3e5e8 var(--at))}
+.seek input::-moz-range-progress,.length input::-moz-range-progress{background:var(--live)}
+.seek input::-webkit-slider-thumb,.seek input::-moz-range-thumb{background:#fff;box-shadow:0 0 0 .5px rgba(20,25,35,.14),0 2px 8px rgba(14,24,40,.24)}
+.screen:before{background:var(--sky)}
+.toast{background:rgba(255,255,255,.94);color:var(--ink);box-shadow:var(--rim)}.toast button{color:var(--live)}
+.play{background:rgba(255,255,255,.82)}.play:after{border-left-color:var(--ink)}.sound .play:after{border-left-color:#fff}
+
+/* The sign-in: the films stand on white, and the words stand under them */
+#gate{display:block;height:auto;min-height:0;overflow:visible;border-radius:0;background:none;color:var(--ink)}
+#gate .reel{position:relative;inset:auto;z-index:0;opacity:1;height:min(46svh,440px);border-radius:28px;overflow:hidden;background:linear-gradient(100deg,var(--sky) 35%,#fafbfc 50%,var(--sky) 65%) 0 0/300% 100%;animation:soon 1.8s linear infinite}#gate .reel.in{animation:none}#gate .reel:after{display:none}
+#gate .reel:not(.in) video{opacity:0}
+#gate .say2{padding:22px 4px 0}#gate .say2 p:not(.err){color:var(--mute)}#gate .btn{background:var(--live);color:#fff}
+@media(min-width:800px){#gate .reel{display:flex;gap:14px;border-radius:0;height:min(52vh,460px)}#gate .reel.in{background:none}#gate .reel video{border-radius:28px;background:var(--sky)}#gate .say2{padding-top:28px;justify-items:start}#gate h2{font-size:40px}}
+@media(prefers-reduced-motion:reduce){#gate .reel{animation:none}}
+
+/* The work, laid like bricks: a row is as high as its pictures need, every picture is whole, and the row is full */
+:is(#room,dialog) .grid{--H:132px;display:flex;flex-wrap:wrap;gap:14px 8px}:is(#room,dialog) .grid:after{content:"";flex:.9 1 0}
+.grid .card{--n:.8;flex:var(--n) 1 calc(var(--n)*var(--H));width:auto;max-width:100%}.grid .card .pic{aspect-ratio:var(--n);border-radius:18px;background:var(--sky)}.grid .card.sound{--n:1}
+.cap{display:block;padding:7px 3px 0;font-size:15px;font-weight:600;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.grid .new{top:7px;right:7px;padding:0 9px;font-size:13px;line-height:24px}.grid .card:not(.sound) .play{top:7px;left:7px;width:30px;height:30px}.grid .card:not(.sound) .play:after{border-width:5px 0 5px 9px}
+@media(min-width:800px){:is(#room,dialog) .grid{--H:210px;gap:18px 10px}:is(#room,dialog) .grid:after{flex-grow:2}.grid .card .pic{border-radius:22px}.cap{font-size:16px}}
+
+/* The rows that slide keep their edge, and a timeline has the shape of a film */
+#room .strip,.folders{scroll-padding-inline:22px}
+#films .pic{aspect-ratio:16/9;background:var(--sky)}#films button{flex-basis:236px}
+#films .newfilm .pic{background:radial-gradient(120% 130% at 100% 0,#fdf0d6,transparent 72%),#fffaf1;box-shadow:inset 0 0 0 1px rgba(207,138,31,.2)}#films .newfilm svg{box-sizing:content-box;width:24px;height:24px;padding:13px;border-radius:50%;color:#fff;background:linear-gradient(150deg,#f3c676,#cf8a1f 72%)}
+#view h3{overflow-wrap:anywhere}

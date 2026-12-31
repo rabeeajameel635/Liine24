@@ -5,6 +5,8 @@ import { frame, zoom } from './ios.js';
 import { filmRoom } from './film.js';
 import { dim, shine } from './light.js';
 import { filmed, picture, still } from './picture.js';
+import { call, known, shape as fit } from './names.js';
+import { wall } from './wall.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
@@ -19,6 +21,7 @@ const day = at => { if (!at) return 'بدون تاريخ'; const d = new Date(at
 const clock = at => (at ? new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
 const pretty = m => (m || 'هيغزفيلد').replace(/_(\d+)_(\d+)/g, ' $1.$2').replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase());
 function toast(t, label, act) { const n = $('toast'); n.textContent = t; if (act) { const b = el('button', '', label); b.type = 'button'; b.onclick = () => { n.classList.remove('on'); act(); }; n.append(b); } n.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => n.classList.remove('on'), act ? 7000 : 2200); }
+const title = it => `${{ video: 'فيديو', image: 'صورة', audio: 'صوت' }[it.type] || 'ملف'} ${known(it) || pretty(it.model)}، ${day(it.at)} ${clock(it.at)}`;
 const badge = name => { const s = el('span', 'badge'); s.append(sign(name)); return s; };
 
 // Videos load their first frame only when their card comes near the screen.
@@ -30,15 +33,15 @@ function card(it, tap = open) {
   if (it.state === 'working') { pic.append(el('span', '', 'عم يشتغل…')); tap = remake; }
   else if (it.state === 'failed' || !it.url) { pic.append(el('span', '', 'ما زبطت')); b.disabled = true; }
   else if (it.type === 'image') {
-    pic.append(still(it, title(it)));
+    const i = still(it, title(it)); pic.append(i); fit(b, it, i);
   } else if (it.type === 'video') {
     const v = el('video'); v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; v.dataset.src = `${it.url}#t=0.1`;
-    near.observe(filmed(v, it.thumb, title(it))); pic.append(v, el('span', 'play'));
+    near.observe(filmed(v, it.thumb, title(it))); pic.append(v, el('span', 'play')); fit(b, it, v);
   } else pic.append(it.type === 'audio' ? '' : el('span', '', '3D'), el('span', 'play'));
   if (it.state === 'done' && it.at > seen) pic.append(el('span', 'new', 'جديد'));
   if (it.type === 'audio' && it.state === 'done') { b.classList.add('sound'); const model = el('b', '', pretty(it.model)); model.dir = 'ltr'; name.append(model); pic.append(name); }
-  b.append(pic);
-  b.setAttribute('aria-label', `${{ video: 'فيديو', image: 'صورة', audio: 'صوت' }[it.type] || 'ملف'} ${pretty(it.model)} ${clock(it.at)}`);
+  b.append(pic); if (it.state === 'done' && it.url) b.append(call(el('span', 'cap'), it));
+  b.setAttribute('aria-label', `${{ video: 'فيديو', image: 'صورة', audio: 'صوت' }[it.type] || 'ملف'} ${known(it) || pretty(it.model)} ${clock(it.at)}`);
   b.onclick = () => tap(it, b);
   return b;
 }
@@ -164,8 +167,8 @@ function fill(it, from) {
   if (it.type === 'image') { m = still(it, title(it), 1200, { lazy: false }); }
   else if (it.type === '3d') m = el('p', '', 'ملف 3D: افتحه من الأصل');
   else { m = el(it.type); m.controls = true; m.autoplay = true; m.playsInline = true; m.src = it.url; m.onerror = () => m.replaceWith(el('p', '', 'الملف ما فتح. جرّب «الأصل».')); m.play().catch(() => {}); }
-  $('vmodel').textContent = pretty(it.model); $('vtime').textContent = `${day(it.at)} ${clock(it.at)}`; tell(it);
-  if (seenBig(it)) words(it).then(() => it === current && tell(it));
+  call($('vmodel'), it); $('vtime').textContent = `${pretty(it.model)}، ${day(it.at)} ${clock(it.at)}`; tell(it);
+  if (seenBig(it)) words(it).then(() => { if (it === current) { tell(it); call($('vmodel'), it); } });
   const tile = (name, hue, label, fn) => { const b = el('button', `tile tint ${hue}`); b.type = 'button'; b.append(badge(name), el('b', '', label)); b.onclick = fn; return b; };
   const go = (t, slot) => () => { $('view').close(); studio(t, { [slot]: [it] }); };
   const acts = it.bin ? [tile('back', 'mint', 'رجّعها', () => { $('view').close(); bringBack(it); })] : [
@@ -220,8 +223,8 @@ const tail = new IntersectionObserver(l => { if (l[0].isIntersecting && next && 
 
 /* covers: the owner's latest work on top, a demo film on each tool */
 let worn = '';
-function thumb(it, w = 640) {
-  if (it.type === 'image') return still(it, title(it), w, { lazy: w === 640 });
+function thumb(it, w = 640, lazy = w === 640) {
+  if (it.type === 'image') return still(it, title(it), w, { lazy });
   const v = el('video'); v.muted = v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; filmed(v, it.thumb, title(it)); v.src = `${it.url}#t=0.1`; return v;
 }
 const TONE = { shot: 'sky', angle: 'violet', move: 'mint', light: 'gold' }, PAINT = { video: 'mint', image: 'sky', camera: 'violet', extend: 'gold' }, NUM = ['نسخة', 'نسختين', '3 نسخ', '4 نسخ'];
@@ -269,12 +272,15 @@ function putAway() {
   list(); $('fold').showModal(); document.body.style.overflow = 'hidden';
 }
 $('tools').append(...Object.entries(TOOLS).map(([k, t]) => { const b = el('button', `tool ${PAINT[k]}`), c = el('span', 'cover'); b.type = 'button'; c.append(cover(FACE[k]), badge(k)); b.append(c, el('b', '', t.name), el('small', '', t.line)); b.onclick = () => studio(k); return b; }));
+const hero = wall($('hero'), {
+  make: it => { const b = el('button'); b.type = 'button'; b.onclick = () => open(it, b.firstChild); return b; },
+  face: (it, first) => { const h = thumb(it, 1200, !first); if (h.tagName === 'VIDEO') { h.loop = true; h.setAttribute('muted', ''); } return h; },
+  when: (it, first) => `${first ? 'آخر شغلك، ' : ''}${day(it.at)} ${clock(it.at)}` });
 function covers() {
   if (type) return;
   const done = [...items.values()].filter(i => i.state === 'done' && i.url).sort((a, b) => b.at - a.at);
   const key = done.slice(0, 8).map(i => i.id).join(); if (key === worn) return; worn = key;
-  const top = done.find(i => i.type !== 'audio' && i.type !== '3d'); $('hero').hidden = !top;
-  if (top) { const h = thumb(top, 1200); if (h.tagName === 'VIDEO' && !calm) { h.loop = h.autoplay = true; h.setAttribute('muted', ''); } $('heropic').replaceChildren(h); $('heroname').textContent = pretty(top.model); $('hero').onclick = () => open(top, $('heropic')); }
+  const mine = done.filter(seenBig); $('hero').hidden = !mine.length; if (mine.length) hero(mine);
 }
 
 /* the studio */

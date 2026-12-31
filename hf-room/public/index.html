@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="/higgs/room.css">
 <link rel="stylesheet" href="/higgs/ios.css">
 <link rel="stylesheet" href="/higgs/film.css">
+<link rel="stylesheet" href="/higgs/white.css">
 <script src="/higgs/room.js" type="module"></script>
 </head>
 <body>
@@ -33,7 +34,7 @@
     <a class="btn" id="connect" href="/higgs/api/login">اوصل هيغزفيلد</a></div>
   </section>
   <div id="room" hidden>
-    <button class="hero" id="hero" hidden><span id="heropic"></span><span class="veil"><small>آخر شغلك</small><b id="heroname" dir="ltr"></b></span></button>
+    <section id="hero" aria-label="آخر شغلك" hidden></section>
     <h2>التايم لاين</h2><div class="strip" id="films"></div>
     <h2>اعمل جديد</h2>
     <div class="tools" id="tools"></div>
@@ -79,7 +80,7 @@
   <div class="stage" id="stage"></div>
   <div class="info"><div class="acts" id="vacts"></div>
     <button class="btn save" id="save"><i></i><span id="savelabel" role="status"></span></button>
-    <h3 id="vmodel" dir="ltr"></h3><p id="vtime"></p><p class="prompt" id="vprompt" dir="auto" hidden></p></div>
+    <h3 id="vmodel" dir="auto"></h3><p id="vtime"></p><p class="prompt" id="vprompt" dir="auto" hidden></p></div>
 </dialog>
 
 <dialog id="fold" class="page sheet half" aria-labelledby="fname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="fname">حطها بمجلد</h2></div><div class="body" id="foldlist"></div></dialog>
