@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="LIINE24">
 <meta name="theme-color" content="#ffffff">
 <title>الاستوديو · LIINE24</title>
+<script>addEventListener('error',e=>{const n=e.target;if(n.tagName!=='SCRIPT'&&n.rel!=='stylesheet')return;window.missed=1;const c=+sessionStorage.again||0;if(c<4){sessionStorage.again=c+1;setTimeout(()=>location.reload(),700*(c+1))}},true);addEventListener('load',()=>window.missed||sessionStorage.removeItem('again'))</script>
 <link rel="icon" href="/higgs/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/higgs/fonts/arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/higgs/fonts/arabic-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -51,17 +52,22 @@
 
 <dialog id="studio" class="page sheet" aria-labelledby="sname"><form id="form">
   <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <label class="pill"><span id="sname"></span><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg><select id="tool" aria-label="الأداة"></select></label></div>
+    <button type="button" class="pill" id="tool"><span class="badge" id="toolsign"></span><span id="sname"></span><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></button></div>
   <div class="body">
     <button type="button" class="sent" id="sent" hidden><span id="sentpic"></span><div><b id="sentname" role="status"></b><small id="sentnote"></small></div><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="panel"><div id="slots"></div><div class="quick" id="quick" hidden><small id="quickname"></small><div class="reelrow" id="quicks"></div></div><label class="hide" for="prompt">الوصف</label><textarea id="prompt" rows="5" maxlength="4000" dir="auto"></textarea></div>
+    <div class="panel"><div id="slots"></div><div class="quick" id="quick" hidden><small id="quickname"></small><div class="reelrow" id="quicks"></div></div><label class="hide" for="prompt">الوصف</label><p class="lang" id="enline" hidden><b>English</b><span>هاد اللي بينبعت</span></p><textarea id="prompt" rows="5" maxlength="4000" dir="auto"></textarea>
+      <div id="pair" hidden><p class="lang" id="arline"><b>عربي</b><span>هاد اللي بينبعت</span></p><textarea id="arab" rows="3" maxlength="4000" dir="auto" aria-label="الوصف بالعربي"></textarea></div>
+      <div class="pen"><button type="button" class="tint clay" id="claude"><span class="badge" id="claudesign"></span><b id="claudesay">كلود يرتّبها</b></button>
+        <button type="button" class="mini" id="unpen" aria-label="رجّع كلامي" hidden></button><button type="button" class="mini" id="wipe" aria-label="امسح الكلام" hidden></button></div></div>
+    <p class="say" id="pensay" role="status"></p>
     <div class="fields" id="fields"></div>
     <label class="field wide" id="audiorow"><span><b>صوت مع الفيديو</b><small id="audionote"></small></span><input type="checkbox" role="switch" id="audio"></label>
-    <label class="field wide model"><span><small>الموديل</small><b id="mname" dir="ltr"></b></span><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg><select id="model" aria-label="الموديل"></select></label>
     <p class="say" id="say" role="alert"></p>
   </div>
   <div class="foot"><button class="btn go" id="go" disabled><span id="golabel"></span><small id="price"></small></button></div>
 </form></dialog>
+
+<dialog id="menu" class="page sheet half" aria-labelledby="menuname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="menuname"></h2></div><div class="body" id="menulist"></div></dialog>
 
 <dialog id="pick" class="page sheet" aria-labelledby="pname">
   <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="pname"></h2><label class="up"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg><span id="filelabel">من جوالك</span><input type="file" id="file"></label></div>
@@ -111,6 +117,6 @@
     <div id="songlist"></div></div>
   <audio id="songtry" preload="none"></audio>
 </dialog>
-<p class="toast" id="toast" role="status"></p>
+<div class="toast" id="toast" role="status"></div>
 </body>
 </html>

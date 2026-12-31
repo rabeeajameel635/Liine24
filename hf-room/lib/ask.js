@@ -1,5 +1,5 @@
 // Turns what the page sent into the exact Higgsfield request, or says what is wrong with it.
-import { MODELS, TOOLS, keptWords, lookWords } from '../public/catalog.js';
+import { COPIES, MODELS, TOOLS, keptWords, lookWords } from '../public/catalog.js';
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export class Bad extends Error {}
 
@@ -14,6 +14,8 @@ export function toRequest(b) {
   const text = typeof b.prompt === 'string' ? b.prompt.trim() : '', words = lookWords(b.look);
   need(text.length <= 4000, 'long'); need(text || (tool.clip && words.length), 'prompt');
   need(m.res.includes(b.res), 'res');
+
+  const count = b.count ?? 1; need(Number.isInteger(count) && count >= 1 && count <= COPIES, 'count');
 
   const p = { model: b.model, resolution: b.res, use_unlim: false };
   const look = words.length ? `Camera and light: ${words.join(', ')}.` : '';
@@ -34,5 +36,6 @@ export function toRequest(b) {
     if (b.model === 'kling_4_5_preview' && refs.length && !/<<<image_\d+>>>/.test(p.prompt)) p.prompt += `\nReferences: ${refs.map((_, i) => `<<<image_${i + 1}>>>`).join(', ')}.`;
   } else p.use_case = 'film_story';
   if (!tool.clip) { need(m.ratios.includes(b.ratio), 'ratio'); p.aspect_ratio = b.ratio; }
+  if (count > 1) p.count = count; // the price Higgsfield gives is for all of them together
   return { kind: m.kind, params: p };
 }

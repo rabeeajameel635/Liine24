@@ -1,4 +1,5 @@
-import { MODELS, TOOLS, LOOK } from './catalog.js';
+import { COPIES, MODELS, TOOLS, LOOK } from './catalog.js';
+import { sign } from './icons.js';
 import { calm, cover, film, roll } from './films.js';
 import { frame, zoom } from './ios.js';
 import { filmRoom } from './film.js';
@@ -17,8 +18,8 @@ const day = at => { if (!at) return 'بدون تاريخ'; const d = new Date(at
   return gap === 0 ? 'اليوم' : gap === 1 ? 'مبارح' : d.toLocaleDateString('ar-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }); };
 const clock = at => (at ? new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
 const pretty = m => (m || 'هيغزفيلد').replace(/_(\d+)_(\d+)/g, ' $1.$2').replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase());
-const title = it => `${{ video: 'فيديو', image: 'صورة', audio: 'صوت' }[it.type] || 'ملف'} ${pretty(it.model)}، ${day(it.at)} ${clock(it.at)}`;
-function toast(t) { const n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => n.classList.remove('on'), 2200); }
+function toast(t, label, act) { const n = $('toast'); n.textContent = t; if (act) { const b = el('button', '', label); b.type = 'button'; b.onclick = () => { n.classList.remove('on'); act(); }; n.append(b); } n.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => n.classList.remove('on'), act ? 7000 : 2200); }
+const badge = name => { const s = el('span', 'badge'); s.append(sign(name)); return s; };
 
 // Videos load their first frame only when their card comes near the screen.
 const near = new IntersectionObserver(list => { for (const e of list) if (e.isIntersecting) { e.target.src = e.target.dataset.src; near.unobserve(e.target); } }, { rootMargin: '300px' });
@@ -102,7 +103,7 @@ async function load(older = false) {
     const d = await r.json();
     if (mine !== round) return;
     const first = !items.size;
-    for (const it of d.items) items.set(it.id, it);
+    for (const it of d.items) if (!gone.has(it.id)) items.set(it.id, it);
     if (older || first) next = d.next;
     if (d.credits != null) $('credits').textContent = Math.floor(d.credits).toLocaleString('en-US');
     ok = Date.now(); failing = false;
@@ -165,14 +166,16 @@ function fill(it, from) {
   else { m = el(it.type); m.controls = true; m.autoplay = true; m.playsInline = true; m.src = it.url; m.onerror = () => m.replaceWith(el('p', '', 'الملف ما فتح. جرّب «الأصل».')); m.play().catch(() => {}); }
   $('vmodel').textContent = pretty(it.model); $('vtime').textContent = `${day(it.at)} ${clock(it.at)}`; tell(it);
   if (seenBig(it)) words(it).then(() => it === current && tell(it));
-  const tile = (d, label, fn, first) => { const b = el('button', `tile${first ? ' first' : ''}`, label); b.type = 'button'; b.prepend(icon(d)); b.onclick = fn; return b; };
+  const tile = (name, hue, label, fn) => { const b = el('button', `tile tint ${hue}`); b.type = 'button'; b.append(badge(name), el('b', '', label)); b.onclick = fn; return b; };
   const go = (t, slot) => () => { $('view').close(); studio(t, { [slot]: [it] }); };
-  $('vacts').replaceChildren(
-    ...(it.film ? [] : seenBig(it) ? [tile('M19 12a7 7 0 1 1-2-5M19 4v4h-4', 'إعادة توليد', () => remake(it), true)] : []),
-    ...(it.type === 'image' ? [tile('M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', 'عدّلها', go('image', 'refs')), tile(ICON.video, 'حرّكها', go('video', 'frames'))] : it.type === 'video' && !it.film ? [tile('M4 6h16M4 12h16M4 18h9', 'التايم لاين', () => { $('view').close(); cut.add(it); }), tile(ICON.camera, 'غيّر الكاميرا', go('camera', 'clip')), tile(ICON.extend, 'كمّلها', go('extend', 'clip'))] : []),
-    ...(it.type !== '3d' && !it.film ? [tile('M3 7h6l2 2h10v10H3z', 'المجلد', putAway)] : []),
-    tile('M9 9h11v11H9zM5 15H4V4h11v1', 'انسخ الرابط', async () => { try { await navigator.clipboard.writeText(it.url); toast('الرابط انسخ'); } catch { toast('ما قدرت أنسخ. افتح الأصل وانسخ من هناك.'); } }),
-    tile('M8 16L18 6M10 6h8v8', 'الأصل', () => window.open(it.url, '_blank', 'noopener')));
+  const acts = it.bin ? [tile('back', 'mint', 'رجّعها', () => { $('view').close(); bringBack(it); })] : [
+    ...(!it.film && seenBig(it) ? [tile('again', 'sky', 'إعادة توليد', () => remake(it))] : []),
+    ...(it.type === 'image' ? [tile('edit', 'violet', 'عدّلها', go('image', 'refs')), tile('motion', 'mint', 'حرّكها', go('video', 'frames'))] : it.type === 'video' && !it.film ? [tile('cut', 'violet', 'التايم لاين', () => { $('view').close(); cut.add(it); }), tile('camera', 'mint', 'غيّر الكاميرا', go('camera', 'clip')), tile('extend', 'gold', 'كمّلها', go('extend', 'clip'))] : []),
+    ...(it.type !== '3d' && !it.film ? [tile('folder', 'gold', 'المجلد', putAway)] : [])];
+  acts.push(tile('link', 'steel', 'الرابط', async () => { try { await navigator.clipboard.writeText(it.url); toast('الرابط انسخ'); } catch { toast('ما قدرت أنسخ. افتح الأصل وانسخ من هناك.'); } }),
+    tile('open', 'steel', 'الأصل', () => window.open(it.url, '_blank', 'noopener')), ...(it.film || it.bin ? [] : [tile('trash', 'rose', 'احذفها', () => bin(it))]));
+  // Four in a row; the first one takes the room that is left, so no row ends with a hole.
+  acts[0].style.gridColumn = `span ${1 + (4 - acts.length % 4) % 4}`; $('vacts').replaceChildren(...acts);
   K?.stop.abort(); keep(it);
   const box = seenBig(it) ? frame(from, m) : m; $('stage').replaceChildren(box); return box;
 }
@@ -221,8 +224,8 @@ function thumb(it, w = 640) {
   if (it.type === 'image') return still(it, title(it), w, { lazy: w === 640 });
   const v = el('video'); v.muted = v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; filmed(v, it.thumb, title(it)); v.src = `${it.url}#t=0.1`; return v;
 }
+const TONE = { shot: 'sky', angle: 'violet', move: 'mint', light: 'gold' }, PAINT = { video: 'mint', image: 'sky', camera: 'violet', extend: 'gold' }, NUM = ['نسخة', 'نسختين', '3 نسخ', '4 نسخ'];
 const FACE = { video: 'self', image: 'slide', camera: 'cutout', extend: 'arch' };
-const ICON = { video: 'M4 6h11v12H4zM15 10l5-3v10l-5-3', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4', camera: 'M4 9h16v10H4zM4 9l15-4M9 9l3-3M15 9l3-4', extend: 'M4 7h9v10H4zM16 12h5M18 9l3 3-3 3' };
 function icon(d) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', d); s.append(p); return s; }
 /* the ready-made shows */
 let showNext = '0';
@@ -240,23 +243,32 @@ function demo(s, from) {
   zoom(from, $('demo'), () => { const box = frame(from, v); $('dstage').replaceChildren(box); $('demo').showModal(); $('demo').scrollTop = 0; document.body.style.overflow = 'hidden'; return box; });
 }
 /* folders */
-let folders = [], inside = null;
-const folderCall = async b => { const r = await fetch('/higgs/api/folders', b && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).catch(() => null), d = await r?.json().catch(() => null); if (r?.ok) { folders = d.list; drawFolders(); return true; } if (b) toast(d?.why === 'same' ? 'في مجلد بنفس الاسم.' : 'ما انحفظ. جرّب كمان مرة.'); return false; };
+let folders = [], inside = null, dropped = [];
+const gone = new Set(), HUES = ['mint', 'violet', 'sky', 'gold', 'rose', 'steel'];
+const folderCall = async b => { const r = await fetch('/higgs/api/folders', b && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).catch(() => null), d = await r?.json().catch(() => null); if (!r?.ok && !b && ++folderCall.n < 3) { await new Promise(go => setTimeout(go, 900 * folderCall.n)); return folderCall(); } if (r?.ok) { folders = d.list; dropped = d.bin || []; gone.clear(); for (const i of dropped) { gone.add(i.id); items.delete(i.id); } drawFolders(); return true; } if (b) toast(d?.why === 'same' ? 'في مجلد بنفس الاسم.' : 'ما انحفظ. جرّب كمان مرة.'); return false; };
+folderCall.n = 0; // a list that did not come is asked for again by itself
 async function newFolder() { const name = prompt('اسم المجلد')?.trim(); return name && await folderCall({ op: 'new', name }) ? folders.at(-1) : null; }
 function drawFolders() {
-  const f = folders.find(x => x.id === inside); if (!f) inside = null;
-  const chip = (text, n, on, fn) => { const b = el('button', '', text); b.type = 'button'; if (n != null) b.append(el('small', '', String(n))); b.setAttribute('aria-pressed', on); b.onclick = fn; return b; };
-  $('folders').replaceChildren(chip('كل الشغل', null, !inside, () => { inside = null; drawFolders(); }), ...folders.map(x => chip(x.name, x.items.length, x.id === inside, () => { inside = x.id; drawFolders(); })), chip('+ مجلد', null, false, newFolder));
+  const trash = inside === 'bin' && dropped.length ? { id: 'bin', name: 'المحذوف', items: dropped.map(i => ({ ...i, bin: true })) } : null, held = x => x.items.filter(i => !gone.has(i.id)), f = trash || folders.find(x => x.id === inside); if (!f) inside = null;
+  const chip = (name, hue, text, n, on, fn) => { const b = el('button', `tint ${hue}`); b.type = 'button'; b.append(badge(name), el('small', '', n == null ? '' : String(n)), el('b', '', text)); b.setAttribute('aria-pressed', on); b.onclick = fn; return b; };
+  $('folders').replaceChildren(chip('all', 'steel', 'كل الشغل', null, !inside, () => { inside = null; drawFolders(); }), ...folders.map((x, n) => chip('folder', HUES[n % 5], x.name, held(x).length, x.id === inside, () => { inside = x.id; drawFolders(); })), chip('add', 'steel', 'مجلد جديد', null, false, newFolder), ...(dropped.length ? [chip('trash', 'rose', 'المحذوف', dropped.length, inside === 'bin', () => { inside = 'bin'; drawFolders(); })] : []));
   $('days').hidden = $('more').hidden = !!inside; document.querySelector('.seg').hidden = !!inside; document.getElementById('inside')?.remove(); $('empty').hidden = !!inside || items.size > 0;
   if (!f) return; const box = el('div'); box.id = 'inside'; const tools = el('div', 'fline'), grid = el('div', 'grid');
   const re = el('button', '', 'غيّر الاسم'), del = el('button', '', 'احذف المجلد'); re.onclick = () => { const name = prompt('الاسم الجديد', f.name)?.trim(); if (name) folderCall({ op: 'rename', id: f.id, name }); }; del.onclick = () => { if (confirm(`بتحذف مجلد «${f.name}»؟ الملفات بتضل بشغلك.`)) folderCall({ op: 'delete', id: f.id }); };
-  tools.append(re, del); grid.append(...f.items.map(i => card(i))); box.append(tools, f.items.length ? grid : el('p', 'empty', 'فاضي. افتح أي ملف واختار «حطها بمجلد».')); $('days').before(box);
+  const list = trash ? f.items : held(f); if (trash) tools.append(el('p', '', 'افتح أي ملف واكبس «رجّعها». الأصل ضايل بهيغزفيلد.')); else tools.append(re, del); grid.append(...list.map(i => card(i))); box.append(tools, list.length ? grid : el('p', 'empty', 'فاضي. افتح أي ملف واختار «حطها بمجلد».')); $('days').before(box);
 }
+// Deleting takes the file off every page at once. It is kept in the bin, so a wrong press costs nothing.
+async function bin(it) {
+  $('view').close(); gone.add(it.id); items.delete(it.id); drawFolders(); draw();
+  if (await folderCall({ op: 'bin', item: it })) { draw(); return toast('انحذفت', 'رجّعها', () => bringBack(it)); }
+  gone.delete(it.id); items.set(it.id, it); drawFolders(); draw();
+}
+async function bringBack(it) { if (await folderCall({ op: 'back', item: it.id })) { const { bin: _, ...good } = it; items.set(it.id, good); draw(); toast('رجعت لشغلك'); } }
 function putAway() {
   const it = current, list = () => $('foldlist').replaceChildren(...folders.map(f => { const has = f.items.some(i => i.id === it.id), b = el('button', `btn ${has ? '' : 'soft'}`, f.name); b.type = 'button'; b.append(el('small', '', has ? 'موجودة، اكبس لتشيلها' : 'حطها هون')); b.onclick = async () => { b.disabled = true; if (await folderCall(has ? { op: 'drop', id: f.id, item: it.id } : { op: 'add', id: f.id, item: it })) toast(has ? 'انشالت من المجلد' : `انحطت بـ ${f.name}`); list(); }; return b; }), Object.assign(el('button', 'btn soft', '+ مجلد جديد'), { type: 'button', onclick: async () => { await newFolder(); list(); } }));
   list(); $('fold').showModal(); document.body.style.overflow = 'hidden';
 }
-$('tools').append(...Object.entries(TOOLS).map(([k, t]) => { const b = el('button', 'tool'), c = el('span', 'cover'); b.type = 'button'; c.append(cover(FACE[k]), icon(ICON[k])); b.append(c, el('b', '', t.name), el('small', '', t.line)); b.onclick = () => studio(k); return b; }));
+$('tools').append(...Object.entries(TOOLS).map(([k, t]) => { const b = el('button', `tool ${PAINT[k]}`), c = el('span', 'cover'); b.type = 'button'; c.append(cover(FACE[k]), badge(k)); b.append(c, el('b', '', t.name), el('small', '', t.line)); b.onclick = () => studio(k); return b; }));
 function covers() {
   if (type) return;
   const done = [...items.values()].filter(i => i.state === 'done' && i.url).sort((a, b) => b.at - a.at);
@@ -266,27 +278,46 @@ function covers() {
 }
 
 /* the studio */
-const S = { tool: 'video', model: '', frames: [], refs: [], clip: [], look: {}, ratio: '16:9', res: '', sec: 5, audio: false, price: null, sending: false };
+const S = { tool: 'video', model: '', frames: [], refs: [], clip: [], look: {}, ratio: '16:9', res: '', sec: 5, count: 1, audio: false, price: null, sending: false };
 const saved = (() => { try { return JSON.parse(store.get('hf-studio')) || {}; } catch { return {}; } })();
 for (const k of ['ratio', 'look', 'audio']) if (saved[k] != null) S[k] = saved[k];
 let quoting = 0, stamp = 0;
 function follow() {
-  $('sent').hidden = !S.sent; if (!S.sent) { dim($('sent')); return; } const it = S.sent.map(i => items.get(i)).find(Boolean), done = it?.state === 'done' && it.url, lost = it?.state === 'failed', key = `${it?.id}${done}`;
-  $('sentname').textContent = done ? 'نزلت' : lost ? 'ما زبطت' : 'انبعتت، عم تشتغل…'; $('sentnote').textContent = done ? 'اكبس وشوفها' : 'البرومبت ضايل تحت. عدّله وابعت كمان مرة.'; $('sent').disabled = !done;
-  if ($('sent').key !== key) { $('sent').key = key; $('sentpic').replaceChildren(...(done && it.type !== 'audio' ? [thumb(it)] : [])); } if (done || lost) dim($('sent')); else shine($('sent'), document.querySelector('#slots img')); $('sent').onclick = done ? () => { $('studio').close(); open(it); } : null;
+  $('sent').hidden = !S.sent; if (!S.sent) { dim($('sent')); return; } const all = S.sent.map(i => items.get(i)).filter(Boolean), ready = all.filter(i => i.state === 'done' && i.url), it = ready[0] || all[0], done = ready.length > 0, busy = all.some(i => i.state === 'working') || all.length < S.sent.length, lost = !done && it?.state === 'failed', key = `${it?.id}${done}`, n = S.sent.length;
+  $('sentname').textContent = done ? (n === 1 ? 'نزلت' : `نزل ${ready.length} من ${n}`) : lost ? 'ما زبطت' : n === 1 ? 'انبعتت، عم تشتغل…' : `انبعت ${n} نسخ، عم يشتغلوا…`; $('sentnote').textContent = done ? 'اكبس وشوفها' : 'البرومبت ضايل تحت. عدّله وابعت كمان مرة.'; $('sent').disabled = !done;
+  if ($('sent').key !== key) { $('sent').key = key; $('sentpic').replaceChildren(...(done && it.type !== 'audio' ? [thumb(it)] : [])); } if (!busy || lost) dim($('sent')); else shine($('sent'), document.querySelector('#slots img')); $('sent').onclick = done ? () => { $('studio').close(); open(it); } : null;
 }
 const shape = r => { const [w, h] = r.split(':'); return w / h; };
 function studio(tool, media = {}) {
   S.into = null; S.tool = tool; S.frames = media.frames || []; S.refs = media.refs || []; S.clip = media.clip || [];
-  const t = TOOLS[tool]; S.model = [media.model, saved[tool]].find(m => t.models.includes(m)) || t.models[0]; S.res = ''; again.at = null; S.sent = null; follow();
+  const t = TOOLS[tool]; S.model = [media.model, saved[tool]].find(m => t.models.includes(m)) || t.models[0]; S.res = ''; S.count = 1; again.at = null; S.sent = null; forget(); follow();
   if (media.shape) S.ratio = [...MODELS[S.model].ratios].sort((a, b) => Math.abs(Math.log(media.shape / shape(a))) - Math.abs(Math.log(media.shape / shape(b))))[0];
   $('say').textContent = ''; form(); if (!$('studio').open) { $('studio').showModal(); document.body.style.overflow = 'hidden'; } $('studio').scrollTop = 0;
 }
-// The menu shows the Arabic name with the director's English one, under its group when it has one.
-const options = (sel, list, value) => { const groups = new Map(); sel.replaceChildren(); for (const [v, n, , en, group] of list) { const o = el('option', '', en ? `${n} · ${en}` : n); o.value = v; if (!group) { sel.append(o); continue; } if (!groups.has(group)) { const g = document.createElement('optgroup'); g.label = group; groups.set(group, g); sel.append(g); } groups.get(group).append(o); } sel.value = value; };
-function field(id, label, list, value, set, on) {
-  const l = el('label', `field${set ? ' set' : ''}`), s = el('select'), shown = el('span', '', (list.find(o => String(o[0]) === String(value)) || list[0])[1]); if (/^[\d:.kp]+$/.test(shown.textContent)) shown.dir = 'ltr';
-  s.id = `f-${id}`; s.setAttribute('aria-label', label); options(s, list, value); s.onchange = () => { on(s.value); form(); $(`f-${id}`)?.focus(); }; l.append(shown, icon('M6 9l6 6 6-6'), s); return l;
+/* Choosing. The menu is ours, not the phone's: one press picks and the menu leaves by itself. */
+const MAN = 'M50 14a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM50 36c13 0 19 8 19 19v24c0 4-6 4-6 0V58h-2v66c0 6-9 6-9 0V86h-4v38c0 6-9 6-9 0V58h-2v21c0 4-6 4-6 0V55c0-11 6-19 19-19z';
+const CROP = { xwide: '-140 -108 380 268', wide: '-70 -14 240 160', full: '-26 -2 152 140', cowboy: '-12 4 124 104', medium: '2 6 96 80', mclose: '12 8 76 62', close: '20 6 60 48', xclose: '35 10 30 28' };
+const SWATCH = { american: '#efe2d0,#8a6f5a 55%,#1d1a1a', liine: '#f0b765,#27406b 45%,#0d1b36', donia: '#fbeee6,#e6cbbd', window: '#ffffff,#cfe0ee 60%,#8ca6bd', sun: '#fff3c4 48%,#3a3128 52%', gold: '#ffe0a3,#e9964a 60%,#7c4328', stage: '#fff6dc 8%,#4b3a3f 40%,#120f16', moon: '#dfeafc,#5c7fb4 55%,#16264a' };
+function sample(id, v) {
+  if (id === 'ratio') { const i = el('i', 'shape'), r = shape(v), k = Math.min(34 / r, 34); i.style.width = `${Math.round(k * r)}px`; i.style.height = `${Math.round(k)}px`; return i; }
+  if (id === 'light' && SWATCH[v]) { const i = el('i', 'swatch'); i.style.background = v === 'stage' ? `radial-gradient(circle at 50% 30%,${SWATCH[v]})` : `linear-gradient(120deg,${SWATCH[v]})`; return i; }
+  if (id === 'shot' && CROP[v]) { const s = icon(MAN); s.setAttribute('viewBox', CROP[v]); s.setAttribute('class', 'man'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice'); return s; }
+  if (id === 'shot' && v) { const i = el('span', 'man'); i.append(sign(v)); return i; }
+  return null;
+}
+// list: [value, name, , English name, group, sign, hue]
+function menu(id, name, hue, list, value, on) {
+  const box = $('menulist'), wide = id === 'ratio' || id === 'res' || id === 'count'; $('menuname').textContent = name; box.className = `body ${hue}${wide ? ' four' : ''}`; box.replaceChildren(); let group = null, grid = null, open = true;
+  for (const [v, text, , en, g = '', mark, own] of list) {
+    if (!grid || g !== group) { if (g) box.append(el('h3', '', g)); grid = el('div', 'opts'); box.append(grid); group = g; }
+    const b = el('button', `opt tint ${own || hue}`), on2 = String(v) === String(value); b.type = 'button'; b.setAttribute('aria-pressed', on2); if (v === '') b.classList.add('any'); const pic = mark ? badge(mark) : sample(id, v), t = el('span'); t.append(el('b', '', text)); if (en) { const e = el('small', '', en); e.dir = 'ltr'; t.append(e); } if (/^[\d:.kp]+$/.test(text)) t.dir = 'ltr';
+    if (pic) { pic.classList.add('cue'); b.append(pic); } b.append(t); b.onclick = () => { if (!open) return; open = false; on(v); $('menu').close(); $(`f-${id}`)?.focus({ preventScroll: true }); }; grid.append(b);
+  }
+  $('menu').showModal(); document.body.style.overflow = 'hidden'; $('menu').scrollTop = 0; const now = box.querySelector('[aria-pressed=true]'); if (now) { const r = now.getBoundingClientRect(), m = $('menu').getBoundingClientRect(); if (r.bottom > m.bottom - 40) $('menu').scrollTop = now.offsetTop - $('menu').clientHeight / 2; now.focus({ preventScroll: true }); }
+}
+function field(id, hue, label, list, value, set, on) {
+  const text = (list.find(o => String(o[0]) === String(value)) || list[0])[1], b = el('button', `field tint ${hue}${set ? '' : ' free'}`), shown = el('b', '', text); if (/^[\d:.kp]+$/.test(text)) shown.dir = 'ltr';
+  b.type = 'button'; b.id = `f-${id}`; b.setAttribute('aria-label', `${label}: ${text}`); b.setAttribute('aria-haspopup', 'dialog'); b.append(badge(id), shown); b.onclick = () => menu(id, label, hue, list, value, v => { on(v); form(); }); return b;
 }
 // The latest work sits inside the form: one touch attaches it, with nothing to download or upload.
 function quick(t) {
@@ -307,8 +338,7 @@ function form() {
   if (!m.res.includes(S.res)) S.res = m.res.at(-1);
   if (!m.ratios.includes(S.ratio)) S.ratio = '16:9';
   if (m.sec) S.sec = Math.min(m.refSec && (S.refs.length || S.frames.length > 1) ? m.refSec : m.sec[1], Math.max(m.sec[0], S.sec));
-  $('sname').textContent = t.name; options($('tool'), Object.entries(TOOLS).map(([k, v]) => [k, v.name]), S.tool);
-  $('mname').textContent = m.name; options($('model'), t.models.map(k => [k, MODELS[k].name]), S.model);
+  $('sname').textContent = t.name; $('toolsign').replaceChildren(sign(S.tool)); $('tool').className = `pill ${PAINT[S.tool]}`;
   $('prompt').placeholder = t.ask; $('audiorow').hidden = !m.audio; $('audio').checked = S.audio; $('audionote').textContent = S.audio ? 'الموديل بيعمل صوت من عنده' : 'مطفي، لأن الأغنية بتنحط بالمونتاج';
   const slot = (key, max, name, note) => {
     const d = el('div', 'slot');
@@ -321,44 +351,68 @@ function form() {
     ...(t.frames && !other('refs') ? [slot('frames', t.frames, S.frames.length ? 'آخر كادر' : 'أول كادر', S.frames.length ? 'اختياري' : 'اللقطة بتبدأ منه')] : []),
     ...(!other('frames') ? [slot('refs', m.refs, 'مراجع', `الوجه، اللبس، المكان. لحد ${m.refs}`)] : [])]));
   quick(t);
-  $('fields').replaceChildren(
-    ...Object.entries(LOOK).filter(([k]) => m.kind === 'video' || k !== 'move').map(([k, l]) => field(k, l.name, [['', S.tool === 'camera' && l.original || l.any], ...l.of], S.look[k] || '', !!S.look[k], v => { S.look = { ...S.look, [k]: v }; })),
-    ...(t.clip ? [] : [field('ratio', 'المقاس', m.ratios.map(r => [r, r]), S.ratio, false, v => { S.ratio = v; })]),
-    ...(m.sec && S.tool !== 'camera' ? [length(m)] : []),
-    ...(m.res.length > 1 ? [field('res', 'الدقة', m.res.map(r => [r, r]), S.res, false, v => { S.res = v; })] : []));
+  const few = [
+    ...Object.entries(LOOK).filter(([k]) => m.kind === 'video' || k !== 'move').map(([k, l]) => field(k, TONE[k], l.name, [['', S.tool === 'camera' && l.original || l.any], ...l.of], S.look[k] || '', !!S.look[k], v => { S.look = { ...S.look, [k]: v }; })),
+    ...(t.clip ? [] : [field('ratio', 'steel', 'المقاس', m.ratios.map(r => [r, r]), S.ratio, true, v => { S.ratio = v; })]),
+    ...(m.res.length > 1 ? [field('res', 'steel', 'الدقة', m.res.map(r => [r, r]), S.res, true, v => { S.res = v; })] : []),
+    field('count', 'rose', 'عدد النسخ', Array.from({ length: COPIES }, (_, n) => [n + 1, NUM[n]]), S.count, S.count > 1, v => { S.count = v; })];
+  const model = field('model', 'steel', 'الموديل', t.models.map(k => [k, MODELS[k].name]), S.model, true, v => { S.model = v; S.res = ''; }); model.classList.add('model'); model.style.gridColumn = `span ${3 - few.length % 3}`;
+  $('fields').replaceChildren(...few, model, ...(m.sec && S.tool !== 'camera' ? [length(m)] : []));
   store.set('hf-studio', JSON.stringify(Object.assign(saved, { [S.tool]: S.model, ratio: S.ratio, look: S.look, audio: S.audio })));
   price();
 }
-const body = () => ({ tool: S.tool, model: S.model, prompt: $('prompt').value, look: S.look, frames: S.frames.map(i => i.id), refs: S.refs.map(i => i.id), clip: S.clip.map(i => i.id), ratio: S.ratio, res: S.res, sec: S.sec, audio: S.audio });
-function missing() { const t = TOOLS[S.tool]; if (t.clip && !S.clip.length) return 'حط الفيديو'; if (!$('prompt').value.trim() && !(t.clip && Object.values(S.look).some(Boolean))) return t.clip ? 'اختار كاميرا أو اكتب' : 'اكتب الوصف'; return ''; }
+const body = () => ({ tool: S.tool, model: S.model, prompt: said(), look: S.look, frames: S.frames.map(i => i.id), refs: S.refs.map(i => i.id), clip: S.clip.map(i => i.id), ratio: S.ratio, res: S.res, sec: S.sec, count: S.count, audio: S.audio });
+function missing() { const t = TOOLS[S.tool]; if (t.clip && !S.clip.length) return 'حط الفيديو'; if (!said().trim() && !(t.clip && Object.values(S.look).some(Boolean))) return t.clip ? 'اختار كاميرا أو اكتب' : 'اكتب الوصف'; return ''; }
 function button(label, note = '', on = false) { $('golabel').textContent = label; $('price').textContent = note; $('go').disabled = !on; }
+const cost = p => `${S.count > 1 ? `${NUM[S.count - 1]}، ` : ''}${p} كريدت`;
 // The price follows every change. The button wakes only when the price on it is the price of what is on the screen.
 function price() {
-  clearTimeout(quoting); const mine = ++stamp; S.price = null; if (S.sending) return;
+  clearTimeout(quoting); const mine = ++stamp; S.price = null; tools2(); if (S.sending || pen.busy) return;
   const m = missing(); if (m) return button(m);
   button('عم بحسب…');
   quoting = setTimeout(async () => {
     const r = await ask('make', body()).catch(() => null), d = await r?.json().catch(() => null); if (mine !== stamp) return;
     if (r?.status === 401) { $('studio').close(); ok = 0; return gate('انتهى الدخول. اوصل من جديد.'); }
     if (!r?.ok || !d) { button('ما زبط السعر'); $('say').textContent = d?.said ? `هيغزفيلد رفض: ${d.said}` : 'هيغزفيلد ما ردّ. غيّر إشي أو جرّب كمان شوي.'; return; }
-    S.price = d.price; $('say').textContent = d.changed?.length ? `هيغزفيلد رح يعدّل: ${d.changed.join('، ')}` : ''; button(S.sent ? 'ولّد كمان مرة' : 'دوس', `${d.price} كريدت`, true);
+    S.price = d.price; $('say').textContent = d.changed?.length ? `هيغزفيلد رح يعدّل: ${d.changed.join('، ')}` : ''; button(S.sent ? 'ولّد كمان مرة' : 'دوس', cost(d.price), true);
   }, 700);
 }
-$('prompt').oninput = price; $('audio').onchange = e => { S.audio = e.target.checked; form(); };
-$('model').onchange = e => { S.model = e.target.value; S.res = ''; form(); };
-$('tool').onchange = e => { const to = e.target.value, a = TOOLS[to]; studio(to, a.clip ? { clip: S.clip } : { refs: S.refs, frames: a.frames ? S.frames : [] }); };
+$('prompt').oninput = () => { if (pen.send) pen.send = 'en'; $('pensay').textContent = ''; price(); }; $('audio').onchange = e => { S.audio = e.target.checked; form(); };
+$('tool').onclick = () => menu('tool', 'الأداة', PAINT[S.tool], Object.entries(TOOLS).map(([k, v]) => [k, v.name, , , , k, PAINT[k]]), S.tool, to => { const a = TOOLS[to], text = said(); studio(to, a.clip ? { clip: S.clip } : { refs: S.refs, frames: a.frames ? S.frames : [] }); $('prompt').value = text; price(); });
+
+/* Claude beside the request: it studies the words and writes them again in both languages: English on top, his Arabic under it.
+   After he changes the Arabic, one press makes the English say the same. The language he touched last is the one that is sent, and it says so. */
+const pen = { busy: null, send: '', old: null };
+function said() { return $(pen.send === 'ar' ? 'arab' : 'prompt').value; }
+function forget() { pen.busy?.abort(); Object.assign(pen, { busy: null, send: '', old: null }); $('arab').value = ''; $('pensay').textContent = ''; tools2(); }
+function tools2() {
+  const has = !!said().trim(), both = !!pen.send; $('claude').disabled = !pen.busy && !has; $('claudesay').textContent = pen.busy ? 'كلود بيدرسها… وقّف' : pen.send === 'ar' ? 'خلّي الإنجليزي زيه' : both ? 'رتّبها كمان مرة' : 'كلود يرتّبها'; $('pair').hidden = $('enline').hidden = !both; $('enline').classList.toggle('on', pen.send === 'en'); $('arline').classList.toggle('on', pen.send === 'ar');
+  $('unpen').hidden = pen.old == null || !!pen.busy; $('wipe').hidden = !has || !!pen.busy; $('prompt').readOnly = $('arab').readOnly = !!pen.busy; if (pen.busy) shine(document.querySelector('.panel'), document.querySelector('#slots img')); else dim(document.querySelector('.panel'));
+}
+const WHYPEN = { credit: 'كلود واقف: رصيده بحساب Vercel فاضي. كلامك زي ما هو.', door: 'كلود واقف: باب Vercel ما فتح. كلامك زي ما هو.', busy: 'كلود مشغول هلقيت. جرّب كمان شوي.', slow: 'كلود طوّل وما ردّ. جرّب كمان مرة.' };
+$('claude').onclick = async () => {
+  if (pen.busy) { pen.busy.abort(); pen.busy = null; return price(); } const text = said(), match = pen.send === 'ar'; if (!text.trim()) return; const stop = pen.busy = new AbortController(); $('pensay').textContent = ''; document.activeElement?.blur(); button('كلود بيكتب…'); price();
+  const r = await fetch('/lines/api/write', { method: 'POST', signal: AbortSignal.any ? AbortSignal.any([stop.signal, AbortSignal.timeout(90000)]) : stop.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body(), ...(match && { english: $('prompt').value }), pictures: [...S.frames, ...S.refs].map(i => i.url) }) }).catch(() => null), d = await r?.json().catch(() => null);
+  if (pen.busy !== stop) return; pen.busy = null; // stopped, or the studio moved on to something else
+  if (r?.ok && d?.ar && d?.en) { if (!match) pen.old = pen.send ? pen.old : text; pen.send = 'en'; $('prompt').value = d.en; $('arab').value = d.ar; $('pensay').textContent = match ? 'صار الإنجليزي زي العربي.' : 'غيّر بالعربي زي ما بدك، واكبس كلود، والإنجليزي بيصير زيه.'; } else $('pensay').textContent = WHYPEN[d?.why] || 'كلود ما كمّل. كلامك زي ما هو، جرّب كمان مرة.';
+  price();
+};
+$('arab').oninput = () => { pen.send = 'ar'; $('pensay').textContent = ''; price(); };
+$('wipe').onclick = () => { const old = said(); forget(); pen.old = old; $('prompt').value = ''; price(); };
+$('unpen').onclick = () => { const old = pen.old; forget(); $('prompt').value = old; price(); };
+$('claudesign').append(sign('claude')); $('wipe').append(sign('trash')); $('unpen').append(sign('back'));
 $('form').onsubmit = async e => {
   e.preventDefault(); if (S.price == null || S.sending) return;
   S.sending = true; const paid = S.price; button('عم ببعت…');
   const r = await ask('make', { ...body(), go: true, price: paid }).catch(() => null), d = await r?.json().catch(() => null);
   S.sending = false; S.price = null;
   if (r?.ok && d?.ok) {
-    const { tool, model, frames, refs, clip, look, ratio, res, sec, audio } = S; S.sent = d.ids || []; if (S.into) cut.sent(S.sent[0]);
-    letters.unshift({ ids: S.sent, prompt: $('prompt').value, S: { tool, model, frames, refs, clip, look, ratio, res, sec, audio } }); letters.length = Math.min(letters.length, 30); store.set('hf-sent', JSON.stringify(letters));
+    const { tool, model, frames, refs, clip, look, ratio, res, sec, count, audio } = S; S.sent = d.ids || []; if (S.into) cut.sent(S.sent[0]);
+    letters.unshift({ ids: S.sent, prompt: said(), S: { tool, model, frames, refs, clip, look, ratio, res, sec, count, audio } }); letters.length = Math.min(letters.length, 30); store.set('hf-sent', JSON.stringify(letters));
     // The form stays as it is. The button sleeps a moment, so one press can never become two.
     pend = Date.now(); button('انبعتت'); $('say').textContent = ''; follow(); $('studio').scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); setTimeout(() => S.sent && price(), 2500); return load();
   }
-  if (r?.status === 409) { S.price = d.price; $('say').textContent = 'السعر تغيّر، وما انبعت إشي. شوف السعر الجديد.'; return button('دوس', `${d.price} كريدت`, true); }
+  if (r?.status === 409) { S.price = d.price; $('say').textContent = 'السعر تغيّر، وما انبعت إشي. شوف السعر الجديد.'; return button('دوس', cost(d.price), true); }
   if (r?.status === 422 || r?.status === 400) { $('say').textContent = `هيغزفيلد رفض، وما انبعت إشي. ${d?.said || ''}`; return button('عدّل وجرّب'); }
   if (r?.status === 401) { $('studio').close(); ok = 0; return gate('انتهى الدخول، وما انبعت إشي. اوصل من جديد.'); }
   // No clear answer: it may be running already, so nothing is sent again by itself.
