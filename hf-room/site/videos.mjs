@@ -26,7 +26,7 @@ body,.more{font-family:"LIINE Arabic",-apple-system,"SF Pro Text",Clear,"Segoe U
 .grid .card{--n:.75;position:relative;flex:var(--n) 1 calc(var(--n)*var(--H));width:auto;min-width:0;max-width:100%;border:0;border-radius:0;overflow:visible;box-shadow:none!important;background:none!important}
 .card .pic,.card.wide .pic{aspect-ratio:var(--n)!important;max-height:none;border-radius:16px;background:var(--sky)!important}
 .card .txt,.card.tall .txt,.card:not(.sq):not(.tall) .txt{margin:0!important;padding:6px 2px 0;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;gap:0;color:var(--ink)!important}
-.card .k,.card .foot,.card .row2{display:none!important}.card .t{font-size:15px!important;font-weight:600;line-height:1.45;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .m{font-size:14px;line-height:1.45;color:var(--mute);opacity:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .k,.card .foot,.card .row2{display:none!important}.card .t{font-size:15px!important;font-weight:600;line-height:1.45;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .m{font-size:14px;line-height:1.45;color:var(--mute);opacity:1;margin:0;display:flex;flex-wrap:wrap;column-gap:5px;height:1.45em;overflow:hidden;white-space:nowrap}.card .m i{font-style:normal}
 body.compact .card .txt{display:none}
 .card .dot{all:unset;position:absolute;z-index:2;top:6px;left:6px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.86);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:scale .5s var(--snappy)}.card .dot:active{scale:.9}.card .dot:before{content:"";position:absolute;inset:-7px}.card .dot svg{width:18px;height:18px;fill:currentColor}
 .card .len{position:absolute;z-index:1;bottom:6px;right:6px;background:rgba(255,255,255,.86);color:var(--ink);border-radius:99px;padding:0 9px;font-size:13px;font-weight:600;line-height:22px;font-variant-numeric:tabular-nums}
@@ -35,7 +35,7 @@ body.ord .card .txt{display:flex}body.ord .card .row2.ordb{display:flex!importan
 .card .chk{top:6px;right:6px;border-color:#fff;background:rgba(20,25,35,.18)}.card.on{outline:0}.card.on .pic{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--live)}.card.on .chk{background:var(--live);border-color:var(--live)}
 /* A song is a line, not a card: its cover, its name, its length */
 .grid .card.sq{flex:1 1 320px;max-width:none;display:grid;grid-template-columns:60px minmax(0,1fr) 40px;align-items:center;gap:12px;background:#f6f4ef!important;border-radius:20px;padding:8px}
-.card.sq .pic{width:60px;aspect-ratio:1!important;border-radius:14px;background:var(--ca)!important}.card.sq .pic .glyph{font-size:26px;text-shadow:none}.card.sq .pic .fmt{display:none}
+.card.sq .pic{width:60px;aspect-ratio:1!important;border-radius:14px;background:var(--ca)!important}.card.sq .pic .glyph{font-size:26px;text-shadow:none}.card.sq .pic .fmt{display:none}.grid:has(>.sq):after{display:none}
 .card.sq .txt{background:none!important;color:var(--ink)!important;padding:0}.card.sq .t{font-size:17px!important}.card.sq .m{opacity:1}.card.sq .dot{position:relative;top:auto;left:auto;background:none}body.compact .card.sq .txt{display:flex}
 /* Every press of one clip, on a sheet of its own */
 .acts-sheet{position:fixed;inset:0;z-index:18;display:none;align-items:flex-end;justify-content:center;background:rgba(20,24,32,.28)}.acts-sheet.on{display:flex}
@@ -109,4 +109,7 @@ const FIX = page => [
 const file = process.argv[2]; let page = await readFile(file, 'utf8'); const old = /<nav class="tabs".*?<\/nav>/;
 if (!old.test(page) || !page.includes('</head>')) throw new Error('The clips page has changed: nothing was written');
 for (const [from, to] of FIX(page)) { const n = page.split(from).length - 1; if (n !== 1) throw new Error(`The clips page has changed (${n}): ${String(from).slice(0, 60)}`); page = page.replace(from, () => to); }
-await writeFile(file, page.replace(old, () => NAV).replace('</body>', () => `<script type="module">import('/higgs/bricks.js').then(m => m.bricks(document.getElementById('list')), () => {})</script>\n</body>`).replace('</head>', () => `${STYLE}\n</head>`));
+// A line under a picture is never cut in the middle: what does not fit steps out of sight whole. The year shows only when it is not this one.
+let lines = 0; page = page.replace(/(<span class="m">\$\{\[[^`]*?\]\.filter\(Boolean\))\.join\(' · '\)\}/g, (_, a) => { lines++; return `${a}.map((x,i)=>'<i>'+(i?'· ':'')+x+'</i>').join(' ')}`; });
+if (lines !== 3) throw new Error(`The clips page has changed: ${lines} lines`);
+await writeFile(file, page.replace("+' '+d.getFullYear()+' · '", () => "+(d.getFullYear()===new Date().getFullYear()?'':' '+d.getFullYear())+' · '").replace(old, () => NAV).replace('</body>', () => `<script type="module">import('/higgs/bricks.js').then(m => m.bricks(document.getElementById('list')), () => {})</script>\n</body>`).replace('</head>', () => `${STYLE}\n</head>`));

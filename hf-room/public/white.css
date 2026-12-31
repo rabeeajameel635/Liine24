@@ -44,6 +44,6 @@
 
 /* The rows that slide keep their edge, and a timeline has the shape of a film */
 #room .strip,.folders{scroll-padding-inline:22px}
-#room #films .pic{aspect-ratio:16/9;background:var(--sky)}#films button{flex-basis:236px}
+#room #films button:not(.newfilm) .pic{background:var(--sky)}#room #films .pic{aspect-ratio:16/9}#films button{flex-basis:236px}
 #films .newfilm .pic{background:radial-gradient(120% 130% at 100% 0,#fdf0d6,transparent 72%),#fffaf1;box-shadow:inset 0 0 0 1px rgba(207,138,31,.2)}#films .newfilm svg{box-sizing:content-box;width:24px;height:24px;padding:13px;border-radius:50%;color:#fff;background:linear-gradient(150deg,#f3c676,#cf8a1f 72%)}
 #view h3{overflow-wrap:anywhere}

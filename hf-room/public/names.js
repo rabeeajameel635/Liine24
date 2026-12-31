@@ -35,7 +35,7 @@ export function nameOf(words) {
   // One thought is enough: the name stops at the first pause that leaves at least two words.
   const cut = [...s.matchAll(/[,،:;.؛!?؟(]|\s[-–]\s|\s(?:and|with|while)\s/gi)].find(m => s.slice(0, m.index).trim().split(/\s+/).length > (/[,،]/.test(m[0]) ? 2 : 1)); if (cut) s = s.slice(0, cut.index);
   const list = s.trim().split(/\s+/); let out = ''; for (const w of list) { if (out && (out + ' ' + w).length > 34) break; out += (out ? ' ' : '') + w; }
-  if (out.length < s.trim().length) out = out.replace(/(\s+(a|an|the|of|in|on|at|to|is|are|for|from|by|as|into|over|behind|her|his|their|و|في|من|على|مع|عن))+$/i, '');
+  if (out.length < s.trim().length) out = out.replace(/(\s+(a|an|the|of|in|on|at|to|is|are|for|from|by|as|into|over|behind|her|his|their|و|في|من|على|مع|عن))+$/i, '').replace(/^(\S+\s+\S+.*?)\s(?:in|on|at|over|under|into|from|by|في|على)\s\S+(?:\s\S+)?$/i, '$1');
   return out && out[0].toUpperCase() + out.slice(1);
 }
 const KINDS = { video: 'فيديو', image: 'صورة', audio: 'صوت' };
