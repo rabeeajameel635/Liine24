@@ -37,7 +37,7 @@
 
 /* The work, laid like bricks: a row is as high as its pictures need, every picture is whole, and the row is full */
 :is(#room,dialog) .grid{--H:132px;--max:190px;display:flex;flex-wrap:wrap;gap:14px 8px}:is(#room,dialog) .grid:after{content:"";flex:.9 1 0}
-.grid .card{--n:.8;flex:var(--n) 1 calc(var(--n)*var(--H));width:auto;max-width:100%}.grid .card .pic{aspect-ratio:var(--n);border-radius:18px;background:var(--sky)}.grid .card.sound{--n:1}
+.grid .card{--n:.8;flex:var(--n) 1 calc(var(--n)*var(--H));width:auto;min-width:0;max-width:100%}.grid .card .pic{aspect-ratio:var(--n);border-radius:18px;background:var(--sky)}.grid .card.sound{--n:1}
 .cap{display:block;padding:7px 3px 0;font-size:15px;font-weight:600;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .grid .new{top:7px;right:7px;padding:0 9px;font-size:13px;line-height:24px}.grid .card:not(.sound) .play{top:7px;left:7px;width:30px;height:30px}.grid .card:not(.sound) .play:after{border-width:5px 0 5px 9px}
 @media(min-width:800px){:is(#room,dialog) .grid{--H:210px;--max:250px;row-gap:18px}:is(#room,dialog) .grid:after{flex-grow:2}.grid .card .pic{border-radius:22px}.cap{font-size:16px}}
