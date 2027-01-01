@@ -26,12 +26,13 @@
   <p class="live" id="live" role="status" hidden><i></i><span id="credits"></span></p>
 </header>
 <main>
+  <div id="wait" class="wall" role="status" aria-label="بفتح الاستوديو"><div class="work wait soon"></div><i class="soon l1"></i><i class="soon l2"></i><i class="soon l3"></i><div class="l4"><i class="soon"></i><i class="soon"></i></div></div>
   <section class="gate" id="gate" hidden>
     <div class="reel" id="reel" aria-hidden="true"></div>
-    <div class="say2"><h2>هيغزفيلد جوا موقعك</h2>
+    <div class="say2" role="status"><h2 id="gatename">هيغزفيلد جوا موقعك</h2>
     <p>سجّل دخول مرة وحدة، لكل أجهزتك.</p>
-    <p class="err" id="err" role="alert" hidden></p>
-    <a class="btn" id="connect" href="/higgs/api/login">اوصل هيغزفيلد</a></div>
+    <p class="err" id="err" hidden></p>
+    <a class="btn" id="connect" href="/higgs/api/login">اوصل هيغزفيلد</a><button class="btn" id="retry" type="button" hidden>جرّب كمان مرة</button></div>
   </section>
   <div id="room" hidden>
     <section id="hero" aria-label="آخر شغلك" hidden></section>

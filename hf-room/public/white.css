@@ -2,14 +2,14 @@
    It is loaded by these two pages alone, so the Light Lines room keeps its own look. */
 .dock a{color:#5c636e}.dock [aria-current]{color:var(--live)}
 
-/* The latest work, whole, in its own shape */
-.wall{--h:min(52svh,470px);--w:calc(100vw - 58px)}
+/* The latest work, whole, in its own shape. It leaves room under it, so the first presses stand clear of the bar at the bottom */
+.wall{--h:max(190px,min(52svh,470px,100svh - 340px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));--w:calc(100vw - 58px)}
 .wallrow{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(50% - 50vw);padding:4px 22px;scroll-padding-inline:22px}.wallrow::-webkit-scrollbar{display:none}
 .work{--n:.75;display:block;flex:none;width:min(var(--h)*var(--n),var(--w));scroll-snap-align:start;border:0;background:none;padding:0;color:var(--ink);text-align:start;cursor:pointer;text-decoration:none;transition:scale .7s var(--snappy)}.work:active{scale:.98}
 .work .face{position:relative;display:block;aspect-ratio:var(--n);border-radius:26px;overflow:hidden;background:var(--sky)}.work .face:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(20,25,35,.07)}.work .face :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
 .work b,.work small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:4px;text-align:right}.work b{padding-top:12px;font-size:23px;font-weight:700;line-height:1.35}.work small{font-size:16px;line-height:1.5;color:var(--mute)}
 .work.wait{width:var(--w);height:var(--h);border-radius:26px}
-.duo{flex:none;display:grid;gap:14px;width:var(--w);scroll-snap-align:start}.duo .work{width:100%}.duo b{font-size:19px;padding-top:8px}
+.duo{flex:none;display:grid;align-content:start;gap:14px;scroll-snap-align:start}.duo .work{width:min((var(--h) - 59px)/2*var(--n),var(--w))}.duo b{font-size:19px;padding-top:8px}
 .dots{display:flex;justify-content:center;gap:7px;height:8px;margin:14px 0 18px}.dots i{width:8px;border-radius:9px;background:rgba(20,25,35,.16);transition:width .7s var(--snappy),background .3s}.dots .on{width:28px;background:var(--live)}
 @media(min-width:800px){.wall{--h:min(56vh,460px);--w:72vw}.wallrow{padding-inline:max(22px,50vw - 598px);scroll-padding-inline:max(22px,50vw - 598px);scroll-snap-type:x proximity}.dots:empty{margin:0 0 16px}}
 @media(prefers-reduced-motion:reduce){.dots i,.work{transition:none}}
@@ -29,11 +29,20 @@
 
 /* The sign-in: the films stand on white, and the words stand under them */
 #gate{display:block;height:auto;min-height:0;overflow:visible;border-radius:0;background:none;color:var(--ink)}
-#gate .reel{position:relative;inset:auto;z-index:0;opacity:1;height:min(46svh,440px);border-radius:28px;overflow:hidden;background:linear-gradient(100deg,var(--sky) 35%,#fafbfc 50%,var(--sky) 65%) 0 0/300% 100%;animation:soon 1.8s linear infinite}#gate .reel.in{animation:none}#gate .reel:after{display:none}
+#gate .reel{position:relative;inset:auto;z-index:0;opacity:1;height:max(150px,min(46svh,440px,100svh - 400px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));border-radius:28px;overflow:hidden;background:linear-gradient(100deg,var(--sky) 35%,#fafbfc 50%,var(--sky) 65%) 0 0/300% 100%;animation:soon 1.8s linear infinite}#gate .reel.in{animation:none}#gate .reel:after{display:none}
 #gate .reel:not(.in) video{opacity:0}
 #gate .say2{padding:22px 4px 0}#gate .say2 p:not(.err){color:var(--mute)}#gate .btn{background:var(--live);color:#fff}
 @media(min-width:800px){#gate .reel{display:flex;gap:14px;border-radius:0;height:min(52vh,460px)}#gate .reel.in{background:none}#gate .reel video{border-radius:28px;background:var(--sky)}#gate .say2{padding-top:28px;justify-items:start}#gate h2{font-size:40px}}
 @media(prefers-reduced-motion:reduce){#gate .reel{animation:none}}
+
+/* A door that did not open says so in its headline. With no film to show, nothing empty stands over the words */
+#gate .reel[hidden]+.say2{padding-top:12svh}
+/* The shape of the studio, there from the first moment */
+#wait i{display:block;border-radius:12px}#wait .l1{width:58%;height:26px;margin-top:14px}#wait .l2{width:36%;height:18px;margin-top:10px}#wait .l3{width:34%;height:28px;margin:44px 0 16px}#wait .l4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#wait .l4 i{aspect-ratio:16/9;border-radius:var(--R)}
+@media(min-width:800px){#wait .l1{width:260px}#wait .l2{width:160px}#wait .l3{width:180px}#wait .l4{grid-template-columns:repeat(4,minmax(0,1fr))}#wait .work.wait{width:100%}}
+/* The words box starts low and grows with the words, so the choices under it are seen */
+@supports(field-sizing:content){#prompt{min-height:68px}}
+@media(max-width:799px) and (max-height:760px){#studio .slot button{width:60px;height:76px}#studio .reelrow button{height:64px}}
 
 /* The work, laid like bricks: a row is as high as its pictures need, every picture is whole, and the row is full */
 :is(#room,dialog) .grid{--H:132px;--max:190px;display:flex;flex-wrap:wrap;gap:14px 8px}:is(#room,dialog) .grid:after{content:"";flex:.9 1 0}
