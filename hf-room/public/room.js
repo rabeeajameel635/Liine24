@@ -79,14 +79,17 @@ function gateShow() {
   const show = n => { at = n % films.length; films.forEach((f, i) => f.classList.toggle('on', i === at)); if (!wide.matches) { roll(films[at]); setTimeout(() => films.forEach((f, i) => i !== at && !wide.matches && f.pause()), 1200); } };
   reel = { go() { clearInterval(clock); show(at); if (wide.matches) films.forEach(roll); else if (!calm) clock = setInterval(() => $('gate').hidden || document.hidden || show(at + 1), 5500); }, stop() { clearInterval(clock); films.forEach(f => f.pause()); } };
   // Shown only when all four first pictures are here, or after three seconds with the ones that came.
-  const here = f => new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = f.poster; });
-  Promise.race([Promise.all(films.map(here)), new Promise(ok => setTimeout(ok, 3000))]).then(() => $('reel').classList.add('in'));
+  const here = f => new Promise(ok => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = f.poster; });
+  Promise.race([Promise.all(films.map(here)), new Promise(ok => setTimeout(ok, 3000))]).then(all => { $('reel').classList.add('in'); $('reel').hidden = !!all && !all.some(Boolean); });
   $('reel').replaceChildren(...films); wide.onchange = () => $('gate').hidden || reel.go(); reel.go();
 }
-function gate(message) {
+// What happened is the headline, and what to do about it stands under it.
+const HELLO = $('gatename').textContent;
+function gate(message, down = false) {
   clearTimeout(timer); round++; busy = false; items.clear(); cards.clear(); $('days').replaceChildren();
-  $('room').hidden = $('live').hidden = true; $('gate').hidden = false; gateShow();
-  $('err').hidden = !message; $('err').textContent = message || '';
+  $('room').hidden = $('live').hidden = $('wait').hidden = true; $('gate').hidden = false; gateShow();
+  const [what, ...then] = (message || HELLO).split('. '); $('gatename').textContent = what; $('err').hidden = !message; $('err').textContent = then.join('. ');
+  $('connect').hidden = down; $('retry').hidden = !down; $('retry').classList.remove('busy');
 }
 function status() {
   $('live').hidden = !ok || !$('credits').textContent; $('live').classList.toggle('off', failing);
@@ -111,11 +114,11 @@ async function load(older = false) {
     if (older || first) next = d.next;
     if (d.credits != null) $('credits').textContent = Math.floor(d.credits).toLocaleString('en-US');
     ok = Date.now(); failing = false;
-    $('gate').hidden = true; reel?.stop(); $('room').hidden = false; if (first && !folders.length) folderCall(); if (!cut.on) { cut.on = true; cut.load(); } if (showNext === '0') shows();
+    $('gate').hidden = $('wait').hidden = true; reel?.stop(); $('room').hidden = false; if (first && !folders.length) folderCall(); if (!cut.on) { cut.on = true; cut.load(); } if (showNext === '0') shows();
     const [ask4, which] = location.hash.slice(1).split('='); if (ask4 === 'film') { history.replaceState(null, '', location.pathname); cut.start(which); } else if (ask4 === 'see') { history.replaceState(null, '', location.pathname); if (items.has(which)) open(items.get(which)); } else if (Object.hasOwn(TOOLS, ask4)) { history.replaceState(null, '', location.pathname); studio(ask4); }
     draw();
     store.set('hf-seen', Math.max(Number(store.get('hf-seen')) || 0, ...d.items.map(i => i.at || 0)));
-  } catch { if (mine !== round) return; failing = true; if (!ok) { gate('ما قدرت أوصل لهيغزفيلد هلقيت. جرّب كمان شوي.'); return; } }
+  } catch { if (mine !== round) return; failing = true; if (!ok) { gate('هيغزفيلد ما ردّ. جرّب كمان شوي.', true); return; } }
   finally { if (mine === round) busy = false; }
   status(); plan();
   tail.disconnect(); if (next && !failing) tail.observe($('more')); // asks again when the end is still on screen
@@ -216,6 +219,7 @@ document.querySelector('.seg').onclick = e => {
   type = b.dataset.type; round++; busy = false; next = null; items.clear(); cards.clear(); $('days').replaceChildren(); $('empty').hidden = true; load();
 };
 $('connect').onclick = e => { e.currentTarget.classList.add('busy'); e.currentTarget.textContent = 'عم بفتح هيغزفيلد…'; };
+$('retry').onclick = () => { $('retry').classList.add('busy'); load(); };
 $('out').onclick = async () => { const r = await fetch('/higgs/api/logout', { method: 'POST' }).catch(() => null); if (r?.ok) { ok = 0; gate(); } else toast('ما انفصل. جرّب كمان مرة.'); };
 // Coming back to the tab always asks again: the sign-in may have been made elsewhere meanwhile.
 document.addEventListener('visibilitychange', () => (document.hidden ? clearTimeout(timer) : load()));

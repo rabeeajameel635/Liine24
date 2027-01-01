@@ -4,7 +4,7 @@
 .under{margin:-10px 0 22px;color:var(--mute);font-size:18px}
 #wait.empty{padding-top:20vh}
 /* While the room opens, its own shapes stand where the pictures and the names will be. */
-#wait:not(.empty){display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}#wait .soon{height:22px;border-radius:9px;grid-column:1/-1}#wait .soon:first-child{height:min(52svh,520px);border-radius:28px}#wait .soon:nth-child(2){height:44px;width:58%;border-radius:14px}#wait .soon:nth-child(3){width:38%}#wait .tile0{grid-column:auto!important;height:auto!important;aspect-ratio:1;border-radius:var(--R)!important;margin-top:34px}
+#wait:not(.empty){display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}#wait .soon{height:22px;border-radius:9px;grid-column:1/-1}#wait .soon:first-child{height:max(190px,min(52svh,520px,100svh - 352px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));border-radius:28px}#wait .soon:nth-child(2){height:44px;width:58%;border-radius:14px}#wait .soon:nth-child(3){width:38%}#wait .tile0{grid-column:auto!important;height:auto!important;aspect-ratio:1;border-radius:var(--R)!important;margin-top:34px}
 .film{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;background:#07142b;border:0;padding:0;container-type:inline-size;color:#fff;direction:ltr;text-align:left}
 .film canvas,.fm,.fm video,.fm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .fm:empty{display:none}
@@ -23,7 +23,7 @@
 .fw .ask{top:28cqw;font-size:13cqw;font-weight:700;letter-spacing:-.04em;color:#0b1a33;text-wrap:balance}
 .fw .say{top:136cqw;font-size:5.4cqw;line-height:1.35;color:#3d4a62}
 
-.lead{text-decoration:none}.lead>span:first-child{aspect-ratio:auto;height:min(52svh,520px)}
+.lead{text-decoration:none}.lead>span:first-child{aspect-ratio:auto;height:max(190px,min(52svh,520px,100svh - 352px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
 .lead .veil{gap:2px}.lead .veil b{font-size:44px;line-height:1.2}.lead .veil small{font-size:18px}
 .lead .btn{margin-top:18px;width:100%;min-height:60px;background:var(--ink);color:#fff}
 @media(min-width:800px){.hero>span:first-child{height:100%!important}.lead .btn{width:auto;min-width:260px;background:var(--ink);color:#fff}.lead .veil b{font-size:64px}.lead .veil small{font-size:20px}}
