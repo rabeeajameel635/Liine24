@@ -113,7 +113,7 @@ test('making a picture again starts from its own words', async () => {
   const { toWords } = await import('../lib/parse.js'); assert.equal(toWords({ structuredContent: { items: [{ params: { prompt: 'a' } }] } }, id), 'a'); assert.equal(toWords({ content: [{ type: 'text', text: 'nothing' }] }, id), '');
 });
 test('the bar is the same on every page', async () => {
-  const { readFile } = await import('node:fs/promises'), bars = await Promise.all(['public/index.html', 'lines/index.html', 'site/index.html', 'site/videos.mjs'].map(async f => (await readFile(f, 'utf8')).match(/<nav class="dock".*?<\/nav>/s)[0].replace(' aria-current="page"', '')));
+  const { readFile } = await import('node:fs/promises'), bars = await Promise.all(['public/index.html', 'lines/index.html', 'site/index.html', 'site/light/index.html', 'site/videos.mjs'].map(async f => (await readFile(f, 'utf8')).match(/<nav class="dock".*?<\/nav>/s)[0].replace(' aria-current="page"', '')));
   assert.equal(new Set(bars).size, 1);
 });
 test('a timeline is kept whole, refuses an older copy, and is exported exactly as it stands', async () => {

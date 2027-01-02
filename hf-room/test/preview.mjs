@@ -11,7 +11,7 @@ const there = async l => (await Promise.all(l.map(f => access(`${out}/${f}`).the
 const put = (name, x) => writeFile(`${out}/mock/${name}.json`, JSON.stringify(x));
 await mkdir(`${out}/mock`, { recursive: true });
 await cp(`${root}/public`, `${out}/higgs`, { recursive: true }); await cp(`${root}/lines`, `${out}/lines`, { recursive: true });
-await cp(`${root}/site/index.html`, `${out}/index.html`); await cp(videos, `${out}/videos.html`);
+await cp(`${root}/site/index.html`, `${out}/index.html`); await cp(`${root}/site/light`, `${out}/light`, { recursive: true }); await cp(videos, `${out}/videos.html`);
 execFileSync('node', [`${root}/site/videos.mjs`, `${out}/videos.html`], { stdio: 'inherit' }); await cp(`${out}/videos.html`, `${out}/badclips.html`);
 // Its own picture service answers, so every byte can be counted. /gate is the studio before the sign-in.
 for (const f of await there(['index.html', 'videos.html', 'higgs/room.js', 'higgs/picture.js', 'higgs/index.html', 'lines/lines.js'])) await writeFile(`${out}/${f}`, (await readFile(`${out}/${f}`, 'utf8')).replaceAll('https://liine24-hf-room.vercel.app/_vercel', '/_vercel'));
