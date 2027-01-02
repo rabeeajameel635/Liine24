@@ -59,12 +59,15 @@ export function toItem(g) {
     : /\.(mp4|mov|webm)(\?|$)/i.test(url || '') ? 'video' : /\.(mp3|wav|m4a|flac)(\?|$)/i.test(url || '') ? 'audio' : 'image';
   let at = g.createdAt ?? g.created_at ?? null;
   at = at === null ? null : /^[\d.]+$/.test(String(at)) ? Number(at) * (Number(at) < 1e11 ? 1000 : 1) : Date.parse(at) || null;
+  // The shape, when the job says it, so a page can keep the right place for the picture before it arrives.
+  const { width: w, height: h, aspect_ratio: r } = g.params || {}, [a, b] = String(r || '').split(':').map(Number), n = w > 0 && h > 0 ? w / h : a > 0 && b > 0 ? a / b : 0;
   const thumb = https(g.thumbnail_url ?? g.thumbnail ?? g.poster ?? first?.thumbnail_url ?? first?.minUrl ?? first?.min_url);
   return {
     id, type, url, at, thumb,
     state: DONE.test(raw) ? 'done' : FAILED.test(raw) ? 'failed' : 'working',
     model: String(g.model ?? g.params?.model ?? ''),
     prompt: typeof (g.prompt ?? g.params?.prompt) === 'string' ? (g.prompt ?? g.params.prompt) : '',
+    ...(n && { n: Math.round(n * 1000) / 1000 }),
   };
 }
 export function toFeed(result) {

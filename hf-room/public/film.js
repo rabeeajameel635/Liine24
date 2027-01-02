@@ -199,7 +199,7 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
   let Q = null; const ear = $('songtry');
   async function songs() {
     halt(); Q = {}; const mine = Q; $('songsheet').showModal(); songNow(); $('songlist').replaceChildren(el('p', 'empty', 'عم بجيب أغانيك…')); const [a, b] = await Promise.all([ask('films?songs').then(r => r.json()).catch(() => null), ask('feed?type=audio').then(r => r.json()).catch(() => null)]); if (mine !== Q) return;
-    const all = [...(a?.list || []), ...(b?.items || []).filter(i => i.state === 'done' && i.url).map(i => ({ ...i, name: '' }))].filter(s => /\.(mp3|m4a|aac|mp4)$/i.test(new URL(s.url).pathname)).sort((x, y) => (y.at || 0) - (x.at || 0));
+    const all = [...(a?.list || []), ...(b?.items || []).filter(i => i.state === 'done' && i.url).map(i => ({ ...i, name: '' }))].filter(s => /\.(mp3|m4a|aac|mp4|wav)$/i.test(new URL(s.url).pathname)).sort((x, y) => (y.at || 0) - (x.at || 0));
     $('songlist').replaceChildren(...(all.length ? all.map(s => { const r = el('div', 'songitem'), p = el('button', 'round'), t = el('button', 'songpick', s.name.replace(/\.\w+$/, '').replace(/_/g, ' ') || 'صوت'); p.type = t.type = 'button'; p.append(icon('M8 5.500v13l11-6.500z')); p.setAttribute('aria-label', 'اسمعها'); p.onclick = () => { if (ear.src === s.url && !ear.paused) return ear.pause(); ear.src = s.url; ear.play().catch(() => {}); }; t.dir = 'auto'; t.append(el('small', '', `${day(s.at)} ${clock(s.at)}`)); t.onclick = () => use(() => fetch(s.url).then(x => (x.ok ? x.blob() : Promise.reject(new Error(x.status)))), s.name); r.append(t, p); return r; }) : [el('p', 'empty', 'ما في أغاني لسه. ارفع وحدة من جوالك.')]));
   }
   function songNow() { const s = F.song; $('songnow').hidden = !s; if (!s) return; const r = $('songstart'); r.max = Math.max(0, s.dur - 1000); r.value = s.in; const say = () => { $('songfrom').textContent = time(s.in); r.style.setProperty('--at', `${s.in / r.max * 100}%`); wave($('songbig'), s, 0, s.dur, [s.in, s.in + total()]); }; $('songtitle').textContent = s.name || 'الأغنية'; let was = null; r.oninput = () => { was ??= copy(); s.in = Number(r.value); const near = s.beats.find(b => Math.abs(b - s.in) < 120); if (near) s.in = near; say(); }; r.onchange = () => { if (was) { undo.push(was); redo = []; was = null; draw(); later(); } }; say(); $('songoff').onclick = () => { edit(() => { F.song = null; }); songNow(); }; }
@@ -208,7 +208,7 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
     try {
       say('عم بجيب الأغنية…'); const blob = await get(); say('عم بسمع الدقّات…'); const { wrap } = await import('./song.js'), box = await wrap(blob), heard = await listen(blob); const u = await send(box.blob, 'video/mp4', 'video', t => say(t.replace('عم برفع', 'عم بجهّزها'))); if (mine !== Q || !F) return;
       edit(() => { F.song = { id: u.id, url: u.url, name: (name || '').replace(/\.\w+$/, '').replace(/_/g, ' ').slice(0, 80), dur: Math.floor(box.seconds * 1000), in: 0, ...heard }; }); say(''); songNow(); $('songsheet').scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); toast('الأغنية تحت اللقطات');
-    } catch (e) { say(e.message === 'kind' ? 'هالملف مش MP3 ولا M4A. جرّب نسخة MP3.' : 'الأغنية ما ركبت. جرّب كمان مرة.'); } finally { mine.busy = false; }
+    } catch (e) { say(e.message === 'wav' ? 'هالجوال ما بيقدر يجهّز WAV. حط نسخة MP3.' : e.message === 'kind' ? 'هالملف مش MP3 ولا M4A ولا WAV. جرّب نسخة MP3.' : 'الأغنية ما ركبت. جرّب كمان مرة.'); } finally { mine.busy = false; }
   }
   $('songfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) use(async () => f, f.name); };
   const quiet = () => { ear.pause(); ear.removeAttribute('src'); Q = null; $('songsay').hidden = true; }; $('songsheet').addEventListener('close', quiet);
@@ -219,7 +219,7 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
     if (o && o.rev === f.rev && !dirty) return watchOut(o);
     exporting = true; D.classList.add('saving'); $('export').disabled = true; label('عم بحفظ…'); shine($('screen'), V[P9.on], true);
     try {
-      for (let n = 0; dirty || saving; n++) { if (n > 5) throw new Error('save'); await save(); } label('عم بركّب…'); const r = await post({ op: 'export', id: f.id, rev: f.rev }), d = await r.json(); if (!r.ok) { toast(d.said ? 'هيغسفيلد رفض التركيب.' : 'ما زبط التصدير. جرّب كمان مرة.'); return; }
+      for (let n = 0; dirty || saving; n++) { if (n > 5) throw new Error('save'); await save(); } label('عم بركّب…'); const r = await post({ op: 'export', id: f.id, rev: f.rev }), d = await r.json(); if (!r.ok) { toast(d.said ? 'هيغزفيلد رفض التركيب.' : 'ما زبط التصدير. جرّب كمان مرة.'); return; }
       f.out = [{ job: d.job, at: Date.now(), rev: f.rev }, ...(f.out || [])]; for (let n = 0; n < 150; n++) { await new Promise(y => setTimeout(y, 2500)); const s = await ask(`films?job=${d.job}`).then(x => x.json()).catch(() => null); if (s?.state === 'failed') { f.out.shift(); return void toast('التركيب ما زبط. جرّب كمان مرة.'); } if (s?.state === 'done') { if (F === f && D.open) shown(s, f); return; } } toast('التركيب طوّل. افتحه بعد شوي من «آخر نسخة».');
     } catch { toast('ما زبط التصدير. جرّب كمان مرة.'); } finally { exporting = false; D.classList.remove('saving'); label('صدّر'); dim($('screen')); if (F) draw(); }
   };
@@ -235,11 +235,18 @@ export function filmRoom({ $, el, icon, ask, toast, day, clock, card, S, studio,
     $('films').replaceChildren(...films.map(f => { const b = el('button'), p = el('span', 'pic'), c = f.clips.find(x => x.id), cv = document.createElement('canvas'), t = f.clips.filter(x => x.id); b.type = 'button'; p.append(cv); const n = el('span', 'filmname'); n.append(el('b', '', f.name), el('small', '', `${many(f.clips.length)}، ${time(t.reduce((a, x) => a + x.out - x.in, 0))}`)); b.append(p, n); b.onclick = () => show(f); if (c) setTimeout(() => still(c.url, c.in, cv, 220)); return b; }), Object.assign(el('button', 'newfilm'), { type: 'button', onclick: () => fresh() }));
     const n = $('films').lastChild, p = el('span', 'pic'); p.append(icon('M12 5v14M5 12h14')); n.append(p, el('span', 'filmname')); n.lastChild.append(el('b', '', 'تايم لاين جديد'));
   }
-  async function fresh(clips = [], ratio = '16:9') { let n = films.length + 1; while (films.some(f => f.name === `فيلم ${n}`)) n++; const r = await post({ op: 'new', film: { name: `فيلم ${n}`, ratio, clips } }).catch(() => null); if (!r?.ok) return void toast('ما فتح تايم لاين جديد. جرّب كمان مرة.'); const d = await r.json(); films = d.list; shelf(); show(films.find(f => f.id === d.id)); }
+  async function fresh(clips = [], ratio = '16:9', called = '') { let n = films.length + 1; while (films.some(f => f.name === `فيلم ${n}`)) n++; const r = await post({ op: 'new', film: { name: called || `فيلم ${n}`, ratio, clips } }).catch(() => null); if (!r?.ok) return void toast('ما فتح تايم لاين جديد. جرّب كمان مرة.'); const d = await r.json(); films = d.list; shelf(); show(films.find(f => f.id === d.id)); return d.id; }
   function show(f) { if (!f) return; if (F && F !== f && dirty) save(); if (F?.id !== f.id) { undo = []; redo = []; } F = f; opened = null; P9.t = 0; P9.i = -1; halt(); for (const r of rows.values()) r.li.remove(); rows.clear(); if (!D.open) { D.from = null; D.showModal(); document.body.style.overflow = 'hidden'; } D.scrollTop = 0; draw(); look(0); if (F.clips.some(c => c.next)) arrive(); }
-  D.addEventListener('close', () => { halt(); clearTimeout(watchIn); if (dirty) save(); shelf(); });
+  D.addEventListener('close', () => { halt(); clearTimeout(watchIn); if (dirty) save(); shelf(); onchange(); });
+  // A timeline made from a song: its film shots stand in order, and the song is laid under them.
+  let onchange = () => {};
+  async function make({ name, items, song }) {
+    if (!films.length && !await load()) return void toast('التايم لاين ما ردّ. جرّب كمان مرة.'); const got = (await Promise.all(items.filter(i => i.type === 'video').map(i => measure(i.url).then(m => ({ i, m })).catch(() => null)))).filter(Boolean), shape = got[0]?.m.shape || 1.78;
+    const id = await fresh(got.map(({ i, m }) => ({ k: key(), id: i.id, src: 'job', url: i.url, dur: m.dur, in: 0, out: m.dur, model: i.model || '' })), shape > 1.15 ? '16:9' : shape < .87 ? '9:16' : '1:1', name.slice(0, 60)); if (id) { songs(); use(song.get, song.name); } return id;
+  }
+  const info = id => { const f = films.find(x => x.id === id); return f ? `${many(f.clips.length)}، ${time(f.clips.filter(c => c.id).reduce((t, c) => t + len(c), 0))}` : ''; };
   async function add(it) { let m; try { m = await measure(it.url); } catch { return toast('اللقطة ما فتحت. جرّب كمان مرة.'); } const c = { k: key(), id: it.id, src: it.up ? 'video_input' : 'job', url: it.url, dur: m.dur, in: 0, out: m.dur, model: it.model || '' }; if (!films.length) return fresh([c], m.shape > 1.15 ? '16:9' : m.shape < .87 ? '9:16' : '1:1'); show(D.open && F ? F : films[0]); edit(() => F.clips.push(c)); toast(`انحطت بـ ${F.name}`); }
-  return { load, sent, add, start: async want => { if (!films.length) await load(); const f = want === 'new' ? null : films.find(x => x.id === want) || films[0]; if (f) show(f); else fresh(); } };
+  return { load, sent, add, make, info, changed: fn => { onchange = fn; }, start: async want => { if (!films.length) await load(); const f = want === 'new' ? null : films.find(x => x.id === want) || films[0]; if (f) show(f); else fresh(); } };
 }
 
 // Hears the song once: its shape, ten marks a second, and the moments that hit.

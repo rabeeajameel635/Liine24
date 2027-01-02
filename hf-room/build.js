@@ -18,7 +18,7 @@ for (const [dir, room, main] of [['public', 'higgs', 'room.js'], ['lines', 'line
   let first = true; html = html.replace(link, () => first ? (first = false, `<link rel="stylesheet" href="/${room}/page.css">\n`) : '').replace(`/${room}/${main}`, `/${room}/page.js`);
   await writeFile(`${out}/static/${room}/index.html`, html);
 }
-const rooms = { higgs: ['login', 'callback', 'feed', 'logout', 'upload', 'make', 'shows', 'folders', 'job', 'films'], lines: ['lines', 'crew', 'how', 'write', 'sound', 'sunoin', 'sunoback'] };
+const rooms = { higgs: ['login', 'callback', 'feed', 'logout', 'upload', 'make', 'shows', 'folders', 'job', 'films', 'songs'], lines: ['lines', 'crew', 'how', 'write', 'sound', 'sunoin', 'sunoback'] };
 // The host counts functions, so each room is one function and every address in it is a link to that one.
 for (const [room, names] of Object.entries(rooms)) {
   const base = `${out}/functions/${room}/api`, dir = `${base}/${names[0]}.func`;

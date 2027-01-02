@@ -113,7 +113,7 @@ test('making a picture again starts from its own words', async () => {
   const { toWords } = await import('../lib/parse.js'); assert.equal(toWords({ structuredContent: { items: [{ params: { prompt: 'a' } }] } }, id), 'a'); assert.equal(toWords({ content: [{ type: 'text', text: 'nothing' }] }, id), '');
 });
 test('the bar is the same on every page', async () => {
-  const { readFile } = await import('node:fs/promises'), bars = await Promise.all(['public/index.html', 'lines/index.html', 'site/index.html', 'site/videos.mjs'].map(async f => (await readFile(f, 'utf8')).match(/<nav class="dock".*?<\/nav>/s)[0].replace(' aria-current="page"', '')));
+  const { readFile } = await import('node:fs/promises'), bars = await Promise.all(['public/index.html', 'lines/index.html', 'site/index.html', 'site/light/index.html', 'site/videos.mjs'].map(async f => (await readFile(f, 'utf8')).match(/<nav class="dock".*?<\/nav>/s)[0].replace(' aria-current="page"', '')));
   assert.equal(new Set(bars).size, 1);
 });
 test('a timeline is kept whole, refuses an older copy, and is exported exactly as it stands', async () => {
@@ -161,6 +161,15 @@ test('the only script written inside a page is the one the policy names', async 
 test('every picture is asked for in a width the host makes', async () => {
   const { readFile } = await import('node:fs/promises'), at = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), { sizes } = JSON.parse(await at('vercel.json')).images;
   let seen = 0;
-  for (const f of ['site/index.html', 'public/room.js', 'public/film.js', 'lines/lines.js']) for (const m of (await at(f)).matchAll(/small\([^()]*,\s*(\d+)\)|[?&]w=(\d+)/g)) { seen++; assert.ok(sizes.includes(+(m[1] || m[2])), `${f}: ${m[0]}`); }
-  assert.ok(seen > 4);
+  for (const f of ['site/index.html', 'public/room.js', 'public/film.js', 'public/tiles.js', 'public/picture.js', 'lines/lines.js']) for (const m of (await at(f)).matchAll(/small\([^()]*,\s*(\d+)\)|[?&]w=(\d+)/g)) { seen++; assert.ok(sizes.includes(+(m[1] || m[2])), `${f}: ${m[0]}`); }
+  const two = /&w=\$\{w > 640 \? (\d+) : (\d+)\}/.exec(await at('public/picture.js')); assert.ok(two && sizes.includes(+two[1]) && sizes.includes(+two[2])); // every picture goes through this one line
+});
+test('a song keeps its shots and its timeline, and nothing strange gets in', async () => {
+  const song = 'bunny/audio/abc-أنا الدنيا.wav', id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`, shot = n => ({ id: id(n), type: n % 2 ? 'image' : 'video', url: `https://d8j0ntlcm91z4.cloudfront.net/u/${n}.png`, at: 5, prompt: 'x'.repeat(3000), secret: 'no' });
+  const { GET, POST } = await import('../api/songs.js'), ask = async b => { const r = await POST(new Request('https://liine24.com/higgs/api/songs', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://liine24.com', host: 'liine24.com', 'sec-fetch-site': 'same-origin' }, body: JSON.stringify(b) })); return { status: r.status, ...await r.json() }; };
+  let d = await ask({ op: 'add', song, items: [shot(1), shot(2), shot(1)] }); assert.equal(d.status, 200); assert.deepEqual(d.list[0].items.map(i => i.id), [id(1), id(2)]); assert.equal(d.list[0].items[0].prompt.length, 1000); assert.equal(d.list[0].items[0].secret, undefined);
+  d = await ask({ op: 'film', song, film: 'abcd1234' }); assert.equal(d.list[0].film, 'abcd1234'); d = await ask({ op: 'drop', song, item: id(1) }); assert.deepEqual(d.list[0].items.map(i => i.id), [id(2)]);
+  for (const b of [{ op: 'add', song, items: [{ ...shot(3), url: 'https://evil.example/a.png' }] }, { op: 'add', song, items: [] }, { op: 'add', song: '"><img>', items: [shot(3)] }, { op: 'film', song, film: '../x' }, { op: 'what', song }, { op: 'add', items: [shot(3)] }]) assert.equal((await ask(b)).status, 400);
+  const out = await POST(new Request('https://liine24.com/higgs/api/songs', { method: 'POST', headers: { origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' }, body: '{}' })); assert.equal(out.status, 403);
+  assert.equal((await (await GET(new Request('https://liine24.com/higgs/api/songs'))).json()).list.length, 1);
 });
