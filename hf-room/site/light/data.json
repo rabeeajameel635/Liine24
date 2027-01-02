@@ -45,7 +45,7 @@
    "colour": "أحمر واحد",
    "camera": "تحت الطاولة",
    "use": "ورّي المشاهد السر، وخلّي البطلة ما تعرفه.",
-   "note": "Camera low, at the height of a table top, wide lens. A small blinking red light under the table is sharp in the foreground. Behind it a woman sits calm and unaware. One warm light from a side window, the rest of the room dim. Locked camera, hold the shot, no cut.",
+   "note": "Keep the woman from my reference image: same face, same hair. Camera low, at the height of a table top, wide lens. A small blinking red light under the table is sharp in the foreground. Behind it the woman sits calm and unaware. One warm light from a side window, the rest of the room dim. Locked camera, hold the shot, no cut.",
    "now": {
     "title": "Decision to Leave",
     "year": 2022,
@@ -73,6 +73,7 @@
     ]
    ],
    "line": "بارك قال: فيلم «فيرتيغو» خلّاه يصير مخرج.",
+   "before": "لقطة عادية",
    "palette": [
     [
      "#836e5b",
@@ -107,7 +108,7 @@
    "colour": "بيج وخشب",
    "camera": "واطية ثابتة",
    "use": "نزّل الكاميرا، ثبّتها، وخلّيها تعمل إشي عادي.",
-   "note": "Camera very low, about 40 cm from the floor, completely still. Doorways and wooden frames nest inside the picture, lines straight and level. Soft even daylight through paper screens, beige and warm wood. A woman does one small daily thing. No camera movement, no dramatic shadow.",
+   "note": "Keep the woman from my reference image: same face, same hair. Camera very low, about 40 cm from the floor, completely still. Doorways and wooden frames nest inside the picture, lines straight and level. Soft even daylight through paper screens, beige and warm wood. The woman does one small daily thing. No camera movement, no dramatic shadow.",
    "now": {
     "title": "Perfect Days",
     "year": 2023,
@@ -136,6 +137,7 @@
     ]
    ],
    "line": "الفيلم تحية لأوزو.",
+   "before": "لقطة عادية",
    "palette": [
     [
      "#cec9c0",
@@ -166,7 +168,7 @@
    "colour": "رمل وسما",
    "camera": "بعيدة كتير",
    "use": "ابدأ من بعيد كتير، وبعدها اقطع عَ وجهها.",
-   "note": "Extreme wide shot of a huge empty dune. One tiny dark figure, less than a tenth of the frame height, near the ridge line. Low sun from the side, long soft shadow, sand and pale sky only. Long lens, still camera, she walks slowly. Then cut to a close face.",
+   "note": "Keep the woman from my reference image: same face, same hair. Extreme wide shot of a huge empty dune. One tiny dark figure, less than a tenth of the frame height, near the ridge line. Low sun from the side, long soft shadow, sand and pale sky only. Long lens, still camera, she walks slowly. Then cut to a close face.",
    "now": {
     "title": "Dune: Part Two",
     "year": 2024,
@@ -189,6 +191,7 @@
     ]
    ],
    "line": "فيلنوف سمّى «لورنس العرب» درس كبير.",
+   "before": "لقطة عادية",
    "palette": [
     [
      "#ab8869",
@@ -209,13 +212,13 @@
    "tab": "dir",
    "name": "تاركوفسكي",
    "by": "Andrei Tarkovsky",
-   "idea": "الوقت ع مهله",
+   "idea": "الوقت عَ مهله",
    "feel": "حلم، والوقت فيه بطيء.",
    "light": "شباك وشموع",
    "colour": "أخضر باهت",
    "camera": "لقطة طويلة",
    "use": "لقطة وحدة بلا قطع، والمي بتتحرك بدالها.",
-   "note": "One long unbroken take in an old plaster room with a thin sheet of water on the floor. Pale cold window light from the left with haze, three candles on a table. Muted grey-green. The woman stands turned away, almost still; only water, smoke and flame move. Very slow camera drift.",
+   "note": "Keep the woman from my reference image: same face, same hair. One long unbroken take in an old plaster room with a thin sheet of water on the floor. Pale cold window light from the left with haze, three candles on a table. Muted grey-green. The woman stands turned away, almost still; only water, smoke and flame move. Very slow camera drift.",
    "now": {
     "title": "Resurrection",
     "year": 2025,
@@ -243,7 +246,8 @@
      "#ffad55"
     ]
    ],
-   "line": "لبي غان، أفلام تاركوفسكي زي المعبد.",
+   "line": "بي غان: أفلام تاركوفسكي زي المعبد.",
+   "before": "لقطة عادية",
    "palette": [
     [
      "#404a49",
@@ -274,14 +278,14 @@
    "colour": "أحمر وأخضر",
    "camera": "قريبة مخنوقة",
    "use": "خلّيها ثابتة، والناس حواليها ممسوحين.",
-   "note": "Night street, close framing, something blurred in the foreground. Red neon from one side of the face, green from the other, wet reflections. The woman stays still and sharp while people passing around her smear into streaks, step-printed slow motion. Shallow focus, slight grain.",
+   "note": "Keep the woman from my reference image: same face, same hair. Night street, close framing, something blurred in the foreground. Red neon from one side of the face, green from the other, wet reflections. The woman stays still and sharp while people passing around her smear into streaks, step-printed slow motion. Shallow focus, slight grain.",
    "now": {
     "title": "Blossoms Shanghai",
     "year": 2023,
     "who": "وونغ كار واي",
     "url": "https://mubi.com/en/program-notes/my-entire-life-may-have-been-leading-up-to-this-wong-kar-wai-on-blossoms-shanghai"
    },
-   "tie": "said",
+   "tie": "self",
    "src": "https://www.bfi.org.uk/features/mood-love-wong-kar-wai-emotion",
    "grade": "doc",
    "feels": [
@@ -303,6 +307,7 @@
     ]
    ],
    "line": "نفس المخرج، ونفس السحر، بعد 30 سنة.",
+   "before": "لقطة عادية",
    "palette": [
     [
      "#332715",
@@ -337,7 +342,7 @@
    "colour": "ألوان لعب",
    "camera": "حركة محسوبة",
    "use": "كرّر نفس المشية، وكل مرة زيد نسخة منها.",
-   "note": "A bright simple street set, clear soft daylight, playful colours. The same woman walks the same path again and again; each pass adds another copy of her beside the first, all in one continuous camera move repeated exactly. Everything in focus. Handmade, playful, no visible cut.",
+   "note": "Keep the woman from my reference image: same face, same hair. A bright simple street set, clear soft daylight, playful colours. The same woman walks the same path again and again; each pass adds another copy of her beside the first, all in one continuous camera move repeated exactly. Everything in focus. Handmade, playful, no visible cut.",
    "now": {
     "title": "Tailor Swif",
     "year": 2024,
@@ -360,6 +365,7 @@
     ]
    ],
    "line": "كليب A$AP Rocky: خدعة ورا خدعة.",
+   "before": "لقطة عادية",
    "palette": [
     [
      "#ccae8e",
@@ -391,10 +397,10 @@
    "idea": "الغريب جوا العادي",
    "feel": "بيت عادي، بس في إشي غلط.",
    "light": "ضو شاشة",
-   "colour": "زهري وأزرق",
+   "colour": "زهري وبنفسجي",
    "camera": "ثابتة ساكتة",
    "use": "خلّي الشاشة هي الضو الوحيد بالغرفة.",
-   "note": "An ordinary living room at night. The only strong light is a television glowing pink on the face of a woman sitting alone; a faint blue from a window behind. Everything else falls into darkness. Camera locked, a little too far, held a little too long. Quiet, uneasy.",
+   "note": "Keep the woman from my reference image: same face, same hair. An ordinary living room at night. The only strong light is a television glowing pink on the face of the woman sitting alone. Everything else falls into violet darkness. Camera locked, a little too far, held a little too long. Quiet, uneasy.",
    "now": {
     "title": "I Saw the TV Glow",
     "year": 2024,
@@ -414,15 +420,10 @@
      0.0,
      "real",
      "#ff6fb4"
-    ],
-    [
-     -0.85,
-     0.35,
-     "soft",
-     "#6d7dff"
     ]
    ],
    "line": "بكلام شوينبرون: لينش مصدر كبير.",
+   "before": "لقطة عادية",
    "palette": [
     [
      "#c257ad",
@@ -451,13 +452,13 @@
    "tab": "dir",
    "name": "شادي عبد السلام",
    "by": "Shadi Abdel Salam",
-   "idea": "كإنها نقش قديم",
+   "idea": "كأنها نقش قديم",
    "feel": "هيبة، زي طقس قديم.",
    "light": "فجر واطي",
    "colour": "أسود ورمل",
    "camera": "بعيدة مستقيمة",
-   "use": "صفّ الناس بخط واحد، وحرّكهم ببطء.",
-   "note": "Wide flat frontal frame like a carved frieze. A row of women in long black veils walks in profile, evenly spaced, slowly, in step. Bare sand, a long stone ridge behind, low dawn light from the side, muted ochre and black. Ceremonial, silent, camera level and steady.",
+   "use": "صفّ الناس بخط واحد، وحرّكهم عَ مهلهم.",
+   "note": "Keep the woman from my reference image: same face, same hair. Wide flat frontal frame like a carved frieze. A row of women in long black veils walks in profile, evenly spaced, slowly, in step. Bare sand, a long stone ridge behind, low dawn light from the side, muted ochre and black. Ceremonial, silent, camera level and steady.",
    "now": {
     "title": "معطّر بالنعناع",
     "year": 2024,
@@ -480,18 +481,23 @@
     ]
    ],
    "line": "فيلم «المومياء» 1969 هو الأصل.",
+   "before": "لقطة عادية",
    "palette": [
     [
-     "#8f705b",
-     36
+     "#a87b5b",
+     29
     ],
     [
-     "#b2a397",
-     50
+     "#bda695",
+     51
     ],
     [
-     "#171311",
-     14
+     "#19110e",
+     17
+    ],
+    [
+     "#6d513c",
+     4
     ]
    ]
   },
@@ -501,19 +507,19 @@
    "name": "ديكنز",
    "by": "Roger Deakins",
    "idea": "الضو من جوا المشهد",
-   "feel": "دفا حقيقي، كإنك بالغرفة.",
+   "feel": "دفا حقيقي، كأنك بالغرفة.",
    "light": "لمبة بالكادر",
    "colour": "دافي وظل",
    "camera": "نظيفة هادية",
    "use": "حط لمبة مبينة بالكادر، وخلّيها هي الضو.",
-   "note": "A woman beside one hanging lamp that is visible in the frame and is the real source of light. Warm pool on her face and the table, soft fall-off into a dark room. No other visible fill. Clean simple composition, natural skin, 50 mm feel, slow push-in.",
+   "note": "Keep the woman from my reference image: same face, same hair. The woman beside one hanging lamp that is visible in the frame and is the real source of light. Warm pool on her face and the table, soft fall-off into a dark room. No other visible fill. Clean simple composition, natural skin, 50 mm feel, slow push-in.",
    "now": {
     "title": "Empire of Light",
     "year": 2022,
     "who": "روجر ديكنز",
     "url": "https://www.backstage.com/magazine/article/roger-deakins-interview-empire-of-light-cinematography-75823/"
    },
-   "tie": "said",
+   "tie": "self",
    "src": "https://theasc.com/article/empire-of-light-deakins/",
    "grade": "doc",
    "feels": [
@@ -528,27 +534,28 @@
      "#ffc27a"
     ]
    ],
-   "line": "كل ضو مبيّن بالفيلم، هو اللي حطّه.",
+   "line": "بمشهد السطح، كل ضو مبيّن هو حطّه.",
+   "before": "ضو عادي",
    "palette": [
     [
-     "#281507",
-     51
+     "#3e250f",
+     48
     ],
     [
-     "#9b7148",
-     19
+     "#a97e55",
+     22
     ],
     [
-     "#6c4827",
-     14
+     "#805832",
+     18
     ],
     [
-     "#482d15",
-     12
+     "#e3c2a8",
+     8
     ],
     [
-     "#c58c61",
-     5
+     "#200e04",
+     4
     ]
    ]
   },
@@ -558,19 +565,19 @@
    "name": "ستورارو",
    "by": "Vittorio Storaro",
    "idea": "اللون إله معنى",
-   "feel": "قوتين بتشدّوها لجهتين.",
+   "feel": "قوتين بيشدّوها لجهتين.",
    "light": "لونين متقابلين",
    "colour": "برتقالي وأزرق",
-   "camera": "متناظرة",
-   "use": "أعطي كل شخصية لون، وخلّيهم يلتقوا عَ وجهها.",
-   "note": "Symmetrical frame split by light: warm orange from the left, deep blue from the right, meeting in a line down the woman in the centre. Each colour stands for one force in the story. Plain walls take the colour. She turns slowly and one side wins.",
+   "camera": "نص ونص",
+   "use": "اعطي كل شخصية لون، وخلّيهم يلتقوا عَ وجهها.",
+   "note": "Keep the woman from my reference image: same face, same hair. Symmetrical frame split by light: warm orange from the left, deep blue from the right, meeting in a line down the woman in the centre. Each colour stands for one force in the story. Plain walls take the colour. She turns slowly and one side wins.",
    "now": {
     "title": "Coup de chance",
     "year": 2023,
     "who": "فيتوريو ستورارو",
     "url": "https://cineuropa.org/en/newsdetail/449103"
    },
-   "tie": "said",
+   "tie": "self",
    "src": "https://theasc.com/article/whos-afraid-of-red-green-and-blue/",
    "grade": "doc",
    "feels": [
@@ -591,27 +598,28 @@
      "#5b8cff"
     ]
    ],
-   "line": "بيت أزرق بارد، وشارع خريف دافي.",
+   "line": "شقة زرقا، وشوارع خريف دافية.",
+   "before": "ضو عادي",
    "palette": [
     [
-     "#eb8b50",
-     26
+     "#edab8b",
+     25
     ],
     [
-     "#efa780",
-     21
+     "#7695d6",
+     32
     ],
     [
-     "#5e92e2",
-     20
+     "#d99274",
+     22
     ],
     [
-     "#3d7fd8",
-     12
+     "#8fade7",
+     16
     ],
     [
-     "#88aeec",
-     11
+     "#bea7b1",
+     5
     ]
    ]
   },
@@ -622,11 +630,11 @@
    "by": "Néstor Almendros",
    "idea": "آخر ضو بالنهار",
    "feel": "حنين وحرية.",
-   "light": "شمس وراها",
+   "light": "بعد الغروب",
    "colour": "ذهبي طبيعي",
    "camera": "واطية مفتوحة",
-   "use": "حوالي 20 دقيقة بس. جهّز كل إشي قبلها.",
-   "note": "Open field at the last light of day. Sun very low behind the woman, a thin gold edge on her hair and shoulders, the face left soft and a little dark, no fill light. Natural gold and dusty blue. Low camera, tall grass in the foreground, gentle wind, unhurried.",
+   "use": "الشمس نزلت؟ معك 20 دقيقة. جهّز كل إشي قبلها.",
+   "note": "Keep the woman from my reference image: same face, same hair. Open field just after sunset. The sun is already below the horizon: a soft glowing sky, no sun in the frame, no direct sun, no hard shadow. The face stays soft and a little dark, no fill light. Natural gold and dusty blue. Low camera, tall grass in the foreground, gentle wind, unhurried.",
    "now": {
     "title": "Train Dreams",
     "year": 2025,
@@ -644,31 +652,28 @@
     [
      -0.15,
      -0.95,
-     "hard",
+     "soft",
      "#ffb45e"
     ]
    ],
    "line": "فيلوزو صوّره تقريباً كله بضو طبيعي.",
+   "before": "ضو عادي",
    "palette": [
     [
-     "#a77f5a",
-     28
+     "#d49c75",
+     24
     ],
     [
-     "#c1b8bb",
-     34
+     "#e1cfcc",
+     50
     ],
     [
-     "#8d5e30",
-     20
+     "#b6794e",
+     16
     ],
     [
-     "#eec7ae",
-     11
-    ],
-    [
-     "#d7af8c",
-     7
+     "#b79b98",
+     10
     ]
    ]
   },
@@ -683,7 +688,7 @@
    "colour": "ألوان هادية",
    "camera": "وجه قريب",
    "use": "طفّي كل الأضوية، وخلّي وحدة ناعمة قريبة.",
-   "note": "Tight close-up of a woman's face. One large soft source close to her on one side, the other side falls gently into shadow. No second shadow, no backlight, plain grey background, quiet natural skin. Camera still, very close, hold on the face until something small changes.",
+   "note": "Keep the woman from my reference image: same face, same hair. Tight close-up of the woman's face. One large soft source close to her on one side, the other side falls gently into shadow. No second shadow, no backlight, plain grey background, quiet natural skin. Camera still, very close, hold on the face until something small changes.",
    "now": {
     "title": "Sentimental Value",
     "year": 2025,
@@ -706,6 +711,7 @@
     ]
    ],
    "line": "مخرجه يواكيم ترير متأثر ببيرغمان.",
+   "before": "ضو عادي",
    "palette": [
     [
      "#a8a29d",
@@ -734,20 +740,20 @@
    "tab": "light",
    "name": "خوندجي",
    "by": "Darius Khondji",
-   "idea": "ضو فقير، عدسة بعيدة",
+   "idea": "ضو خفيف، عدسة بعيدة",
    "feel": "زحمة وقلق، والوجه طالع منها.",
    "light": "لمبات ضعيفة",
    "colour": "بني معتم",
    "camera": "عدسة طويلة",
    "use": "ابعد بالكاميرا، وقرّب بالعدسة.",
-   "note": "Very long lens from far away, tight on the face, background pressed close and out of focus with a few weak warm bulbs. One small shaded lamp above her head, dim and a little murky, brown and tobacco tones. Restless crowd energy, face as the whole story.",
+   "note": "Keep the woman from my reference image: same face, same hair. Very long lens from far away, tight on the face, background pressed close and full of people out of focus. A few weak warm bulbs far behind, one small dim lamp above her, brown and tobacco tones. Restless crowd energy, face as the whole story.",
    "now": {
     "title": "Marty Supreme",
     "year": 2025,
     "who": "داريوس خوندجي",
     "url": "https://thefilmstage.com/the-story-is-told-by-faces-darius-khondji-on-the-cinematography-of-marty-supreme-and-his-prolific-year/"
    },
-   "tie": "said",
+   "tie": "self",
    "src": "https://theasc.com/article/marty-supreme-cinematography-khondji/",
    "grade": "doc",
    "feels": [
@@ -755,39 +761,40 @@
    ],
    "lamps": [
     [
-     0.05,
-     0.1,
+     -0.15,
+     0.3,
      "top",
      "#ffc98a"
     ],
     [
-     -0.55,
+     -0.7,
      -0.45,
      "soft",
      "#ffab62"
     ]
    ],
    "line": "قال: القصة بتحكيها الوجوه.",
+   "before": "لقطة عادية",
    "palette": [
     [
-     "#664825",
-     55
+     "#614722",
+     64
     ],
     [
-     "#342310",
-     21
+     "#7e5e33",
+     16
     ],
     [
-     "#805f36",
-     15
+     "#35240f",
+     8
     ],
     [
-     "#a48258",
+     "#a88051",
      7
     ],
     [
-     "#ecdabd",
-     4
+     "#ceab80",
+     6
     ]
    ]
   },
@@ -801,8 +808,8 @@
    "light": "سقف بس",
    "colour": "نحاسي وأسود",
    "camera": "ثابتة مواجهة",
-   "use": "ضو واحد من السقف، وعيونها نص بالظل.",
-   "note": "A woman behind a heavy desk, facing camera. One soft warm light straight from above, so her eyes stay half in shadow; brassy yellow and black, the room almost gone. Under-exposed on purpose. Camera still, centred, at her eye level. She barely moves.",
+   "use": "ضو واحد من السقف، وعيونها بالظل.",
+   "note": "Keep the woman from my reference image: same face, same hair. The woman behind a heavy desk, facing camera. One soft warm light straight from above, so her eyes stay in shadow; brassy yellow and black, the room almost gone. Under-exposed on purpose. Camera still, centred, at her eye level. She barely moves.",
    "now": {
     "title": "Shōgun",
     "year": 2024,
@@ -825,25 +832,26 @@
     ]
    ],
    "line": "روس قال إنه أخد ضو السقف من ويليس.",
+   "before": "ضو عادي",
    "palette": [
     [
-     "#1a0600",
-     79
+     "#030000",
+     83
     ],
     [
-     "#482508",
-     6
-    ],
-    [
-     "#d79054",
-     6
-    ],
-    [
-     "#8f5622",
+     "#eab47f",
      5
     ],
     [
-     "#f5d9ab",
+     "#341c05",
+     4
+    ],
+    [
+     "#c07a3e",
+     4
+    ],
+    [
+     "#734820",
      4
     ]
    ]
@@ -852,14 +860,14 @@
    "id": "barbie",
    "tab": "light",
    "name": "تكنيكولور",
-   "by": "Rodrigo Prieto",
+   "by": "Technicolor",
    "idea": "أحلى من الحقيقة",
    "feel": "فرح، زي لعبة كبيرة.",
    "light": "شمس وراها",
    "colour": "زهري وسماوي",
-   "camera": "مواجهة متناظرة",
+   "camera": "مواجهة مرتبة",
    "use": "تلات ألوان بس، وخلفية مرسومة.",
-   "note": "Studio world that is happily artificial: painted sky backdrop, toy-like house, pink, sky blue and white only, clean and bright. Everyone is backlit by a hard sun with a big soft frontal fill. Symmetrical frontal frame, everything sharp, cheerful and exact.",
+   "note": "Keep the woman from my reference image: same face, same hair. Studio world that is happily artificial: painted sky backdrop, toy-like house, pink, sky blue and white only, clean and bright. Everyone is backlit by a hard sun with a big soft frontal fill. Symmetrical frontal frame, everything sharp, cheerful and exact.",
    "now": {
     "title": "Barbie",
     "year": 2023,
@@ -888,14 +896,15 @@
     ]
    ],
    "line": "برييتو بنى ألوانه على أفلام تكنيكولور.",
+   "before": "لقطة عادية",
    "palette": [
     [
-     "#a5c8da",
-     55
+     "#a4c4d6",
+     57
     ],
     [
-     "#e9b1c9",
-     45
+     "#eebbcf",
+     43
     ]
    ]
   },
@@ -908,16 +917,16 @@
    "feel": "فخامة ووقفة ملوك.",
    "light": "شمس مصنوعة",
    "colour": "أبيض دافي",
-   "camera": "متناظرة واسعة",
+   "camera": "واسعة مرتبة",
    "use": "لبسها والمكان لون واحد، والشمس من جنب.",
-   "note": "A grand symmetrical hall with arches and a chandelier, all in warm white. The woman stands centred in a white gown. A strong warm sun, made with a lamp, enters from one side through light haze; the shadows lean slightly green. Wide frame, slow royal push-in.",
+   "note": "Keep the woman from my reference image: same face, same hair. A grand symmetrical hall with arches and a chandelier, all in warm white. The woman stands centred in a white gown. A strong warm sun, made with a lamp, enters from one side through light haze; the shadows lean slightly green. Wide frame, slow royal push-in.",
    "now": {
     "title": "Gangubai Kathiawadi",
     "year": 2022,
-    "who": "سوديب تشاترجي",
+    "who": "بهنسالي، تصوير سوديب تشاترجي",
     "url": "https://www.hollywoodreporterindia.com/features/interviews/through-the-lens-sudeep-chatterjee-on-working-with-sanjay-leela-bhansali-for-gangubai-kathiawadi"
    },
-   "tie": "said",
+   "tie": "self",
    "src": "https://www.hollywoodreporterindia.com/features/interviews/through-the-lens-sudeep-chatterjee-on-working-with-sanjay-leela-bhansali-for-gangubai-kathiawadi",
    "grade": "doc",
    "feels": [
@@ -944,22 +953,27 @@
     ]
    ],
    "line": "قال المصوّر: إنت بتصنع شمسك.",
+   "before": "لقطة عادية",
    "palette": [
     [
-     "#ebd4ba",
-     71
+     "#cba67b",
+     22
     ],
     [
-     "#cab08f",
-     13
+     "#b78d59",
+     19
     ],
     [
-     "#665b42",
-     11
+     "#a07742",
+     18
     ],
     [
-     "#aa9775",
-     5
+     "#dbbb99",
+     17
+    ],
+    [
+     "#f0d8c0",
+     15
     ]
    ]
   },
@@ -974,7 +988,7 @@
    "colour": "محايد",
    "camera": "قطع بسيط",
    "use": "قبل ما تطلب دموع، غيّر اللقطة اللي بعد وجهها.",
-   "note": "Shot 1: close-up of a woman, neutral face, no acting, soft plain light. Shot 2: one clear object that carries the feeling (a broken cup, a birthday cake, an empty chair). Shot 3: the exact same neutral face again, held two seconds longer.",
+   "note": "Keep the woman from my reference image: same face, same hair. Shot 1: close-up of the woman, neutral face, no acting, soft plain light. Shot 2: one clear object that carries the feeling (a broken cup, a birthday cake, an empty chair). Shot 3: the exact same neutral face again, held two seconds longer.",
    "now": {
     "title": "تجربة PLOS ONE",
     "year": 2024,
@@ -995,8 +1009,9 @@
      "#ffe3a8"
     ]
    ],
-   "line": "نفس الوجه انقرا غير، حسب اللي جنبه.",
+   "line": "نفس الوجه انقرا غير، حسب اللي جنبه. التجربة كانت عَ الخوف والفرح.",
    "warn": "تجربة صغيرة، بجامعة وحدة.",
+   "before": "وجهها بس",
    "marks": [
     "",
     "زعل",
@@ -1007,12 +1022,12 @@
    ],
    "palette": [
     [
-     "#9d9a99",
-     48
+     "#9d9998",
+     52
     ],
     [
-     "#54626e",
-     20
+     "#54616c",
+     16
     ],
     [
      "#ccc5c1",
@@ -1023,8 +1038,8 @@
      10
     ],
     [
-     "#363e45",
-     10
+     "#333d45",
+     9
     ]
    ]
   },
@@ -1035,11 +1050,11 @@
    "by": "132 دراسة، 64 بلد",
    "idea": "نفس البنت، أربع ألوان",
    "feel": "الأصفر فرح، الأزرق هدوء.",
-   "light": "نفسه",
+   "light": "ما بيتغيّر",
    "colour": "لون واحد",
-   "camera": "نفسها",
+   "camera": "ما بتتغيّر",
    "use": "اختار إحساس المقطع بالأول، وبعده لونه.",
-   "note": "Keep the same frame, the same pose and the same light. Flood the whole room with one colour only: yellow for joy, blue for calm, red for love or anger, near-black for weight. Change the colour exactly when the feeling of the song changes.",
+   "note": "Keep the woman from my reference image: same face, same hair. Keep the same frame, the same pose and the same light. Flood the whole room with one colour only: yellow for joy, blue for calm, red for love or anger, near-black for weight. Change the colour exactly when the feeling of the song changes.",
    "now": {
     "title": "مراجعة علمية",
     "year": 2025,
@@ -1062,7 +1077,8 @@
     ]
    ],
    "line": "الأحمر قوي: حب أو غضب. والغامق سلبي.",
-   "warn": "ميل عند الناس، مش قانون.",
+   "warn": "ربط بالذهن، مش إحساس مضمون.",
+   "before": "ضو عادي",
    "marks": [
     "فرح",
     "هدوء",
@@ -1071,11 +1087,15 @@
    ],
    "palette": [
     [
+     "#e8d59f",
+     22
+    ],
+    [
      "#0b0c11",
      22
     ],
     [
-     "#7ba0ca",
+     "#7ca0ca",
      21
     ],
     [
@@ -1083,12 +1103,8 @@
      21
     ],
     [
-     "#e9caa4",
-     19
-    ],
-    [
-     "#e2a86f",
-     12
+     "#dcaf6c",
+     9
     ]
    ]
   },
@@ -1102,8 +1118,8 @@
    "light": "شمس وضباب",
    "colour": "أخضر هادي",
    "camera": "من تحت",
-   "use": "صغّرها، علّي الكاميرا لفوق، وابطئ.",
-   "note": "A tiny woman in white stands at the foot of gigantic tree trunks, seen from behind, head tilted up. Camera near the ground looking up, very wide. Soft sun through fog between the trunks, muted green. Slow tilt up that never reaches the tops.",
+   "use": "صغّرها، علّي الكاميرا لفوق، وعَ مهلك.",
+   "note": "Keep the woman from my reference image: same face, same hair. The tiny woman in white stands at the foot of gigantic tree trunks, seen from behind, head tilted up. Camera near the ground looking up, very wide. Soft sun through fog between the trunks, muted green. Slow tilt up that never reaches the tops.",
    "now": {
     "title": "مراجعة علمية",
     "year": 2022,
@@ -1127,6 +1143,7 @@
    ],
    "line": "ناس شافوا يوسيميتي، فرسموا حالهم أصغر.",
    "warn": "النتايج لسه أولية.",
+   "before": "لقطة عادية",
    "palette": [
     [
      "#4e4f40",
@@ -1158,10 +1175,10 @@
    "idea": "وجه واحد، أربع أضوية",
    "feel": "مكان الضو بيغيّر الشخص.",
    "light": "أربع جهات",
-   "colour": "نفسه",
+   "colour": "ما بيتغيّر",
    "camera": "وجه ثابت",
-   "use": "عادي، وبعدها من تحت: نفس البنت صارت خطر.",
-   "note": "Same close-up, same face, same lens. Change only the position of one light: in front at 45 degrees for trust, from below for threat, from straight above for secrecy, from behind for a silhouette. Cut between them on the beat.",
+   "use": "عادي، وبعدها من تحت: نفس البنت صارت بتخوّف.",
+   "note": "Keep the woman from my reference image: same face, same hair. Same close-up, same face, same lens. Change only the position of one light: in front at 45 degrees for trust, from below for threat, from straight above for secrecy, from behind for a full silhouette, no light on the face. Cut between them on the beat.",
    "now": {
     "title": "تجربة أولية",
     "year": 2025,
@@ -1201,33 +1218,52 @@
      "#ffe3a8"
     ]
    ],
-   "line": "من تحت ومن فوق ومن ورا: الدماغ تفاعل أكتر.",
+   "line": "من تحت ومن فوق وظل كامل: الدماغ تفاعل أكتر. معنى الخطر من السينما.",
    "warn": "9 أشخاص بس. إشارة، مش دليل.",
+   "before": "ضو عادي",
+   "sides": [
+    [
+     -0.8,
+     -0.7
+    ],
+    [
+     -0.35,
+     0.95
+    ],
+    [
+     0,
+     -1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
    "marks": [
     "من قدام",
     "من تحت",
     "من فوق",
-    "من ورا"
+    "ظل كامل"
    ],
    "palette": [
     [
      "#050505",
-     30
+     29
     ],
     [
-     "#555253",
+     "#444243",
+     22
+    ],
+    [
+     "#d2d0cf",
      17
     ],
     [
-     "#d2cfce",
-     17
+     "#5a5757",
+     12
     ],
     [
-     "#3c3a3a",
-     16
-    ],
-    [
-     "#9d9998",
+     "#9e9b9a",
      11
     ]
    ]
@@ -1243,7 +1279,7 @@
    "colour": "ذهبي وأسود",
    "camera": "قريبة هادية",
    "use": "ضو واحد قوي من جنب، والباقي أسود.",
-   "note": "Dark room. One hard warm shaft of light from high on the left cuts across the woman and a small table, leaving the rest in black. Ochre cloth, warm skin, deep shadow with no fill. Painterly, still, medium shot. She turns into the light, then out of it.",
+   "note": "Keep the woman from my reference image: same face, same hair. Dark room. One hard warm shaft of light from high on the left cuts across the woman and a small table, leaving the rest in black. Ochre cloth, warm skin, deep shadow with no fill. Painterly, still, medium shot. She turns into the light, then out of it.",
    "now": {
     "title": "Ripley",
     "year": 2024,
@@ -1266,6 +1302,7 @@
     ]
    ],
    "line": "المسلسل أبيض وأسود، ولوحاته جوا القصة.",
+   "before": "ضو عادي",
    "palette": [
     [
      "#000000",
@@ -1296,7 +1333,7 @@
    "colour": "أبيض وأسود",
    "camera": "مايلة",
    "use": "كبّر ظلها عَ الحيط، وخلّيه يوصل قبلها.",
-   "note": "Black and white. Tilted camera, slanted walls and painted angular windows. One hard low light near the camera throws the woman's shadow huge on the wall behind her, sharper and bigger than she is. Strong contrast. The shadow moves first, she follows.",
+   "note": "Keep the woman from my reference image: same face, same hair. Black and white. Tilted camera, slanted walls and painted angular windows. One hard low light near the camera throws the woman's shadow huge on the wall behind her, sharper and bigger than she is. Strong contrast. The shadow moves first, she follows.",
    "now": {
     "title": "The Girl with the Needle",
     "year": 2024,
@@ -1319,6 +1356,7 @@
     ]
    ],
    "line": "فيلم أبيض وأسود، بروح السينما الصامتة.",
+   "before": "لقطة عادية",
    "palette": [
     [
      "#b2b2b2",
@@ -1353,7 +1391,7 @@
    "colour": "أزرق باهت",
    "camera": "من وراها",
    "use": "صوّرها من ضهرها، وشوف اللي هي شايفيته.",
-   "note": "A woman in a dark dress seen from behind, standing centred on a rock above a sea of fog and far hills. Pale moon, almost no colour, cold blue-grey. She is large and dark against the light distance. Camera still behind her, only fog and cloth move.",
+   "note": "Keep the woman from my reference image: same face, same hair. The woman in a dark dress seen from behind, standing centred on a rock above a sea of fog and far hills. Pale moon, almost no colour, cold blue-grey. She is large and dark against the light distance. Camera still behind her, only fog and cloth move.",
    "now": {
     "title": "Nosferatu",
     "year": 2024,
@@ -1375,23 +1413,24 @@
      "#dbe9ff"
     ]
    ],
-   "line": "بلاشكي ذكر لوحات فريدريش كمرجع.",
+   "line": "فريدريش من مراجع المخرج إيغرز.",
+   "before": "لقطة عادية",
    "palette": [
     [
-     "#97a3b3",
-     64
+     "#647080",
+     25
     ],
     [
-     "#10141a",
+     "#909cac",
+     50
+    ],
+    [
+     "#0e1217",
      18
     ],
     [
-     "#5a6675",
-     14
-    ],
-    [
-     "#3c4552",
-     4
+     "#3d4652",
+     7
     ]
    ]
   },
@@ -1401,19 +1440,19 @@
    "name": "جيمس تيريل",
    "by": "James Turrell",
    "idea": "الضو هو المكان",
-   "feel": "هدوء، كإنك جوا لون.",
+   "feel": "هدوء، كأنك جوا لون.",
    "light": "بلا مصدر",
    "colour": "لون واحد",
    "camera": "واسعة ثابتة",
    "use": "حيطان وأرض لون واحد، وبلا ولا خط.",
-   "note": "A vast smooth dome with no visible edges, filled with one even glowing colour. One round opening at the top shows a patch of blue sky. A tiny woman in white stands on the floor looking up. No visible lamp, no texture, no shadow. The colour changes so slowly you barely notice.",
+   "note": "Keep the woman from my reference image: same face, same hair. A vast smooth dome with no visible edges, filled with one even glowing colour. One round opening at the top shows a patch of blue sky. The tiny woman in white stands on the floor looking up. No visible lamp, no texture, no shadow. The colour changes so slowly you barely notice.",
    "now": {
     "title": "As Seen Below",
     "year": 2026,
-    "who": "متحف آروس، الدنمارك",
+    "who": "جيمس تيريل، الدنمارك",
     "url": "https://www.dezeen.com/2026/06/19/james-turrell-as-seen-below-skyspace-aarhus-aros-museum/"
    },
-   "tie": "said",
+   "tie": "self",
    "src": "https://www.dezeen.com/2026/06/19/james-turrell-as-seen-below-skyspace-aarhus-aros-museum/",
    "grade": "doc",
    "feels": [
@@ -1429,17 +1468,18 @@
     ]
    ],
    "line": "قبة ضو عرضها 40 متر، فتحت بـ2026.",
+   "before": "لقطة عادية",
    "palette": [
     [
-     "#cd96a6",
-     77
+     "#e692aa",
+     76
     ],
     [
-     "#bd6c8a",
-     19
+     "#fd65a4",
+     21
     ],
     [
-     "#4387c4",
+     "#268cea",
      4
     ]
    ]
@@ -1455,14 +1495,14 @@
    "colour": "عسلي",
    "camera": "واسعة",
    "use": "حط لمبة جوا إشي مخرّم، وطفّي الباقي.",
-   "note": "One small bare bulb inside a hanging cube of cut metal with an eight-fold star pattern. It is the only light, and it throws the pattern over the walls, the ceiling and the woman's dress. Honey and amber. Wide still frame; the cube turns slowly and the whole room moves.",
+   "note": "Keep the woman from my reference image: same face, same hair. One small bare bulb inside a hanging cube of cut metal with an eight-fold star pattern. It is the only light, and it throws the pattern over the walls, the ceiling and the woman's dress. Honey and amber. Wide still frame; the cube turns slowly and the whole room moves.",
    "now": {
     "title": "Geometry of Light",
     "year": 2025,
     "who": "أنيلا قيوم آغا، سياتل",
     "url": "https://www.thisiscolossal.com/2025/08/anila-quayyum-agha-geometry-of-light/"
    },
-   "tie": "said",
+   "tie": "self",
    "src": "https://www.thisiscolossal.com/2025/08/anila-quayyum-agha-geometry-of-light/",
    "grade": "doc",
    "feels": [
@@ -1478,6 +1518,7 @@
     ]
    ],
    "line": "لمبة وحدة جوا مكعب مخرّم، بتملا الصالة.",
+   "before": "ضو عادي",
    "palette": [
     [
      "#c19262",
@@ -1512,14 +1553,14 @@
    "colour": "أصفر وكحلي",
    "camera": "مواجهة",
    "use": "بدك فستانها يلمع؟ غمّق اللي وراه.",
-   "note": "Two flat frames side by side with the very same woman in the very same grey dress. Behind one a light yellow, behind the other a deep navy. The dress looks dark on yellow and glowing on navy, though it never changed. Flat even light, frontal, graphic.",
+   "note": "Keep the woman from my reference image: same face, same hair. Two flat frames side by side with the very same woman in the very same grey dress. Behind one a light yellow, behind the other a deep navy. The dress looks dark on yellow and glowing on navy, though it never changed. Flat even light, frontal, graphic.",
    "now": {
     "title": "Meditations",
     "year": 2026,
-    "who": "فيلا بانزا، إيطاليا",
+    "who": "جوزيف ألبرز، إيطاليا",
     "url": "https://www.davidzwirner.com/news/2026/josef-albers-meditations"
    },
-   "tie": "said",
+   "tie": "self",
    "src": "https://www.themarginalian.org/2013/08/16/interaction-of-color-josef-albers-50th-anniversary/",
    "grade": "doc",
    "feels": [
@@ -1534,6 +1575,7 @@
     ]
    ],
    "line": "ألبرز: اللون ما بينشاف زي ما هو.",
+   "before": "لقطة عادية",
    "palette": [
     [
      "#828280",
@@ -1570,7 +1612,7 @@
    {
     "t": "قطع أسرع بالذروة",
     "v": "doc",
-    "d": "180 فيلم: اللقطات بتقصر لحد الذروة، وبتطول بالنهاية.",
+    "d": "150 فيلم: اللقطات بتقصر ببداية الذروة، وبتطول بالنهاية.",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5133278"
    },
    {
@@ -1615,8 +1657,8 @@
     "to": "0:50",
     "s": 50,
     "t": "خنقة",
-    "c": "#5b7178",
-    "see": "tarkovsky"
+    "c": "#7a6440",
+    "see": "khondji"
    },
    {
     "at": "0:50",
@@ -1631,8 +1673,8 @@
     "to": "3:05",
     "s": 75,
     "t": "ذروة",
-    "c": "#e9b765",
-    "see": "bhansali"
+    "c": "#e58a4a",
+    "see": "storaro"
    },
    {
     "at": "3:05",

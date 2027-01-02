@@ -10,7 +10,7 @@ test('every school is whole: its three pictures, its links, its strip and its li
     for (const k of ['a', 'b', 'a-s']) await access(new URL(`img/${s.id}-${k}.webp`, dir));
     for (const k of ['name', 'by', 'idea', 'feel', 'use', 'note', 'line']) assert.ok(s[k], `${s.id} ${k}`);
     for (const k of ['light', 'colour', 'camera']) assert.ok(s[k] && words(s[k]) <= 2, `${s.id} ${k}`);
-    assert.ok(https(s.src) && https(s.now.url)); assert.ok(s.now.year >= 2022, s.id); assert.ok(['said', 'ours'].includes(s.tie));
+    assert.ok(https(s.src) && https(s.now.url)); assert.ok(s.now.year >= 2022, s.id); assert.ok(['said', 'self', 'ours'].includes(s.tie)); assert.ok(s.before, s.id);
     assert.ok(s.palette.length >= 1 && s.lamps.length >= 1 && s.feels.length >= 1); assert.ok(s.feels.every(f => D.feelings.includes(f)), s.id);
     assert.ok(!/[؀-ۿ]/.test(s.note), `${s.id} note is English`);
   }

@@ -2,7 +2,7 @@
 #   python fig.py; mkdir -p o2 o3; python albers.py 3; python run.py 3 wkw_a,wkw_b,...; python compose.py
 # _b is the ordinary light, _a is the school. The small pictures of the boards (kulface, kul0.., feel0.., face0..) are enough at size 2.
 import sys,time; from scenes import *
-with suppress(ImportError): import scenes2
+import scenes2
 k=int(sys.argv[1]); names=sys.argv[2].split(',')
 for n in names:
     t=time.time(); w=240*k; reset(w,300*k,{1:20,2:28,3:24}[k])
