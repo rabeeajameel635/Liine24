@@ -7,7 +7,9 @@ export const HUES = ['sky', 'violet', 'mint', 'gold', 'rose'];
 export const count = (n, one, two, few, many, none = 'فاضي') => (n === 0 ? none : n === 1 ? one : n === 2 ? two : n < 11 ? `${n} ${few}` : `${n} ${many}`);
 export const songsIn = n => count(n, 'أغنية وحدة', 'أغنيتين', 'أغاني', 'أغنية'), shotsIn = n => count(n, 'لقطة وحدة', 'لقطتين', 'لقطات', 'لقطة', 'بلا لقطات');
 export const length = s => (s > 0 ? `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}` : '');
-export const file = p => `/m/${encodeURI(p)}`;
+export const file = p => `/m/${p.split('/').map(encodeURIComponent).join('/')}`;
+// Parts of one line, each kept in its own direction, so a number never leaves its word.
+export const parts = (...l) => l.filter(Boolean).map(t => `\u2068${t}\u2069`).join('، ');
 const clean = n => String(n || '').replace(/\.(mp3|wav|m4a|aac|flac|ogg)$/i, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim();
 // Inside its clip a song is called by what sets it apart: the clip's own name at its head, and the file's kind at its end, say nothing new.
 const short = (n, clip) => { const c = clean(n).replace(/(\s+[-–])?\s+(full(\s+(wav|mp3|m4a))?|wav|mp3|m4a)$/i, ''), s = clip && c.toLowerCase().startsWith(clip.toLowerCase()) ? c.slice(clip.length).replace(/^[\s\-–—:،,.]+/, '') : c; return s || c; };

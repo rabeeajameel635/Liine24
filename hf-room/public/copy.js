@@ -13,7 +13,7 @@ export async function png(file) {
 }
 // `file` is a promise of the picture's own file. Answers 'done', 'late' (a newer copy took its place), 'lost' (the picture did not arrive) or 'refused'.
 export async function copyPicture(file) {
-  const mine = ++turn; let lost = false; const ready = file.then(png).catch(e => { lost = true; throw e; }); ready.catch(() => {});
+  const mine = ++turn; let lost = false; const ready = file.then(png).then(b => { if (mine !== turn) throw new Error('late'); return b; }).catch(e => { lost = true; throw e; }); ready.catch(() => {});
   try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': ready })]); return mine === turn ? 'done' : 'late'; } catch { return mine !== turn ? 'late' : lost ? 'lost' : 'refused'; }
 }
 export async function copyText(text) {

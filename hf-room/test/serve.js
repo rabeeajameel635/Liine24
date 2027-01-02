@@ -11,6 +11,7 @@ export async function serve(port = 0) {
     if (api) {
       const fn = (await import(`../api/${api[1] || api[2]}.js`))[req.method];
       if (!fn) { res.statusCode = 405; return res.end(); }
+      if (Number(req.headers['content-length']) > 65536) { res.statusCode = 413; return res.end(); } // the same limit as lib/node.js
       const r = await fn(new Request(u, { method: req.method, headers: req.headers, body: req.method === 'POST' ? await (async () => { let b = ''; for await (const c of req) b += c; return b; })() : undefined }));
       res.statusCode = r.status; r.headers.forEach((v, k) => k !== 'set-cookie' && res.setHeader(k, v)); if (api[2] === 'how') res.removeHeader('x-frame-options'); res.setHeader('set-cookie', r.headers.getSetCookie());
       return res.end(Buffer.from(await r.arrayBuffer()));
