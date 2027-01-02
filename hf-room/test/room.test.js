@@ -157,3 +157,10 @@ test('the only script written inside a page is the one the policy names', async 
   const { createHash } = await import('node:crypto'), { readFile } = await import('node:fs/promises'), policy = await readFile(new URL('../vercel.json', import.meta.url), 'utf8');
   for (const page of ['public', 'lines']) { const html = await readFile(new URL(`../${page}/index.html`, import.meta.url), 'utf8'), inside = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]; assert.equal(inside.length, 1); assert.ok(policy.includes(`'sha256-${createHash('sha256').update(inside[0][1]).digest('base64')}'`)); }
 });
+
+test('every picture is asked for in a width the host makes', async () => {
+  const { readFile } = await import('node:fs/promises'), at = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), { sizes } = JSON.parse(await at('vercel.json')).images;
+  let seen = 0;
+  for (const f of ['site/index.html', 'public/room.js', 'public/film.js', 'lines/lines.js']) for (const m of (await at(f)).matchAll(/small\([^()]*,\s*(\d+)\)|[?&]w=(\d+)/g)) { seen++; assert.ok(sizes.includes(+(m[1] || m[2])), `${f}: ${m[0]}`); }
+  assert.ok(seen > 4);
+});

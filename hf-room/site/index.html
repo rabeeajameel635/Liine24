@@ -78,7 +78,7 @@ const small = (url, w) => (/^https:\/\/(d8j0ntlcm91z4|d2ol7oe51mr4n9)\.cloudfron
 function film(src, at, poster) { const v = el('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1; if (poster) v.poster = poster; v.src = `${src}#t=${at}`; return v; }
 function face(it, big) {
   if (it.type === 'video') return film(it.url, .1, it.thumb);
-  const i = new Image(); i.alt = ''; i.decoding = 'async'; i.draggable = false; i.src = big ? small(it.url, 1080) : it.thumb || small(it.url, 640); i.onerror = () => { i.onerror = null; i.src = it.url; }; return i;
+  const i = new Image(); i.alt = ''; i.decoding = 'async'; i.draggable = false; i.src = big ? small(it.url, 1200) : it.thumb || small(it.url, 640); i.onerror = () => { i.onerror = null; i.src = it.url; }; return i;
 }
 // Draws a part of the page only when what it shows has changed, so nothing jumps while it is being looked at.
 const last = {}, fresh = (k, v) => { const m = JSON.stringify(v); if (last[k] === m) return false; last[k] = m; return true; };
