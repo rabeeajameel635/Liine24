@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LIINE24">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/higgs/fonts/arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higgs/fonts/arabic-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/light/data.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="/higgs/ios.css">
+<title>قانون الإنارة البصرية</title>
+<style>
+/* One girl, one room, and every school lights them its own way. All the words, links and colours live in data.json; this page only draws them. */
+:root{color-scheme:light;--ink:#1f232a;--mute:#5c636e;--soft:#f6f4ef;--R:24px;--pad:20px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);overflow-x:clip;font:400 17px/1.6 "LIINE Arabic",-apple-system,"SF Pro Text",Clear,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
+a,button{font:inherit;color:inherit;text-decoration:none}button{border:0;background:none;padding:0;cursor:pointer;text-align:start}
+:focus-visible{outline:2px solid #2f6fb3;outline-offset:3px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}[dir=ltr]{unicode-bidi:isolate}
+.top,main{max-width:1100px;margin-inline:auto;padding-inline:var(--pad)}
+.top{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding-block:calc(env(safe-area-inset-top) + 10px) 10px}
+.top h1{text-align:center;font-size:20px;font-weight:700}
+.round{display:grid;place-items:center;width:48px;height:48px;border-radius:50%}
+.hero{padding:18px 2px 22px;font-size:clamp(28px,8.400vw,33px);font-weight:700;line-height:1.38}.hero span{display:inline-block}
+.ask{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:0 2px 20px;font-size:19px;color:var(--mute)}
+.pick{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;background:var(--soft);color:var(--ink);font-weight:600}.pick svg{width:16px;height:16px}.pick.on{background:rgba(200,33,58,.075);color:var(--live)}
+.tabs{position:sticky;z-index:3;top:calc(env(safe-area-inset-top) + 62px);display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;margin-inline:calc(var(--pad)*-1);padding:6px var(--pad) 12px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs.stuck{background:linear-gradient(rgba(255,255,255,.97) 78%,rgba(255,255,255,0))}
+.tabs button{flex:none;min-height:44px;padding:0 17px;border-radius:99px;font-size:17px;font-weight:600;color:#3a404a;background:var(--soft);transition:scale .7s var(--snappy),color .25s,background .25s}.tabs button:active{scale:.94}
+.tabs [aria-selected=true]{background:#fbeaec;color:var(--live)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;padding-top:8px}
+.cards button{display:block;transition:scale .7s var(--snappy)}.cards button:active{scale:.97}
+.pic{position:relative;display:block;aspect-ratio:4/5;border-radius:var(--R);overflow:hidden;background:var(--sky)}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.pic:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(20,25,35,.07);pointer-events:none}
+.cards b,.cards small{display:block;padding-inline:4px}.cards b{padding-top:10px;font-size:19px;font-weight:600;line-height:1.35}.cards small{font-size:16px;line-height:1.45;color:var(--mute)}
+@media(min-width:800px){.hero{font-size:46px;padding-top:30px}.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 18px}}
+
+/* One school */
+dialog{border:0;padding:0;color:inherit;background:#fff;max-width:none;max-height:none}
+#one{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 14px calc(env(safe-area-inset-bottom) + 40px)}#one::backdrop{background:#fff}#one:focus{outline:0}
+.shut:before{content:"";position:absolute;z-index:-1;top:calc(-24px - env(safe-area-inset-top));inset-inline:-26px -14px;height:calc(env(safe-area-inset-top) + 86px);background:linear-gradient(rgba(255,255,255,.97) 72%,rgba(255,255,255,0));opacity:0;transition:opacity .25s;pointer-events:none}.shut.past:before{opacity:1}.shut{position:sticky;z-index:3;top:calc(env(safe-area-inset-top) + 24px);height:0;margin-inline-start:12px}.shut .round,.seg{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--rim)}.shut .round{width:44px;height:44px}
+.big{margin-top:calc(env(safe-area-inset-top) + 12px);border-radius:30px;cursor:pointer;max-height:74svh;width:100%}.big img{transition:opacity .5s ease-out}.big .b{opacity:1}.big.a .b{opacity:0}
+.seg{position:absolute;z-index:2;left:50%;bottom:14px;translate:-50% 0;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px}.seg button{position:relative;min-width:96px;min-height:40px;padding:0 16px;border-radius:99px;text-align:center;font-weight:600;font-size:16px;white-space:nowrap;transition:color .25s}.seg i{position:absolute;inset:4px 50% 4px 4px;border-radius:99px;background:#fff;box-shadow:0 1px 6px rgba(14,24,40,.16);transition:translate .6s var(--snappy)}.big:not(.a) .seg i{translate:0}.big.a .seg i{translate:100%}.seg [aria-pressed=true]{color:var(--live)}
+.body{max-width:620px;margin-inline:auto;padding-inline:6px}
+.marks{position:absolute;inset:0;display:grid;grid-template:repeat(var(--r),1fr)/1fr 1fr;gap:4px;transition:opacity .4s;pointer-events:none}.big:not(.a) .marks{opacity:0}.marks span{display:flex;justify-content:flex-end;align-items:flex-start;padding:12px}.marks i{font-style:normal;font-size:15px;font-weight:600;line-height:28px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.88)}
+.strip{display:flex;gap:4px;height:14px;margin:12px 4px 0}.strip i{border-radius:99px;box-shadow:inset 0 0 0 1px rgba(20,25,35,.08)}
+.who{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin-top:20px}.who h2{white-space:nowrap;font-size:31px;font-weight:700;line-height:1.3}.who span{font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idea{font-size:21px;font-weight:600;line-height:1.45}.feel{font-size:18px;color:var(--mute)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}.three li{background:var(--soft);border-radius:20px;padding:12px 12px 14px}.three small{display:block;font-size:14px;color:var(--mute);line-height:1.5}.three b{display:block;font-size:17px;font-weight:600;line-height:1.4}
+.box{margin-top:12px;border-radius:var(--R);background:var(--soft);padding:18px}
+.box h3{font-size:15px;font-weight:600;color:var(--mute);line-height:1.5}
+.use{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:14px;align-items:center}.use p{font-size:20px;font-weight:600;line-height:1.5}.map{width:112px;height:112px;stroke:none;overflow:visible}
+.copy{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:12px;border-radius:99px;background:var(--live);color:#fff;font-size:18px;font-weight:600;transition:scale .7s var(--snappy)}.copy:active{scale:.97}.hint{text-align:center;font-size:15px;color:var(--mute);margin-top:6px}
+.now{display:block}.now b{display:block;text-align:right;font-size:21px;font-weight:700;line-height:1.4;margin-top:2px}.now .m{display:block;color:var(--mute);font-size:16px}.now p{margin-top:8px;font-size:17px;line-height:1.55}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.go{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:16px}.go svg{width:17px;height:17px}
+.tag{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap;background:#e9ecf0;color:#434a55}.tag.doc,.tag.said{background:#dff1e7;color:#1c6a47}.tag.study{background:#dfeaf8;color:#235a95}.tag.rule,.tag.ours{background:#efe9fb;color:#5a43a8}.tag.half{background:#fbeed3;color:#80560d}.tag.no{background:#fbe2e5;color:#a31a30}
+.next{display:grid;grid-template-columns:64px minmax(0,1fr) 20px;gap:14px;align-items:center;width:100%;margin-top:26px}.next .pic{width:64px;border-radius:16px}.next small{display:block;font-size:15px;color:var(--mute)}.next b{font-size:20px;font-weight:600}
+@media(min-width:800px){#one{padding-inline:40px}.big{width:min(520px,calc(70svh*.8));margin-inline:auto}.shut{margin-inline-start:0}.shut:before{inset-inline:-40px}}
+
+/* The law */
+.law h2{font-size:27px;font-weight:700;line-height:1.35;margin:30px 2px 4px}.law h2:first-child{margin-top:10px}.law .sub{color:var(--mute);padding:0 2px 12px}
+.road{display:flex;gap:6px}.road button{flex:var(--s) 1 0;text-align:center}.road .pic{aspect-ratio:auto;height:190px;border-radius:18px}.road i{display:block;height:8px;border-radius:9px;margin:8px 2px 6px}.road b{display:block;font-size:17px;font-weight:600;line-height:1.35}.road small{display:block;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.facts{display:grid;gap:10px;margin-top:10px}.facts li{background:var(--soft);border-radius:var(--R);padding:16px 18px}.facts b{display:block;font-size:19px;font-weight:600;line-height:1.45}.facts .h{display:flex;justify-content:space-between;align-items:center;gap:12px}.facts p{color:#454b55;margin-top:2px}.facts .go{color:var(--mute);min-height:40px;margin-bottom:-8px}
+.yours{margin-top:30px;border-radius:28px;padding:22px 20px;background:#fdf1f2}.yours h3{font-size:15px;font-weight:600;color:var(--live)}.yours b{display:block;font-size:23px;font-weight:700;line-height:1.4;margin:2px 0 6px}
+.steps{counter-reset:n;display:grid;gap:2px}.steps li{counter-increment:n;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding:10px 2px;align-items:center}.steps li:before{content:counter(n);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--soft);font-weight:700}.steps b{display:block;font-weight:600;font-size:18px;line-height:1.4}.steps span{color:var(--mute);font-size:16px;line-height:1.45}
+.none{border-radius:var(--R);background:var(--soft);padding:22px 20px;color:var(--mute)}
+.clip{border-radius:var(--R);background:var(--soft);padding:18px;margin-top:10px}.clip b{display:block;font-size:20px;font-weight:600;line-height:1.4}.clip .bar{display:flex;height:44px;border-radius:12px;overflow:hidden;margin-top:12px}.clip .bar i{flex:1}.clip .cuts{position:relative;height:14px;margin-top:6px}.clip .cuts i{position:absolute;top:0;width:2px;height:14px;border-radius:2px;background:#8b929c}.clip p{margin-top:8px}.clip p small{display:block;color:var(--mute);font-size:14px}
+@media(min-width:800px){.law{max-width:720px;margin-inline:auto}.road .pic{height:280px}}
+
+/* Choosing by feeling */
+#feel{width:100%;margin:0;padding:0 var(--pad) calc(env(safe-area-inset-bottom) + 28px)}dialog.sheet.half{min-height:0}#feel .bar{position:sticky;top:0;padding:30px 0 12px;background:linear-gradient(#fff 72%,rgba(255,255,255,0))}#feel h2{font-size:24px;font-weight:700}
+.moods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.moods button{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:20px;padding:8px;font-size:19px;font-weight:600;transition:scale .7s var(--snappy)}.moods button:active{scale:.97}.moods .pic{width:52px;height:52px;aspect-ratio:1;border-radius:14px;flex:none}.moods [aria-pressed=true]{color:var(--live);background:#fbeaec}
+@media(min-width:800px){dialog.sheet.half{height:auto!important}}
+.toast{position:fixed;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);translate:-50% 0;padding:12px 22px;border-radius:99px;background:rgba(255,255,255,.96);box-shadow:var(--rim);font-weight:600;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.big img,.seg i,.cards button,.tabs button,.copy,.moods button{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><a class="round" href="/" aria-label="ارجع للوحة"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a><h1>قانون الإنارة البصرية</h1></header>
+<main>
+  <p class="hero"><span>نفس البنت.</span> <span>كل مدرسة بتضويها غير.</span></p>
+  <p class="ask"><span>بدي المشاهد يحس بـ</span><button class="pick" id="pick" aria-haspopup="dialog"><span>أي إشي</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="out"></div>
+</main>
+<nav class="dock" aria-label="الصفحات"><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3h3.6A2.2 2.2 0 0 1 11 5.2v3.6A2.2 2.2 0 0 1 8.800 11H5.200A2.2 2.2 0 0 1 3 8.800V5.200A2.2 2.2 0 0 1 5.200 3zM15.200 3h3.600A2.2 2.2 0 0 1 21 5.200v3.600A2.2 2.2 0 0 1 18.800 11h-3.600A2.2 2.2 0 0 1 13 8.800V5.200A2.2 2.2 0 0 1 15.200 3zM5.200 13h3.600A2.2 2.2 0 0 1 11 15.200v3.600A2.2 2.2 0 0 1 8.800 21H5.200A2.2 2.2 0 0 1 3 18.800v-3.600A2.2 2.2 0 0 1 5.200 13zM15.200 13h3.600a2.200 2.200 0 0 1 2.200 2.200v3.600a2.200 2.200 0 0 1-2.200 2.200h-3.600a2.200 2.200 0 0 1-2.200-2.200v-3.600a2.200 2.200 0 0 1 2.200-2.200z"/></svg><span>اللوحة</span></a><a href="/videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 4.500h13A3.500 3.500 0 0 1 22 8v8a3.500 3.500 0 0 1-3.500 3.500h-13A3.500 3.500 0 0 1 2 16V8a3.500 3.500 0 0 1 3.500-3.500zM10 8.700v6.600a.6.6 0 0 0 .92.500l5.100-3.300a.6.6 0 0 0 0-1L10.920 8.200A.6.6 0 0 0 10 8.700z"/></svg><span>كليب</span></a><a href="/higgs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.500c.9 5 2.500 6.600 7.500 7.500-5 .9-6.600 2.500-7.500 7.500-.9-5-2.500-6.600-7.500-7.500 5-.9 6.600-2.500 7.500-7.500zM18.500 14.500c.45 2.300 1.200 3.050 3.500 3.500-2.300.45-3.050 1.200-3.500 3.500-.45-2.300-1.200-3.050-3.500-3.500 2.300-.45 3.050-1.200 3.500-3.500zM18.500 2.500c.3 1.600.9 2.200 2.500 2.500-1.600.3-2.200.9-2.500 2.500-.3-1.600-.9-2.200-2.500-2.500 1.600-.3 2.200-.9 2.500-2.500z"/></svg><span>الاستوديو</span></a><a href="/lines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM7 6.500v4.500h10V6.500zM7 13.500V15h10v-1.500zM7 16.700v1.500h6v-1.500z"/></svg><span dir="ltr">Light Lines</span></a></nav>
+<dialog id="one" tabindex="-1" aria-label="المدرسة"></dialog>
+<dialog id="feel" class="sheet half" aria-label="اختار الإحساس"><div class="bar"><h2>شو بدك المشاهد يحس؟</h2></div><div class="moods" id="moods"></div></dialog>
+<script type="module">
+import { zoom } from '/higgs/ios.js';
+const $ = id => document.getElementById(id), D = await (await fetch('/light/data.json')).json(), by = Object.fromEntries(D.schools.map(s => [s.id, s]));
+const el = (t, c, ...x) => { const n = document.createElement(t); if (c) n.className = c; n.append(...x.filter(v => v != null && v !== '')); return n; };
+const svg = (d, c) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); if (c) s.setAttribute('class', c); s.innerHTML = d; return s; };
+const OUT = '<path d="M16 16L8 8M8 15V8h7"/>', ON = '<path d="M15 5l-7 7 7 7"/>';
+const WORD = { doc: 'موثّق', study: 'دراسة', rule: 'قاعدة شغل', view: 'رأي', half: 'مش مثبت', no: 'مش صح', said: 'الرابط موثّق', ours: 'الربط رأينا' };
+const tag = k => el('span', `tag ${k}`, WORD[k]), latin = (t, x) => { const n = el(t, '', x); n.dir = /[؀-ۿ]/.test(x) ? 'rtl' : 'ltr'; return n; };
+const pic = (s, side = 'a', small = true, alt) => { const i = el('img'); i.src = `/light/img/${s.id}-${side}${small ? '-s' : ''}.webp`; i.alt = alt ?? `${s.name}: ${s.idea}`; i.decoding = 'async'; if (small) i.loading = 'lazy'; return i; };
+const link = (url, text, c = 'go') => { const a = el('a', c, text, svg(OUT)); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
+let tab = D.tabs[0][0], mood = '', list = [];
+
+function card(s) { const b = el('button', '', el('span', 'pic', pic(s)), el('b', '', s.name), el('small', '', s.idea)); b.onclick = () => open(s, b); return b; }
+function draw() {
+  $('tabs').hidden = !!mood; $('pick').classList.toggle('on', !!mood); $('pick').firstElementChild.textContent = mood || 'أي إشي'; $('pick').lastElementChild.innerHTML = mood ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<path d="M6 9l6 6 6-6"/>'; $('pick').setAttribute('aria-label', mood ? `شيل ${mood}` : 'اختار الإحساس');
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.t === tab);
+  if (!mood && tab === 'law') { $('out').replaceChildren(law()); return; }
+  list = D.schools.filter(s => mood ? s.feels.includes(mood) : s.tab === tab); $('out').replaceChildren(el('div', 'cards', ...list.map(card)));
+}
+for (const [t, name] of D.tabs) { const b = el('button', '', name); b.dataset.t = t; b.role = 'tab'; b.onclick = () => { tab = t; draw(); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); const y = $('out').offsetTop - 130; if (scrollY > y) scrollTo(0, y); }; $('tabs').append(b); }
+$('pick').onclick = () => { if (mood) { mood = ''; draw(); } else $('feel').showModal(); };
+for (const m of D.feelings) { const first = D.schools.find(s => s.feels[0] === m) || D.schools.find(s => s.feels.includes(m)), b = el('button', '', el('span', 'pic', pic(first, 'a', true, '')), m); b.onclick = () => { mood = m; draw(); $('feel').close(); scrollTo(0, 0); }; $('moods').append(b); }
+
+// The room from above: the girl in the middle, the camera at the bottom, and where the light stands
+function map(s) {
+  const P = (x, y) => [60 + x * 44, 60 + y * 40]; let h = '<rect x="2" y="2" width="116" height="116" rx="26" fill="#eceff3"/>';
+  for (const [x, y, kind, c] of s.lamps) { const [a, b] = P(x, y);
+    if (kind === 'around') { h += `<circle cx="60" cy="60" r="46" fill="${c}" opacity=".45"/>`; continue; }
+    if (kind === 'top') { h += `<circle cx="${a}" cy="${b}" r="22" fill="${c}" opacity=".45"/><circle cx="${a}" cy="${b}" r="22" fill="none" stroke="#c08a3c" stroke-width="1.500" stroke-dasharray="3 4"/>`; continue; }
+    const g = Math.atan2(60 - b, 60 - a), w = kind === 'hard' ? .16 : .42, r = Math.hypot(60 - a, 60 - b) + 4, q = d => `${a + Math.cos(g + d) * r} ${b + Math.sin(g + d) * r}`;
+    if (kind !== 'real') h += `<path d="M${a} ${b}L${q(-w)}L${q(w)}Z" fill="${c}" opacity="${kind === 'hard' ? .75 : .5}"/>`; else h += `<circle cx="${a}" cy="${b}" r="17" fill="${c}" opacity=".35"/>`;
+    h += `<circle cx="${a}" cy="${b}" r="6.500" fill="${c}" stroke="#8a6a3a" stroke-opacity=".55"/>`; }
+  h += '<circle cx="60" cy="60" r="8" fill="#1f232a"/><path d="M52 112l8-12 8 12z" fill="#8b929c" stroke="#8b929c" stroke-width="3" stroke-linejoin="round"/>';
+  const v = svg(h, 'map'); v.setAttribute('viewBox', '0 0 120 120'); v.removeAttribute('aria-hidden'); v.setAttribute('role', 'img'); v.setAttribute('aria-label', `مكان الضو من فوق: ${s.light}`); return v;
+}
+let pushed = false;
+function fill(s) {
+  const d = $('one'), big = el('div', 'pic big a'), a = pic(s, 'a', false), b = pic(s, 'b', false, `${s.name}: قبل، بضو عادي`); a.className = 'x'; b.className = 'b'; a.style.background = `center/cover url(/light/img/${s.id}-a-s.webp)`; big.append(a, b); if (s.marks) { const m = el('div', 'marks', ...s.marks.map(t => el('span', '', t ? el('i', '', t) : null))); m.style.setProperty('--r', s.marks.length / 2); big.append(m); }
+  const seg = el('div', 'seg', el('i')), set = on => { big.classList.toggle('a', on); one.setAttribute('aria-pressed', !on); two.setAttribute('aria-pressed', on); }, one = el('button', '', 'ضو عادي'), two = el('button', '', 'المدرسة'); seg.dir = 'ltr'; one.dir = two.dir = 'rtl'; seg.append(one, two); big.append(seg); one.onclick = e => { e.stopPropagation(); set(false); }; two.onclick = e => { e.stopPropagation(); set(true); }; big.onclick = () => set(!big.classList.contains('a')); set(true);
+  const x = el('button', 'round', svg('<path d="M6 6l12 12M18 6L6 18"/>')); x.setAttribute('aria-label', 'سكّر'); x.onclick = () => d.close();
+  const strip = el('div', 'strip', ...s.palette.map(([c, n]) => { const i = el('i'); i.style.cssText = `background:${c};flex:${n}`; return i; })); strip.setAttribute('aria-hidden', 'true');
+  const copy = el('button', 'copy', svg('<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 4H7a3 3 0 0 0-3 3v9"/>'), el('span', '', 'انسخ التوجيه')); copy.onclick = async () => { const ok = await put(s.note); copy.lastChild.textContent = ok ? 'انتسخ' : 'ما انتسخ، جرّب كمان'; setTimeout(() => { copy.lastChild.textContent = 'انسخ التوجيه'; }, 1800); };
+  const title = latin('b', s.now.title), now = el('div', 'box now', el('div', 'who0', el('h3', '', 'مثال من اليوم')), title, el('span', 'm', `${s.now.year}، ${s.now.who}`), el('p', '', s.line), s.warn ? el('p', '', el('span', 'tag half', s.warn)) : null, el('div', 'foot', link(s.now.url, s.grade === 'study' ? 'افتح الدراسة' : 'اقرا عنه'), tag(s.grade === 'study' ? 'study' : s.tie)));
+  const pool = list.includes(s) ? list : D.schools, n = pool[(pool.indexOf(s) + 1) % pool.length], next = el('button', 'next', el('span', 'pic', pic(n, 'a', true, '')), el('span', '', el('small', '', 'اللي بعدها'), el('b', '', n.name)), svg(ON)); next.onclick = () => { fill(n); d.scrollTop = 0; history.replaceState({ s: 1 }, '', `#s=${n.id}`); };
+  const names = el('div', 'who', el('h2', '', s.name)); names.append(latin('span', s.by));
+  d.replaceChildren(el('div', 'shut', x), big, el('div', 'body', strip, names, el('p', 'idea', s.idea), el('p', 'feel', s.feel), el('ul', 'three', ...[['الضو', s.light], ['اللون', s.colour], ['الكاميرا', s.camera]].map(([k, v]) => el('li', '', el('small', '', k), el('b', '', v)))), el('div', 'box use', el('div', '', el('h3', '', 'بكليبك'), el('p', '', s.use)), map(s)), copy, el('p', 'hint', 'توجيه جاهز بالإنجليزي، بتلصقه بأي أداة'), now, s.src !== s.now.url ? link(s.src, 'مصدر المدرسة') : null, n !== s ? next : null));
+  return big;
+}
+function open(s, from, push = true) { zoom(from, $('one'), () => { const f = fill(s); document.body.style.overflow = 'hidden'; $('one').showModal(); $('one').focus(); $('one').scrollTop = 0; return f; }); if (push) { history.pushState({ s: 1 }, '', `#s=${s.id}`); pushed = true; } }
+$('one').addEventListener('close', () => { document.body.style.overflow = ''; if (pushed) { pushed = false; history.back(); } else history.replaceState(null, '', location.pathname); });
+$('one').addEventListener('scroll', () => { const d = $('one'); d.firstChild?.classList.toggle('past', d.scrollTop > d.children[1].offsetHeight - 60); }, { passive: true });
+addEventListener('scroll', () => $('tabs').classList.toggle('stuck', $('tabs').getBoundingClientRect().top < 90 && scrollY > 40), { passive: true });
+addEventListener('popstate', () => { const s = by[location.hash.slice(3)]; if (s && !$('one').open) { pushed = true; open(s, null, false); } else if (!s && $('one').open) { pushed = false; $('one').close(); } });
+async function put(t) { try { await navigator.clipboard.writeText(t); return true; } catch { const a = el('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; $('one').append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } }
+
+// The law: what was checked, and how it stands
+function facts(l) { return el('ul', 'facts', ...l.map(f => el('li', '', el('div', 'h', el('b', '', f.t), tag(f.v)), el('p', '', f.d), f.url ? link(f.url, 'المصدر') : null))); }
+function clip(c) { const end = c.length || Math.max(...c.cuts, 1), cuts = el('div', 'cuts', ...c.cuts.map(t => { const i = el('i'); i.style.insetInlineStart = `${t / end * 100}%`; return i; })); return el('div', 'clip', latin('b', c.title), el('span', '', [c.director, by[c.school]?.name].filter(Boolean).join('، ')), el('div', 'bar', ...c.strip.map(x => { const i = el('i'); i.style.background = x; return i; })), cuts, el('p', '', el('small', '', 'لقطة الذاكرة'), c.iconic), el('p', '', el('small', '', 'القاعدة'), c.rule), c.url ? link(c.url, 'شوف الكليب') : null); }
+function law() {
+  const L = D.law, road = el('div', 'road', ...L.map.map(m => { const s = by[m.see], b = el('button', '', el('span', 'pic', pic(s)), el('i'), el('b', '', m.t), latin('small', m.at)); b.style.setProperty('--s', m.s); b.children[1].style.background = m.c; b.onclick = () => open(s, b); return b; }));
+  return el('div', 'law', el('h2', '', 'خريطة 4 دقايق'), el('p', 'sub', 'اقتراح للتجربة. التوقيت رأي، مش قانون.'), road,
+    el('h2', '', 'شو نضيف'), facts(L.add), el('h2', '', 'شو نشيل'), facts(L.drop),
+    el('section', 'yours', el('h3', '', 'بقرارك إنت'), el('b', '', L.yours.t), el('p', '', L.yours.d)),
+    el('h2', '', 'فلتر الكليبات'), el('p', 'sub', 'خطة مكتوبة، لسه ما انبنت.'), el('ol', 'steps', ...L.filter.map(([t, d]) => el('li', '', el('div', '', el('b', '', t), el('span', '', d))))),
+    el('h2', '', 'دفتر الكليبات'), ...(D.clips.length ? D.clips.map(clip) : [el('p', 'none', 'فاضي لسه. كل كليب بتدرسه بينحط هون بعد الفحص.')]));
+}
+draw(); { const s = by[location.hash.startsWith('#s=') ? location.hash.slice(3) : '']; if (s) { tab = s.tab; draw(); open(s, null, false); } }
+</script>
+</body>
+</html>
