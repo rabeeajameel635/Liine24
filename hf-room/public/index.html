@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LIINE24">
+<meta name="theme-color" content="#ffffff">
+<title>الاستوديو · LIINE24</title>
+<script>addEventListener('error',e=>{const n=e.target;if(n.tagName!=='SCRIPT'&&n.rel!=='stylesheet')return;window.missed=1;const c=+sessionStorage.again||0;if(c<4){sessionStorage.again=c+1;setTimeout(()=>location.reload(),700*(c+1))}},true);addEventListener('load',()=>window.missed||sessionStorage.removeItem('again'))</script>
+<link rel="icon" href="/higgs/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/higgs/room.css">
+<link rel="stylesheet" href="/higgs/ios.css">
+<link rel="stylesheet" href="/higgs/film.css">
+<script src="/higgs/room.js" type="module"></script>
+</head>
+<body>
+<header class="top">
+  <a class="round" href="/" aria-label="ارجع للّوحة"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+  <h1>الاستوديو</h1>
+  <p class="live" id="live" role="status" hidden><i></i><span id="credits"></span></p>
+</header>
+<main>
+  <section class="gate" id="gate" hidden>
+    <div class="reel" id="reel" aria-hidden="true"></div>
+    <div class="say2"><h2>هيغسفيلد جوا موقعك</h2>
+    <p>سجّل دخول مرة وحدة، لكل أجهزتك.</p>
+    <p class="err" id="err" role="alert" hidden></p>
+    <a class="btn" id="connect" href="/higgs/api/login">اوصل هيغسفيلد</a></div>
+  </section>
+  <div id="room" hidden>
+    <button class="hero" id="hero" hidden><span id="heropic"></span><span class="veil"><small>آخر شغلك</small><b id="heroname" dir="ltr"></b></span></button>
+    <h2>التايم لاين</h2><div class="strip" id="films"></div>
+    <h2>اعمل جديد</h2>
+    <div class="tools" id="tools"></div>
+    <div id="showbox" hidden><h2>عروض هيقس</h2><p class="hint">فيديوهاتهم الجاهزة. افتح عرض، وخد فكرته للقطتك.</p><div class="strip" id="shows"></div></div>
+    <div class="row"><h2 id="work">شغلك</h2>
+      <nav class="seg" aria-label="نوع الملفات"><button data-type="" aria-pressed="true">الكل</button><button data-type="video" aria-pressed="false">فيديو</button><button data-type="image" aria-pressed="false">صور</button><button data-type="audio" aria-pressed="false">صوت</button></nav></div>
+    <nav class="folders" id="folders" aria-label="المجلدات"></nav>
+    <p class="warn" id="warn" role="alert" hidden></p>
+    <div id="days"></div>
+    <p class="empty" id="empty" hidden>ما في إشي من هالنوع لسه.</p>
+    <div id="more" aria-hidden="true"></div>
+    <footer><button id="out">افصل هيغسفيلد عن كل الأجهزة</button></footer>
+  </div>
+</main>
+<nav class="dock" aria-label="الصفحات"><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3h3.6A2.2 2.2 0 0 1 11 5.2v3.6A2.2 2.2 0 0 1 8.800 11H5.200A2.2 2.2 0 0 1 3 8.800V5.200A2.2 2.2 0 0 1 5.200 3zM15.200 3h3.600A2.2 2.2 0 0 1 21 5.200v3.600A2.2 2.2 0 0 1 18.800 11h-3.600A2.2 2.2 0 0 1 13 8.800V5.200A2.2 2.2 0 0 1 15.200 3zM5.200 13h3.600A2.2 2.2 0 0 1 11 15.200v3.600A2.2 2.2 0 0 1 8.800 21H5.200A2.2 2.2 0 0 1 3 18.800v-3.600A2.2 2.2 0 0 1 5.200 13zM15.200 13h3.600a2.200 2.200 0 0 1 2.200 2.200v3.600a2.200 2.200 0 0 1-2.200 2.200h-3.600a2.200 2.200 0 0 1-2.200-2.200v-3.600a2.200 2.200 0 0 1 2.200-2.200z"/></svg><span>اللوحة</span></a><a href="/videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 4.500h13A3.500 3.500 0 0 1 22 8v8a3.500 3.500 0 0 1-3.500 3.500h-13A3.500 3.500 0 0 1 2 16V8a3.500 3.500 0 0 1 3.500-3.500zM10 8.700v6.600a.6.6 0 0 0 .92.500l5.100-3.300a.6.6 0 0 0 0-1L10.920 8.200A.6.6 0 0 0 10 8.700z"/></svg><span>كليب</span></a><a href="/higgs" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.500c.9 5 2.500 6.600 7.500 7.500-5 .9-6.600 2.500-7.500 7.500-.9-5-2.500-6.600-7.500-7.500 5-.9 6.600-2.500 7.500-7.500zM18.500 14.500c.45 2.300 1.200 3.050 3.500 3.500-2.300.45-3.050 1.200-3.500 3.500-.45-2.300-1.200-3.050-3.500-3.500 2.300-.45 3.050-1.200 3.500-3.500zM18.500 2.500c.3 1.600.9 2.200 2.500 2.500-1.600.3-2.200.9-2.500 2.500-.3-1.600-.9-2.200-2.500-2.500 1.600-.3 2.200-.9 2.500-2.500z"/></svg><span>الاستوديو</span></a><a href="/lines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM7 6.500v4.500h10V6.500zM7 13.500V15h10v-1.500zM7 16.700v1.500h6v-1.500z"/></svg><span dir="ltr">Light Lines</span></a></nav>
+
+<dialog id="studio" class="page sheet" aria-labelledby="sname"><form id="form">
+  <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button type="button" class="pill" id="tool"><span class="badge" id="toolsign"></span><span id="sname"></span><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></button></div>
+  <div class="body">
+    <button type="button" class="sent" id="sent" hidden><span id="sentpic"></span><div><b id="sentname" role="status"></b><small id="sentnote"></small></div><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="panel"><div id="slots"></div><div class="quick" id="quick" hidden><small id="quickname"></small><div class="reelrow" id="quicks"></div></div><label class="hide" for="prompt">الوصف</label><p class="lang" id="enline" hidden><b>English</b><span>هاد اللي بينبعت</span></p><textarea id="prompt" rows="5" maxlength="4000" dir="auto"></textarea>
+      <div id="pair" hidden><p class="lang" id="arline"><b>عربي</b><span>هاد اللي بينبعت</span></p><textarea id="arab" rows="3" maxlength="4000" dir="auto" aria-label="الوصف بالعربي"></textarea></div>
+      <div class="pen"><button type="button" class="tint clay" id="claude"><span class="badge" id="claudesign"></span><b id="claudesay">كلود يرتّبها</b></button>
+        <button type="button" class="mini" id="unpen" aria-label="رجّع كلامي" hidden></button><button type="button" class="mini" id="wipe" aria-label="امسح الكلام" hidden></button></div></div>
+    <p class="say" id="pensay" role="status"></p>
+    <div class="fields" id="fields"></div>
+    <label class="field wide" id="audiorow"><span><b>صوت مع الفيديو</b><small id="audionote"></small></span><input type="checkbox" role="switch" id="audio"></label>
+    <p class="say" id="say" role="alert"></p>
+  </div>
+  <div class="foot"><button class="btn go" id="go" disabled><span id="golabel"></span><small id="price"></small></button></div>
+</form></dialog>
+
+<dialog id="menu" class="page sheet half" aria-labelledby="menuname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="menuname"></h2></div><div class="body" id="menulist"></div></dialog>
+
+<dialog id="pick" class="page sheet" aria-labelledby="pname">
+  <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="pname"></h2><label class="up"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg><span id="filelabel">من جوالك</span><input type="file" id="file"></label></div>
+  <div class="body"><div class="grid" id="picks"></div><button type="button" class="btn soft" id="pmore">كمان</button></div>
+</dialog>
+
+<dialog id="view" class="page" aria-label="عرض الملف">
+  <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav class="reelrow" id="filmstrip" aria-label="شغلك"></nav></div>
+  <div class="stage" id="stage"></div>
+  <div class="info"><div class="acts" id="vacts"></div>
+    <button class="btn save" id="save"><i></i><span id="savelabel" role="status"></span></button>
+    <h3 id="vmodel" dir="ltr"></h3><p id="vtime"></p><p class="prompt" id="vprompt" dir="auto" hidden></p></div>
+</dialog>
+
+<dialog id="fold" class="page sheet half" aria-labelledby="fname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="fname">حطها بمجلد</h2></div><div class="body" id="foldlist"></div></dialog>
+
+<dialog id="demo" class="page" aria-labelledby="dname"><div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="dname" dir="ltr"></h2></div><div class="stage" id="dstage"></div><div class="info"><p class="prompt" id="dabout" dir="ltr"></p><button class="btn save" id="duse">خد الفكرة للقطتي</button></div></dialog>
+
+<dialog id="film" class="page" data-still aria-labelledby="filmname">
+  <div class="ftop" id="ftop">
+    <div class="bar"><button type="button" class="round" data-close aria-label="ارجع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <input id="filmname" maxlength="60" aria-label="اسم التايم لاين" autocomplete="off">
+      <div class="fdo"><button type="button" id="redo" aria-label="رجّع التعديل"><svg viewBox="0 0 24 24"><path d="M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button><button type="button" id="undo" aria-label="تراجع"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button type="button" id="export"><span id="exportlabel" role="status">صدّر</span></button></div></div>
+    <div class="screen empty" id="screen"><video id="va" playsinline preload="auto" tabindex="-1"></video><video id="vb" playsinline preload="auto" tabindex="-1"></video><button type="button" id="fratio" aria-label="مقاس الفيلم" dir="ltr"></button></div>
+    <div class="seek"><span id="ftime"></span><input type="range" id="fseek" min="0" step="10" value="0" aria-label="مكانك بالفيلم"><span id="fall"></span></div>
+  </div>
+  <audio id="songplay" preload="auto"></audio>
+  <div class="fbody">
+    <button type="button" class="songrow" id="songrow"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z"/></svg><b id="songname" dir="auto"></b><canvas id="songwave"></canvas></button>
+    <ol class="shots" id="shots"></ol>
+    <button type="button" class="noshots" id="noshots"><span><b>1</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><em>اختار أول لقطة</em></span><span aria-hidden="true"><b>2</b><i></i></span><span aria-hidden="true"><b>3</b><i></i></span></button>
+    <p class="fend"><button type="button" id="lastout" hidden>آخر نسخة طلعت</button><button type="button" id="fdelete">احذف التايم لاين</button></p>
+  </div>
+  <i class="low" aria-hidden="true"></i><div class="composer" id="composer"><button type="button" id="fadd" aria-label="حط لقطات"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="fwords" rows="1" maxlength="4000" dir="auto" placeholder="اكتب لقطة جديدة" aria-label="اكتب لقطة جديدة" enterkeyhint="send"></textarea><button type="button" id="fsong" aria-label="الأغنية"><svg viewBox="0 0 24 24"><path d="M4 11v2M8 9v6M12 5v14M16 9v6M20 11v2"/></svg></button><button type="button" class="dark" id="fgo"></button></div>
+</dialog>
+
+<dialog id="addshots" class="page sheet" aria-labelledby="addname">
+  <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="addname"></h2><label class="up" id="addup"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg><span id="addlabel"></span><input type="file" id="addfile" accept="video/mp4,video/quicktime"></label></div>
+  <div class="body"><div class="grid" id="adds"></div><button type="button" class="btn soft" id="addmore">كمان</button></div>
+  <div class="foot" id="addfoot"><button type="button" class="btn go" id="addgo"></button></div>
+</dialog>
+
+<dialog id="songsheet" class="page sheet" aria-labelledby="songhead">
+  <div class="bar"><button type="button" class="round" data-close aria-label="سكّر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="songhead">الأغنية</h2><label class="up"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg><span>من جوالك</span><input type="file" id="songfile" accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a,video/mp4,video/quicktime"></label></div>
+  <div class="body"><p class="songsay" id="songsay" role="status" hidden></p>
+    <div class="songnow" id="songnow" hidden><b id="songtitle" dir="auto"></b><canvas id="songbig"></canvas><label class="length"><span>بتبدأ من</span><b id="songfrom" dir="ltr"></b><input type="range" id="songstart" min="0" step="10" aria-label="بداية الأغنية"></label><button type="button" id="songoff">شيل الأغنية</button></div>
+    <div id="songlist"></div></div>
+  <audio id="songtry" preload="none"></audio>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>
